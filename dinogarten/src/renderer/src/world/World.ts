@@ -6,6 +6,7 @@ import { Dino, type Creature, type DinoLook } from './Dino'
 import { Flier, type FlySpec } from './Flier'
 import { SeaReptile, type SeaReptileKind, type SwimSpec } from './SeaReptile'
 import { groundHeight, keepInWorld, waterLevel } from './coast'
+import { Hunt, turnToward, type HuntRequest, type HuntState, type HuntView } from './Hunt'
 import { Navigator } from './navigation'
 import { Ripples } from './ripples'
 import { buildScenery, SKY_COLOR, type Obstacle } from './scenery'
@@ -99,12 +100,6 @@ interface Neighbour {
   reach: number
 }
 
-/** Turns `current` toward `wanted` (radians) by `amount` (0 to 1), going the short way round. */
-function turnToward(current: number, wanted: number, amount: number): number {
-  const difference = Math.atan2(Math.sin(wanted - current), Math.cos(wanted - current))
-  return current + difference * Math.min(1, amount)
-}
-
 export class World {
   private readonly renderer: THREE.WebGLRenderer
   private readonly scene = new THREE.Scene()
@@ -134,10 +129,17 @@ export class World {
   private readonly setWaterOpacity: (opacity: number) => void
   private secondsToNextBubble = 0
   private readonly neighbours: Neighbour[] = []
+  private hideouts: Obstacle[] = []
   private readonly seeThrough = new SeeThrough()
 
   /** Called when the player starts standing with a dinosaur, and with null when he walks off again. */
   onMeeting: (meeting: Meeting | null) => void = () => {}
+  /** Called when an ABC hunt starts and after each letter found, with the strip to show, and with null when it ends. */
+  onHunt: (hunt: HuntView | null) => void = () => {}
+  /** Called when a hunt was finished: the dinosaur's folder name, and how many levels its lesson has. */
+  onHuntDone: (dinosaur: string, levels: number) => void = () => {}
+  /** The ABC hunt going on, until the flock is back home. */
+  private hunt: Hunt | null = null
   /** The dinosaur the player is standing with, if any. */
   private meeting: Neighbour | null = null
   private visits = 0
@@ -203,6 +205,7 @@ export class World {
     this.obstacles = scenery.obstacles
     this.updateScenery = scenery.update
     for (const tree of scenery.trees) this.seeThrough.add(tree.object, tree.radius, tree.height)
+    this.hideouts = scenery.hideouts
     this.blowBubble = scenery.blowBubble
     this.setWaterOpacity = scenery.setWaterOpacity
 
@@ -240,7 +243,8 @@ export class World {
         walking: this.target !== null,
         x: this.player?.root.position.x ?? 0,
         z: this.player?.root.position.z ?? 0,
-        meeting: this.meeting?.id ?? null
+        meeting: this.meeting?.id ?? null,
+        hunt: this.hunt?.locked ? this.hunt.state() : null
       })
     }
   }
@@ -335,6 +339,7 @@ export class World {
 
   dispose(): void {
     this.disposed = true
+    this.hunt?.dispose()
     this.listeners.abort()
     this.resizeObserver.disconnect()
     this.renderer.setAnimationLoop(null)
@@ -358,6 +363,7 @@ export class World {
     this.keysDown.clear()
     this.stopWalking()
     if (this.meeting) this.endMeeting()
+    this.hunt?.stopEarly()
   }
 
   private wearColours(): void {
@@ -367,7 +373,7 @@ export class World {
   }
 
   /** Sends the player walking to a spot on the ground. */
-  walkTo(x: number, z: number): void {
+  walkTo(x: number, z: number, showMarker = true): void {
     const target = new THREE.Vector3(x, 0, z)
     keepInWorld(target)
     // A click on a tree, the pond or a dinosaur means "go there", so aim for the nearest edge.
@@ -392,7 +398,7 @@ export class World {
     this.secondsWithoutProgress = 0
     if (from) this.lastProgressAt.copy(from)
     this.marker.position.set(target.x, groundHeight(target.x, target.z) + 0.08, target.z)
-    this.marker.visible = true
+    this.marker.visible = showMarker
   }
 
   private stopWalking(): void {
@@ -403,6 +409,13 @@ export class World {
 
   private readonly onPointer = (event: PointerEvent): void => {
     if (this.paused) return
+    // During a hunt the only thing to click is the hiding letter.
+    if (this.hunt?.locked) {
+      const over = this.hunt.pointerOver(event.clientX, event.clientY)
+      this.canvas.style.cursor = over ? 'pointer' : 'default'
+      if (over && event.type === 'pointerdown') this.hunt.click()
+      return
+    }
     // Holding the button and dragging keeps steering; a plain hover does nothing.
     if (event.type === 'pointermove' && event.buttons === 0) return
     const bounds = this.canvas.getBoundingClientRect()
@@ -433,6 +446,46 @@ export class World {
     const dino = this.meeting?.dino
     if (dino instanceof Dino) dino.playOnce('jump')
     if (this.player) this.cheeringUntil = this.timeSeconds + this.player.playOnce('jump')
+  }
+
+  /** The meeting card has called the flock to hunt: the meeting ends, and the flock sets off with the player behind it. */
+  startHunt(request: HuntRequest): void {
+    const player = this.player
+    const flock = this.neighbours.filter((neighbour) => neighbour.id === request.id && neighbour.dino instanceof Dino)
+    if (this.hunt || !player || !this.navigator || flock.length === 0) return
+    this.stopWalking()
+    if (this.meeting) this.endMeeting()
+    this.canvas.style.cursor = 'default'
+    this.hunt = new Hunt(
+      {
+        camera: this.camera,
+        canvas: this.canvas,
+        scene: this.scene,
+        cameraOffset: this.cameraOffset,
+        cameraLookHeight: this.cameraLookHeight,
+        player,
+        navigator: this.navigator,
+        hideouts: this.hideouts,
+        others: this.neighbours
+          .filter((neighbour) => neighbour.id !== request.id && !neighbour.roams)
+          .map((neighbour) => ({ x: neighbour.dino.root.position.x, z: neighbour.dino.root.position.z })),
+        walkPlayerTo: (x, z) => this.walkTo(x, z, false),
+        playerWalking: () => this.target !== null,
+        cheer: () => this.cheer(),
+        changed: (view) => this.onHunt(view),
+        done: () => this.onHuntDone(request.id, request.levels)
+      },
+      flock.map((neighbour) => ({
+        dino: neighbour.dino as Dino,
+        home: { x: neighbour.definition.position[0], z: neighbour.definition.position[1], yaw: neighbour.homeYaw }
+      })),
+      request
+    )
+  }
+
+  /** The player pressed the cross: the hunt ends at once, with no star. */
+  stopHunt(): void {
+    this.hunt?.stopEarly()
   }
 
   private startMeeting(neighbour: Neighbour): void {
@@ -478,6 +531,7 @@ export class World {
     const deltaSeconds = Math.min((timeMs - this.lastFrameMs) / 1000, 0.05)
     this.lastFrameMs = timeMs
     this.timeSeconds = timeMs / 1000
+    this.updateHunt(deltaSeconds)
     this.movePlayer(deltaSeconds)
     this.updateNeighbours(deltaSeconds)
     this.updateScenery(timeMs / 1000, deltaSeconds)
@@ -501,7 +555,8 @@ export class World {
   private wantedStep(position: THREE.Vector3, maxStep: number): { x: number; z: number; length: number } | null {
     const keyX = Number(this.isDown('ArrowRight')) - Number(this.isDown('ArrowLeft'))
     const keyZ = Number(this.isDown('ArrowDown')) - Number(this.isDown('ArrowUp'))
-    if (keyX !== 0 || keyZ !== 0) {
+    // During a hunt the little T. rex follows the flock by himself, whatever keys are pressed.
+    if (!this.hunt?.locked && (keyX !== 0 || keyZ !== 0)) {
       this.stopWalking()
       const length = Math.hypot(keyX, keyZ)
       return { x: keyX / length, z: keyZ / length, length: maxStep }
@@ -561,7 +616,7 @@ export class World {
         const dz = beside.dino.root.position.z - position.z
         player.root.rotation.y = turnToward(player.root.rotation.y, Math.atan2(dx, dz), 6 * deltaSeconds)
         this.secondsStanding += deltaSeconds
-        if (!this.paused && !this.meeting && !beside.greeted && this.secondsStanding > 0.35) this.startMeeting(beside)
+        if (!this.paused && !this.meeting && !this.hunt && !beside.greeted && this.secondsStanding > 0.35) this.startMeeting(beside)
       }
       if (this.timeSeconds > this.cheeringUntil) player.play('idle')
       player.update(deltaSeconds)
@@ -619,10 +674,24 @@ export class World {
     }
   }
 
+  private updateHunt(deltaSeconds: number): void {
+    const hunt = this.hunt
+    if (!hunt) return
+    hunt.update(deltaSeconds)
+    if (!hunt.locked) this.canvas.style.cursor = ''
+    if (!hunt.over) return
+    // Home again. Nobody starts a meeting the moment the flock is back, wherever the player is standing.
+    for (const neighbour of this.neighbours) if (hunt.controls(neighbour.dino)) neighbour.greeted = true
+    hunt.dispose()
+    this.hunt = null
+  }
+
   private updateNeighbours(deltaSeconds: number): void {
     const playerPosition = this.player?.root.position
     for (const neighbour of this.neighbours) {
       const { dino, homeYaw, turns, roams } = neighbour
+      // A flock out on a hunt is moved by the hunt.
+      if (this.hunt?.controls(dino)) continue
       if (roams) {
         dino.update(deltaSeconds, playerPosition ?? null)
         continue
@@ -732,7 +801,7 @@ declare global {
     dinogarten?: {
       world: World
       walkTo(x: number, z: number): void
-      state(): { loaded: boolean; walking: boolean; x: number; z: number; meeting: string | null }
+      state(): { loaded: boolean; walking: boolean; x: number; z: number; meeting: string | null; hunt: HuntState | null }
     }
   }
 }

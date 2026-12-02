@@ -38,7 +38,8 @@ export class Navigator {
     }
   }
 
-  private canStand(x: number, z: number): boolean {
+  /** True if the player's middle can be at this spot: inside the world and clear of every obstacle. */
+  canStand(x: number, z: number): boolean {
     if (!isInWorld(x, z)) return false
     return this.obstacles.every((obstacle) => Math.hypot(x - obstacle.x, z - obstacle.z) > obstacle.r + this.clearance)
   }

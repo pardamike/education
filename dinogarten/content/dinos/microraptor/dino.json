@@ -15,6 +15,16 @@
     "count": 7,
     "spread": 3
   },
+  "lesson": {
+    "type": "abc-hunt",
+    "levels": [
+      { "letters": "ABCDE" },
+      { "letters": "FGHIJ" },
+      { "letters": "KLMNO" },
+      { "letters": "PQRST" },
+      { "letters": "UVWXYZ" }
+    ]
+  },
   "look": {
     "height": 0.7,
     "colors": {

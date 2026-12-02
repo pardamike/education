@@ -2,7 +2,7 @@
 
 A free, offline dinosaur learning game for kindergarteners. You are a little T. rex. Walk around, meet other dinosaurs, and learn letters and numbers from them.
 
-**Status:** early. You can walk around a fern meadow, down a beach and into a deep underwater world, and meet sixteen other kinds of animal, including a towering Brachiosaurus, a flock of Microraptors, a cranky old Spinosaurus in his rocky inlet, a toothy Mosasaurus and a gentle Plesiosaurus on the sea floor, and two flying reptiles overhead, under a skyline of volcanoes. Walk up to any land dinosaur and it introduces itself out loud. Some of them then give a lesson: finding letters and numbers, counting eggs, finding keys on the real keyboard, typing short words, counting fish that are eaten or caught, finding the next letter of the alphabet, finding the letter a pictured word starts with, and finding the letter that makes a sound. Every lesson has three levels that get harder. Each player has a name, a colour and saved stars. More lessons and installers are still to come. The cast, and who teaches what, is in [DINOSAURS.md](DINOSAURS.md).
+**Status:** early. You can walk around a fern meadow, down a beach and into a deep underwater world, and meet sixteen other kinds of animal, including a towering Brachiosaurus, a flock of Microraptors, a cranky old Spinosaurus in his rocky inlet, a toothy Mosasaurus and a gentle Plesiosaurus on the sea floor, and two flying reptiles overhead, under a skyline of volcanoes. Walk up to any land dinosaur and it introduces itself out loud. Some of them then give a lesson: finding letters and numbers, counting eggs, finding keys on the real keyboard, typing short words, counting fish that are eaten or caught, finding the next letter of the alphabet, finding the letter a pictured word starts with, finding the letter that makes a sound, and an ABC hunt out in the world with the Microraptors. Every lesson has three levels that get harder. Each player has a name, a colour and saved stars. More lessons and installers are still to come. The cast, and who teaches what, is in [DINOSAURS.md](DINOSAURS.md).
 
 ## Run it
 
@@ -68,7 +68,7 @@ A player earns one star for each level of a dinosaur's lesson they finish, so a 
 
 ## Add a lesson
 
-A dinosaur gives a lesson when its `dino.json` has a `lesson`. A lesson is a kind of game and a list of `levels` that get harder. Each visit is a round of three questions at the player's level for that dinosaur. There are nine kinds so far.
+A dinosaur gives a lesson when its `dino.json` has a `lesson`. A lesson is a kind of game and a list of `levels` that get harder. Each visit is a round of three questions at the player's level for that dinosaur. There are ten kinds so far.
 
 ```json
 "lesson": { "type": "find-letter", "levels": [ { "letters": "TSAPMD" }, { "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }, { "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "small": true } ] }
@@ -123,6 +123,12 @@ A dinosaur gives a lesson when its `dino.json` has a `lesson`. A lesson is a kin
 ```
 
 `letter-sound` has the dinosaur ask "What letter makes this sound?", and then a recorded letter sound plays ("sss"). The player picks the letter out of three tiles. Each tile shows the capital and the small letter together, like Ss. A round is three different letters from the level, and the wrong tiles are two other letters from the same level. C and K are never offered together, because they make the same sound. The speaker button plays just the sound again, and so does a wrong tile, after "Try again!". The sounds are the recordings in `content/sounds/` (see [Voices](#voices)). The Brachiosaurus has this one, with three levels.
+
+```json
+"lesson": { "type": "abc-hunt", "levels": [ { "letters": "ABCDE" }, { "letters": "FGHIJ" }, { "letters": "KLMNO" }, { "letters": "PQRST" }, { "letters": "UVWXYZ" } ] }
+```
+
+`abc-hunt` is the odd one out: it is not a round of questions on a card but a game played in the world (`world/Hunt.ts`). The flock says "Let's go on an ABC hunt! Follow us!", the card goes away and a strip of the level's letters appears at the top (the cross on it ends the hunt early, with no star). The flock bounds off to a tree or rock in the meadow and the little T. rex follows by himself; he cannot be steered during a hunt. At each stop a big letter with googly eyes peeks out from behind the hiding place, and the hunt waits until it is clicked. After about 8 seconds it steps out and glows, and the question is asked again now and then. The letters are found in order. After the last one the flock says thanks, the player earns a star, and the flock hops home. The Microraptors have this one, with five levels. This kind has five levels, so it is not "three questions"; the rules below are for the other kinds.
 
 How a round goes:
 

@@ -139,6 +139,8 @@ export function buildScenery(keepClear: Obstacle[]): {
   obstacles: Obstacle[]
   /** Every tree, with half its width and its height. Trees are tall enough to hide the player from the camera. */
   trees: Array<{ object: THREE.Object3D; radius: number; height: number }>
+  /** The trees and rocks scattered over the meadow, which something can hide behind. `r` is how far each reaches out. */
+  hideouts: Obstacle[]
   /** Lets the player blow a bubble underwater. */
   blowBubble: (from: THREE.Vector3) => void
   /** How misty the surface of the sea looks: 0 is clear glass, 1 hides everything on the other side. */
@@ -149,6 +151,7 @@ export function buildScenery(keepClear: Obstacle[]): {
   const random = seededRandom(20261125)
   const group = new THREE.Group()
   const obstacles: Obstacle[] = []
+  const hideouts: Obstacle[] = []
 
   // Mossy ground covers everything south of the coast. The beach and sea take over to the north.
   // There was no grass in the dinosaurs' time; ferns grow over this further down.
@@ -215,8 +218,17 @@ export function buildScenery(keepClear: Obstacle[]): {
     const x = Math.cos(angle) * distance
     const z = Math.sin(angle) * distance
     if (!isFree(x, z, 2.2) || isCoast(z, -2)) continue
-    if (random() < 0.25) place(rock(random), x, z, 0.8 + random() * 0.8, 0.9)
-    else place(anyTree(), x, z, 0.9 + random() * 0.5, 0.7)
+    if (random() < 0.25) {
+      const stone = rock(random)
+      const size = 0.8 + random() * 0.8
+      place(stone, x, z, size, 0.9)
+      hideouts.push({ x, z, r: 0.9 * size })
+    } else {
+      const tree = anyTree()
+      const size = 0.9 + random() * 0.5
+      place(tree, x, z, size, 0.7)
+      hideouts.push({ x, z, r: 0.7 * size })
+    }
     placed++
   }
 
@@ -334,6 +346,7 @@ export function buildScenery(keepClear: Obstacle[]): {
   return {
     group,
     obstacles,
+    hideouts,
     trees: trees.map((tree) => {
       box.setFromObject(tree).getSize(size)
       return { object: tree, radius: Math.max(size.x, size.z) / 2, height: box.max.y }

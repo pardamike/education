@@ -16,5 +16,353 @@
     "voice": "af_nova",
     "speed": 1.15,
     "hash": "06725968b1ad"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "156419b31e41"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "c6a0c5c2901f"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "ed4293f1289b"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "b88d1baf6187"
+  },
+  "follow": {
+    "text": "Let's go on an ABC hunt! Follow us!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "f913010cfd3b"
+  },
+  "thanks": {
+    "text": "Thank you! We found them all!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "bfa6db4d525e"
+  },
+  "seek-A": {
+    "text": "The letter A is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "1a15e68dc9b7"
+  },
+  "found-A": {
+    "text": "You found the letter A!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "ec2d401383aa"
+  },
+  "seek-B": {
+    "text": "The letter B is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "06edf809f9d5"
+  },
+  "found-B": {
+    "text": "You found the letter B!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "c856cd465836"
+  },
+  "seek-C": {
+    "text": "The letter C is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "39f269f0cd4f"
+  },
+  "found-C": {
+    "text": "You found the letter C!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "51c4b0a86f54"
+  },
+  "seek-D": {
+    "text": "The letter D is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "38377842d905"
+  },
+  "found-D": {
+    "text": "You found the letter D!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "790f98fae0e5"
+  },
+  "seek-E": {
+    "text": "The letter E is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "8ef489113a2b"
+  },
+  "found-E": {
+    "text": "You found the letter E!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "dd7b1b70294c"
+  },
+  "seek-F": {
+    "text": "The letter F is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "a9b713a20694"
+  },
+  "found-F": {
+    "text": "You found the letter F!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "b471b3ce220b"
+  },
+  "seek-G": {
+    "text": "The letter G is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "b9f3b6f28697"
+  },
+  "found-G": {
+    "text": "You found the letter G!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "618e72c72af5"
+  },
+  "seek-H": {
+    "text": "The letter H is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "efb98e90175b"
+  },
+  "found-H": {
+    "text": "You found the letter H!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "6eae111aa26b"
+  },
+  "seek-I": {
+    "text": "The letter I is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "eb0b34a62980"
+  },
+  "found-I": {
+    "text": "You found the letter I!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "e004fc1526ac"
+  },
+  "seek-J": {
+    "text": "The letter J is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "f886a31430cf"
+  },
+  "found-J": {
+    "text": "You found the letter J!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "4e2db62d27dd"
+  },
+  "seek-K": {
+    "text": "The letter K is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "3746bfa25350"
+  },
+  "found-K": {
+    "text": "You found the letter K!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "3728c79dd489"
+  },
+  "seek-L": {
+    "text": "The letter L is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "ed541d4ca878"
+  },
+  "found-L": {
+    "text": "You found the letter L!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "6e68cd20f3fd"
+  },
+  "seek-M": {
+    "text": "The letter M is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "83d54ca027c9"
+  },
+  "found-M": {
+    "text": "You found the letter M!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "c7f5e9dd8fe8"
+  },
+  "seek-N": {
+    "text": "The letter N is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "39ef760bafaf"
+  },
+  "found-N": {
+    "text": "You found the letter N!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "68255da03caf"
+  },
+  "seek-O": {
+    "text": "The letter O is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "c2f08d8c611d"
+  },
+  "found-O": {
+    "text": "You found the letter O!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "510c5a156173"
+  },
+  "seek-P": {
+    "text": "The letter P is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "25afa6cc33ea"
+  },
+  "found-P": {
+    "text": "You found the letter P!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "db49fb50fb99"
+  },
+  "seek-Q": {
+    "text": "The letter Q is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "004154248373"
+  },
+  "found-Q": {
+    "text": "You found the letter Q!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "3d40fa37a231"
+  },
+  "seek-R": {
+    "text": "The letter R is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "0bd4995d2f13"
+  },
+  "found-R": {
+    "text": "You found the letter R!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "c373897fe15e"
+  },
+  "seek-S": {
+    "text": "The letter S is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "fba5a925b87c"
+  },
+  "found-S": {
+    "text": "You found the letter S!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "399ec06da643"
+  },
+  "seek-T": {
+    "text": "The letter T is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "6b202e8d9846"
+  },
+  "found-T": {
+    "text": "You found the letter T!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "d0a21ed83a74"
+  },
+  "seek-U": {
+    "text": "The letter U is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "800ee4e94015"
+  },
+  "found-U": {
+    "text": "You found the letter U!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "7b71b05b3179"
+  },
+  "seek-V": {
+    "text": "The letter V is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "10caf2f7df64"
+  },
+  "found-V": {
+    "text": "You found the letter V!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "002184345f6c"
+  },
+  "seek-W": {
+    "text": "The letter W is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "bd3ddf06f207"
+  },
+  "found-W": {
+    "text": "You found the letter W!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "6ad54f588144"
+  },
+  "seek-X": {
+    "text": "The letter X is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "6611ab3a2497"
+  },
+  "found-X": {
+    "text": "You found the letter X!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "09971164e6bb"
+  },
+  "seek-Y": {
+    "text": "The letter Y is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "209f52c5c859"
+  },
+  "found-Y": {
+    "text": "You found the letter Y!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "3178fc8f5fd5"
+  },
+  "seek-Z": {
+    "text": "The letter Z is hiding near here! Can you find it?",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "68722ac4ee06"
+  },
+  "found-Z": {
+    "text": "You found the letter Z!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "696be7a0fb0e"
   }
 }

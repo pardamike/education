@@ -76,6 +76,13 @@ export interface LetterSoundLesson {
   levels: Array<{ letters: string }>
 }
 
+/** "Let's go on an ABC hunt!": the flock runs off, and the player finds each hiding letter out in the world. Not a round of questions. */
+export interface AbcHuntLesson {
+  type: 'abc-hunt'
+  /** The letters hidden in a level, written together like "ABCDE", and found in that order. */
+  levels: Array<{ letters: string }>
+}
+
 export type Lesson =
   | FindLetterLesson
   | FindNumberLesson
@@ -86,6 +93,10 @@ export type Lesson =
   | WhatNextLesson
   | FirstSoundLesson
   | LetterSoundLesson
+  | AbcHuntLesson
+
+/** The lessons that are a round of questions on a card. */
+export type QuizLesson = Exclude<Lesson, AbcHuntLesson>
 
 /** How many questions make up one round. */
 export const ROUND_SIZE = 3

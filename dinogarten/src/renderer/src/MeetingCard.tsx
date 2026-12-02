@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Round } from './lessons/Round'
 import { hush, say } from './voice'
 import type { Meeting } from './world/World'
@@ -21,7 +21,8 @@ export function MeetingCard({
   playerId,
   stars,
   onCheer,
-  onRoundDone
+  onRoundDone,
+  onHunt
 }: {
   meeting: Meeting
   /** Who is playing, to remember which dinosaurs they have met. */
@@ -32,21 +33,38 @@ export function MeetingCard({
   onCheer: () => void
   /** A round was finished. */
   onRoundDone: () => void
+  /** The dinosaur has called the player to an ABC hunt for these letters, and the meeting is over. */
+  onHunt: (letters: string, levels: number) => void
 }) {
   const [step, setStep] = useState<Step>('hello')
   // Goes up each time the speaker button is pressed, which starts the introduction again.
   const [replays, setReplays] = useState(0)
   // Goes up each time the big button asks for another round.
   const [rounds, setRounds] = useState(0)
+  // The hunt starts from a long-lived effect, so it reads the latest stars and callback from here.
+  const latest = useRef({ stars, onHunt })
+  latest.current = { stars, onHunt }
 
   useEffect(() => {
     const key = `${playerId}/${meeting.id}`
+    // An ABC hunt is not played on the card: the dinosaur calls the player to follow, and the card goes away.
+    const startHunt = async (): Promise<void> => {
+      const { lesson } = meeting
+      if (lesson?.type !== 'abc-hunt') return
+      if (!(await say(meeting.id, 'follow'))) return
+      const { levels } = lesson
+      // Once every level is done, each hunt picks a level at random.
+      const { stars: done, onHunt: start } = latest.current
+      const level = done >= levels.length ? Math.floor(Math.random() * levels.length) : done
+      start(levels[level]!.letters, levels.length)
+    }
     const introduce = async (): Promise<void> => {
       // Met before, and there is a lesson to get on with: a quick hello and the whole card at once.
       if (meeting.lesson && met.has(key)) {
         setStep('eats')
         if (!(await say(meeting.id, 'back'))) return
         setStep('lesson')
+        await startHunt()
         return
       }
       for (const line of ['hello', 'name', 'eats'] as const) {
@@ -56,12 +74,13 @@ export function MeetingCard({
       }
       met.add(key)
       setStep('lesson')
+      await startHunt()
     }
     void introduce()
     return hush
   }, [meeting.id, meeting.lesson, playerId, replays])
 
-  const lesson = step === 'lesson' ? meeting.lesson : undefined
+  const lesson = step === 'lesson' && meeting.lesson?.type !== 'abc-hunt' ? meeting.lesson : undefined
   const levels = meeting.lesson?.levels.length ?? 0
   return (
     <div className="meeting">

@@ -11,7 +11,7 @@ import { PickTile } from './PickTile'
 import { SoundItOut } from './SoundItOut'
 import { TypeIt, typeItQuestions } from './TypeIt'
 import { whatNextQuestions } from './WhatNext'
-import { ROUND_SIZE, type Lesson, type Question } from './types'
+import { ROUND_SIZE, type Question, type QuizLesson } from './types'
 
 // One round of a lesson: three questions at one level, one after the other, with three dots to show
 // how far he has got. After the last one comes a big star and a button to play again.
@@ -20,7 +20,7 @@ import { ROUND_SIZE, type Lesson, type Question } from './types'
 const PAUSE_MS = 600
 
 /** The questions for one round. A new kind of game gets a line here. */
-function makeQuestions(lesson: Lesson, level: number): Question[] {
+function makeQuestions(lesson: QuizLesson, level: number): Question[] {
   switch (lesson.type) {
     case 'find-letter':
       return findLetterQuestions(lesson.levels[level]!)
@@ -53,7 +53,7 @@ export function Round({
 }: {
   /** The dinosaur asking, by its folder name. Its voice says the lines. */
   dinosaur: string
-  lesson: Lesson
+  lesson: QuizLesson
   /** Which level to play: an index into the lesson's levels. Read once, when the round starts. */
   level: number
   /** Called on every right answer: both dinosaurs jump for joy. */

@@ -171,6 +171,16 @@ function buildLines(id, dino) {
     lines.push(["ask", "What letter makes this sound?", 1]);
     for (const L of letters) lines.push([`yes-${L}`, `Yes! The letter ${L} makes that sound.`, 1]);
   }
+  if (lesson.type === "abc-hunt") {
+    // The call to follow, the thanks at the end, and a pair of lines for every letter any level hides.
+    lines.push(["follow", "Let's go on an ABC hunt! Follow us!", 1], ["thanks", "Thank you! We found them all!", 1]);
+    for (const L of letters) {
+      lines.push(
+        [`seek-${L}`, `The letter ${L} is hiding near here! Can you find it?`, 1],
+        [`found-${L}`, `You found the letter ${L}!`, 1],
+      );
+    }
+  }
   if (lesson.type === "count-eggs") {
     // One clip for each number said while counting: 1.ogg says "One!", 2.ogg says "Two!", and so on.
     for (let n = 1; n <= numbers[numbers.length - 1]; n++) lines.push([String(n), `${capital(NUMBERS[n])}!`, 1]);

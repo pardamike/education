@@ -36,6 +36,7 @@ voice and speed did not change, so it finishes in a fraction of a second.
 | `ask-sun`, `yes-sun`, ... | `first-sound`: a pair for each word any level can ask. "Sun. What letter does sun start with?" and "Yes! Sun starts with the letter S." |
 | `listen`, `word-cat`, ... | `first-sound`, for a level with `blend` words: "Listen to the sounds. What word do they make?", then for each such word "Yes! The word is cat." |
 | `ask`, `yes-S`, ... | `letter-sound`: "What letter makes this sound?", then a "yes" for each letter any level can ask: "Yes! The letter S makes that sound." The sound itself is a recording from `content/sounds/` |
+| `follow`, `thanks`, `seek-B`, `found-B`, ... | `abc-hunt`: "Let's go on an ABC hunt! Follow us!" and "Thank you! We found them all!", then for each letter any level hides "The letter B is hiding near here! Can you find it?" and "You found the letter B!" |
 | `A`, `B`, ..., `0`, `1`, ..., `9` | `type-it`: the name of each letter used by any word ("A!") and of each digit ("Seven!"), said as the key is typed |
 
 `{name}` and `{eats}` come from `dino.json`. The lines live in `buildLines` in `make.mjs`.

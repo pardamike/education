@@ -1058,3 +1058,58 @@ body,
   height: 13vh;
   margin: auto;
 }
+
+/* ---- ABC hunt: the letters being hunted, dim until found, with a cross to stop ---- */
+
+.hunt {
+  position: fixed;
+  top: 2.5vh;
+  left: 50%;
+  /* Not `transform`, which the pop-in animation takes over. */
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1.2vh;
+  padding: 1.2vh 1.6vh;
+  border-radius: 4vh;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0.7vh 0 rgb(0 0 0 / 0.12);
+  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+  animation: pop-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.hunt span {
+  display: grid;
+  place-items: center;
+  width: 8vh;
+  height: 9vh;
+  border-radius: 2vh;
+  background: rgb(0 0 0 / 0.07);
+  color: rgb(0 0 0 / 0.2);
+  font-size: 7vh;
+  font-weight: 800;
+}
+
+.hunt span.found {
+  background: var(--tint);
+  color: #ffffff;
+  animation: pop-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.hunt-stop {
+  width: 6vh;
+  height: 6vh;
+  margin-left: 0.8vh;
+  border: none;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.1);
+  color: #6b6b80;
+  font-family: inherit;
+  font-size: 3.4vh;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hunt-stop:hover {
+  background: rgb(0 0 0 / 0.18);
+}
