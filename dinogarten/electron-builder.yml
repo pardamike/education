@@ -1,0 +1,36 @@
+appId: com.dinogarten.app
+productName: Dinogarten
+
+directories:
+  output: release
+
+# Vite already bundles everything, so only the built app ships.
+files:
+  - out/**
+  - package.json
+
+# No auto-update, no publishing.
+publish: null
+
+mac:
+  category: public.app-category.educational-games
+  target:
+    - target: dmg
+      arch: universal
+  # "-" means ad-hoc sign: no certificate, but a valid signature, so
+  # Apple Silicon says "cannot verify" rather than "is damaged".
+  identity: "-"
+  notarize: false
+  # Hardened runtime needs a real team ID for library validation; ad-hoc apps fail to launch with it.
+  hardenedRuntime: false
+  artifactName: Dinogarten-mac.${ext}
+
+win:
+  target:
+    - target: nsis
+      arch: x64
+  artifactName: Dinogarten-windows.${ext}
+
+nsis:
+  oneClick: true
+  perMachine: false

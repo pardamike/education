@@ -5,3 +5,6 @@ dist/
 
 # Throwaway listening-test clips for single letter sounds: never committed
 dinogarten/tools/voices/samples/
+
+# Installers built by pnpm dist
+dinogarten/release/

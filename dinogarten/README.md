@@ -21,6 +21,8 @@ Walk up to a dinosaur and stop beside it. The camera swings round to show the tw
 
 Other commands: `pnpm build` makes a production build in `out/`, `pnpm start` runs that build, and `pnpm typecheck` checks the TypeScript.
 
+`pnpm dist` makes an installer in `release/` for the computer you run it on: `Dinogarten-mac.dmg` on a Mac, `Dinogarten-windows.exe` on Windows. The settings are in `electron-builder.yml`. The installers are not signed, so Mac and Windows warn about an unknown developer the first time the game is opened.
+
 ## Add a dinosaur
 
 Every folder in `content/dinos/` is a dinosaur. Add a folder and it appears in the world; no code changes.
