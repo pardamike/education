@@ -56,6 +56,8 @@ export interface HuntHost {
   /** Where the other dinosaurs stand: nothing hides beside one of them. */
   others: Array<{ x: number; z: number }>
   walkPlayerTo(x: number, z: number): void
+  /** The player stands still where he is. */
+  stopPlayer(): void
   playerWalking(): boolean
   /** The player jumps for joy. */
   cheer(): void
@@ -87,11 +89,12 @@ const ASK_AGAIN_SECONDS = 12
 const LEAD_SPEED = 5.4
 const CHASE_SPEED = 7.5
 /** The flock waits for the player once it is further ahead than this. */
-const LEAD_LIMIT = 5.5
+const LEAD_LIMIT = 7
 /** How tightly the flock bunches while it hunts, compared with how it stands at home. */
 const HUNT_BUNCH = 0.6
-/** How high a Microraptor hops as it runs, and as it bounces on the spot while waiting. It stands 0.7 tall. */
-const RUN_HOP = 0.45
+/** The longest run to a hiding place, measured the way the flock really goes, round trees and rocks. About five seconds. */
+const LONGEST_RUN = 22
+/** How high a Microraptor bounces on the spot while it waits. It stands 0.7 tall. It never hops while it runs. */
 const WAIT_HOP = 0.5
 
 /** A big chunky capital with a white rim and two googly eyes, drawn the way the game draws its letters. */
@@ -278,6 +281,8 @@ interface Raptor extends FlockMember {
   /** Where it stands in the flock, measured from the middle of the home spots. */
   off: { x: number; z: number }
   /** Each one has its own beat: how fast it hops, how fast its legs go, and where in its hop it starts. */
+  /** True while it is running, so that it switches to standing only once, when it has arrived. */
+  running: boolean
   hz: number
   rate: number
   phase: number
@@ -321,6 +326,14 @@ export class Hunt {
   private asking = false
   private lastAsk = 0
   private lastLeap = 0
+  private lastCommand = 0
+  /** How far the leader was from the player a moment ago, to tell whether it is running away from him. */
+  private lastGap = 0
+  /** How far apart the flock and the player already were when the leg began: the leader does not wait for that much. */
+  private slack = 0
+  /** True in a frame where the flock's leader is really running, and the way it is heading (radians). */
+  private leadMoving = false
+  private leadHeading = 0
 
   constructor(
     private readonly host: HuntHost,
@@ -332,6 +345,7 @@ export class Hunt {
     this.members = flock.map((member, i) => ({
       ...member,
       off: { x: member.home.x - this.homeCentre.x, z: member.home.z - this.homeCentre.z },
+      running: false,
       hz: 1.7 + ((i * 0.37) % 1) * 1.3,
       rate: 0.85 + ((i * 0.29) % 1) * 0.6,
       phase: i * 1.9,
@@ -416,6 +430,7 @@ export class Hunt {
 
   update(deltaSeconds: number): void {
     this.time += deltaSeconds
+    this.leadMoving = false
     this.legSeconds += deltaSeconds
     const { player } = this.host
     switch (this.stage) {
@@ -468,8 +483,12 @@ export class Hunt {
     this.stage = 'run'
     this.stageAt = this.time
     this.legSeconds = 0
+    this.lastGap = 0
+    const player = this.host.player.root.position
+    this.slack = Math.max(0, Math.hypot(player.x - this.lead.x, player.z - this.lead.z) - 4.5)
     this.route = this.host.navigator.findPath(this.lead.x, this.lead.z, this.stop.flock.x, this.stop.flock.z) ?? [this.stop.flock]
-    this.host.walkPlayerTo(this.stop.player.x, this.stop.player.z)
+    // The T. rex does not set off yet: he waits for the flock to get ahead (see `runToStop`).
+    this.host.stopPlayer()
   }
 
   private runToStop(deltaSeconds: number): void {
@@ -477,8 +496,23 @@ export class Hunt {
     const player = this.host.player.root.position
     this.moveLead(deltaSeconds, true)
     const away = Math.hypot(player.x - stop.player.x, player.z - stop.player.z)
-    if (away > 0.7 && !this.host.playerWalking()) {
-      // The walk ended early. Ask again, and if it is plainly stuck, carry him the rest of the way.
+    const walking = this.host.playerWalking()
+    if (this.route.length > 0) {
+      // The flock goes first and he follows it. He stands and watches until its leader is a few steps off
+      // and still running away from him (at the start it may first run past him), then heads for wherever
+      // the leader is now, so he takes the flock's way round things and can never get in front. Close
+      // behind it, he stops and lets it go on.
+      const gap = Math.hypot(player.x - this.lead.x, player.z - this.lead.z)
+      const leaving = gap > this.lastGap
+      this.lastGap = gap
+      if (walking && gap < 3) this.host.stopPlayer()
+      else if ((walking || (gap > 4.5 && leaving)) && this.legSeconds > 0.4 && this.time - this.lastCommand > 0.25) {
+        this.lastCommand = this.time
+        this.host.walkPlayerTo(this.lead.x, this.lead.z)
+      }
+      if (this.legSeconds > 25) player.set(this.lead.x, 0, this.lead.z)
+    } else if (away > 0.7 && !walking) {
+      // The flock is there. If his walk ended early, ask again, and if it is plainly stuck, carry him the rest of the way.
       if (this.legSeconds > 20) player.set(stop.player.x, 0, stop.player.z)
       else this.host.walkPlayerTo(stop.player.x, stop.player.z)
     }
@@ -531,10 +565,8 @@ export class Hunt {
     if (!target) return
     const player = this.host.player.root.position
     const gap = Math.hypot(player.x - this.lead.x, player.z - this.lead.z)
-    // It only waits when it is the one ahead: a player already past it must not leave it stuck.
-    const goal = this.route[this.route.length - 1]!
-    const ahead = Math.hypot(goal.x - this.lead.x, goal.z - this.lead.z) < Math.hypot(goal.x - player.x, goal.z - player.z)
-    const pace = waitForPlayer && ahead ? THREE.MathUtils.clamp((LEAD_LIMIT - gap) / 2, 0, 1) : 1
+    // It slows to a stop when the player falls too far behind, and runs on again as he catches up.
+    const pace = waitForPlayer && this.host.playerWalking() ? THREE.MathUtils.clamp((LEAD_LIMIT + this.slack - gap) / 2, 0, 1) : 1
     const dx = target.x - this.lead.x
     const dz = target.z - this.lead.z
     const distance = Math.hypot(dx, dz)
@@ -544,6 +576,11 @@ export class Hunt {
       this.lead.z += (dz / distance) * step
     }
     if (step >= distance - 0.001) this.route.shift()
+    // Creeping along while it waits for the player does not count as running: the flock stands.
+    if (deltaSeconds > 0 && distance > 0.001 && step / deltaSeconds > 1) {
+      this.leadMoving = true
+      this.leadHeading = Math.atan2(dx, dz)
+    }
   }
 
   /** Every member jumps for joy at once, each a little differently. */
@@ -564,18 +601,26 @@ export class Hunt {
       const dx = spot.x - root.position.x
       const dz = spot.z - root.position.z
       const distance = Math.hypot(dx, dz)
-      const moving = distance > 0.15
+      // While the leader runs, every member runs with it, even one that has caught its spot: it keeps
+      // pace with the spot instead of stopping and starting. Once the leader has stopped, it runs on
+      // only until it arrives, then stands (a little slack the other way, so it does not flicker).
+      const moving = this.leadMoving || distance > (member.running ? 0.15 : 0.4)
+      member.running = moving
       const leaping = this.time - member.leapAt < member.leapFor
       let hop = 0
       if (moving) {
         allSettled = false
         const step = Math.min(distance, CHASE_SPEED * deltaSeconds)
-        root.position.x += (dx / distance) * step
-        root.position.z += (dz / distance) * step
-        root.rotation.y = turnToward(root.rotation.y, Math.atan2(dx, dz), 12 * deltaSeconds)
-        if (!leaping) member.dino.play('run', 0.15, member.rate)
-        // Bounding along, each to its own beat.
-        hop = Math.abs(Math.sin(this.time * member.hz * Math.PI + member.phase)) * RUN_HOP
+        if (distance > 0.001) {
+          root.position.x += (dx / distance) * step
+          root.position.z += (dz / distance) * step
+        }
+        // Facing the way the flock travels. Only one still well behind its spot turns toward the spot.
+        const heading = this.leadMoving && distance < 0.8 ? this.leadHeading : Math.atan2(dx, dz)
+        root.rotation.y = turnToward(root.rotation.y, heading, 12 * deltaSeconds)
+        // Running keeps its feet on the ground. A leap still going when it sets off is ended, not run in.
+        member.leapAt = -10
+        member.dino.play('run', 0.15, member.rate)
       } else {
         if (!leaping) member.dino.play('idle', 0.2)
         let wanted: number
@@ -593,7 +638,7 @@ export class Hunt {
         if (this.stage !== 'home') hop = (0.5 + 0.5 * Math.sin(this.time * member.hz * 3.4 + member.phase)) ** 3 * WAIT_HOP
       }
       const leapTime = this.time - member.leapAt
-      if (leapTime >= 0 && leapTime < 1.1) hop += Math.abs(Math.sin((leapTime * Math.PI) / (0.45 + 0.07 * (i % 3)))) * 0.9 * (1 - leapTime / 1.1)
+      if (!moving && leapTime >= 0 && leapTime < 1.1) hop += Math.abs(Math.sin((leapTime * Math.PI) / (0.45 + 0.07 * (i % 3)))) * 0.9 * (1 - leapTime / 1.1)
       root.position.y = groundHeight(root.position.x, root.position.z) + hop
     })
     if (this.stage === 'home' && this.route.length === 0 && allSettled) this.over = true
@@ -604,6 +649,19 @@ export class Hunt {
    * every other dinosaur, with a spot for the T. rex to stand where the letter shows to one side of him
    * on screen, clear of the strip at the top and of the T. rex himself.
    */
+  /** How far the flock has to run to a spot, going round things as the path-finder does. Infinity when there is no way. */
+  private runLength(to: { x: number; z: number }): number {
+    const path = this.host.navigator.findPath(this.lead.x, this.lead.z, to.x, to.z)
+    if (!path) return Infinity
+    let length = 0
+    let at: { x: number; z: number } = this.lead
+    for (const point of path) {
+      length += Math.hypot(point.x - at.x, point.z - at.z)
+      at = point
+    }
+    return length
+  }
+
   private plan(): Stop | null {
     const { host } = this
     const from = host.player.root.position
@@ -620,28 +678,36 @@ export class Hunt {
       .sort((a, b) => a.score - b.score)
     const camera = host.camera.clone()
     const seen = new THREE.Vector3()
-    for (const mustShow of [true, false]) {
-      for (const { hideout } of ranked) {
-        const side = Math.random() < 0.5 ? 1 : -1
-        for (const s of [side, -side]) {
-          const middle = HidingLetter.spot(hideout, s, 0.55)
-          for (const across of [3.4, 2.8, 4, 2.4]) {
-            for (const back of [3.2, 4.4, 2.4]) {
-              const player = { x: middle.x - s * across, z: middle.z + back }
-              const flock = { x: player.x + (middle.x - player.x) * 0.45, z: player.z + (middle.z - player.z) * 0.45 }
-              if (!host.navigator.canStand(player.x, player.z) || !host.navigator.canStand(flock.x, flock.z)) continue
-              if (groundHeight(player.x, player.z) !== 0) continue
-              if (host.others.some((other) => Math.hypot(other.x - player.x, other.z - player.z) < 5)) continue
-              if (mustShow) {
-                // With the camera where it will be, is the letter in the open part of the screen?
-                camera.position.set(player.x, 0, player.z).add(host.cameraOffset)
-                camera.lookAt(player.x, host.cameraLookHeight, player.z)
-                camera.updateMatrixWorld()
-                seen.set(middle.x, LETTER_HEIGHT / 2, middle.z).project(camera)
-                if (Math.abs(seen.x) < 0.36 || Math.abs(seen.x) > 0.78 || seen.y < -0.35 || seen.y > 0.5) continue
+    // A hiding place that looks near can be a long way round (a row of trees in between), so the run is
+    // measured, once for each place. Longer runs are only taken when nothing nearer will do.
+    const runs = new Map<Obstacle, number>()
+    for (const longest of [LONGEST_RUN, LONGEST_RUN * 2, Infinity]) {
+      for (const mustShow of [true, false]) {
+        places: for (const { hideout } of ranked) {
+          const side = Math.random() < 0.5 ? 1 : -1
+          for (const s of [side, -side]) {
+            const middle = HidingLetter.spot(hideout, s, 0.55)
+            for (const across of [3.4, 2.8, 4, 2.4]) {
+              for (const back of [3.2, 4.4, 2.4]) {
+                const player = { x: middle.x - s * across, z: middle.z + back }
+                const flock = { x: player.x + (middle.x - player.x) * 0.45, z: player.z + (middle.z - player.z) * 0.45 }
+                if (!host.navigator.canStand(player.x, player.z) || !host.navigator.canStand(flock.x, flock.z)) continue
+                if (groundHeight(player.x, player.z) !== 0) continue
+                if (host.others.some((other) => Math.hypot(other.x - player.x, other.z - player.z) < 5)) continue
+                if (mustShow) {
+                  // With the camera where it will be, is the letter in the open part of the screen?
+                  camera.position.set(player.x, 0, player.z).add(host.cameraOffset)
+                  camera.lookAt(player.x, host.cameraLookHeight, player.z)
+                  camera.updateMatrixWorld()
+                  seen.set(middle.x, LETTER_HEIGHT / 2, middle.z).project(camera)
+                  if (Math.abs(seen.x) < 0.36 || Math.abs(seen.x) > 0.78 || seen.y < -0.35 || seen.y > 0.5) continue
+                }
+                const run = runs.get(hideout) ?? this.runLength(flock)
+                runs.set(hideout, run)
+                if (run > longest) continue places
+                this.used.add(hideout)
+                return { hideout, side: s, player, flock }
               }
-              this.used.add(hideout)
-              return { hideout, side: s, player, flock }
             }
           }
         }

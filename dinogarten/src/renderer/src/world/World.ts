@@ -470,6 +470,7 @@ export class World {
           .filter((neighbour) => neighbour.id !== request.id && !neighbour.roams)
           .map((neighbour) => ({ x: neighbour.dino.root.position.x, z: neighbour.dino.root.position.z })),
         walkPlayerTo: (x, z) => this.walkTo(x, z, false),
+        stopPlayer: () => this.stopWalking(),
         playerWalking: () => this.target !== null,
         cheer: () => this.cheer(),
         changed: (view) => this.onHunt(view),
