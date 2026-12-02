@@ -1,5 +1,7 @@
 appId: com.dinogarten.app
 productName: Dinogarten
+# Shown in the Mac "About" box and in the Windows file details.
+copyright: © 2026 pardamike · github.com/pardamike/education
 
 directories:
   output: release

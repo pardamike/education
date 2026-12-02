@@ -1,0 +1,53 @@
+name: Installers
+
+# Builds the Dinogarten installers for Mac and Windows on GitHub's own computers,
+# so nobody needs to own both kinds of machine.
+# Start it by hand: Actions tab, "Installers", "Run workflow".
+# The two installers appear at the bottom of the finished run's page.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      # One installer failing should not stop the other.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Mac
+            os: macos-latest
+            installer: Dinogarten-mac.dmg
+          - name: Windows
+            os: windows-latest
+            installer: Dinogarten-windows.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: dinogarten
+    steps:
+      - uses: actions/checkout@v7
+
+      # Not one of GitHub's own steps, so it is pinned to an exact commit (v6.1.1).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          package_json_file: dinogarten/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm dist
+
+      # Uploaded as the plain file, not zipped, so it downloads ready to open.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dinogarten/release/${{ matrix.installer }}
+          archive: false
+          if-no-files-found: error
