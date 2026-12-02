@@ -3,8 +3,8 @@
   "sayIt": "MOH-zuh-SORE-us",
   "eats": "fish",
   "voice": {
-    "name": "am_onyx",
-    "speed": 0.85
+    "name": "am_michael",
+    "speed": 0.95
   },
   "position": [
     16,

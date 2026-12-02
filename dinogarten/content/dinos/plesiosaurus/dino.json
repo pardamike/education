@@ -3,8 +3,8 @@
   "sayIt": "PLEE-zee-uh-SORE-us",
   "eats": "fish",
   "voice": {
-    "name": "af_aoede",
-    "speed": 0.9
+    "name": "af_river",
+    "speed": 0.95
   },
   "position": [
     -20,

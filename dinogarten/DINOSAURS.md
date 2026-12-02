@@ -20,7 +20,7 @@ Each one tells the player three things about itself before its lesson: its name,
 | Parasaurolophus | pair-uh-sore-OL-uh-fus | plants | Meadow, east side | Quaternius Parasaurolophus | In the game |
 | Velociraptor | veh-LOSS-ih-RAP-tor | meat | Meadow, west side. About the size of a turkey | Quaternius Velociraptor | In the game |
 | Brachiosaurus | BRAK-ee-uh-SORE-us | plants | The tallest animal in the meadow, at its west edge. Too big to turn round, so it stands still | Apatosaurus, reshaped: body tipped back, longer front legs, neck held high | In the game |
-| Giganotosaurus | jig-uh-NOT-uh-SORE-us | meat | The biggest meat-eater. East side of the meadow | T-Rex, reshaped: longer head and arms, with a ridge of spines added down the neck and back | In the game |
+| Giganotosaurus | jy-GAN-uh-toe-SORE-us | meat | The biggest meat-eater. East side of the meadow | T-Rex, reshaped: longer head and arms, with a ridge of spines added down the neck and back | In the game |
 | Allosaurus | AL-uh-SORE-us | meat | West side of the meadow, by the trees | T-Rex, reshaped: slimmer, longer arms, with brow horns added | In the game |
 | Spinosaurus | SPY-nuh-SORE-us | fish | Old and cranky. Lives in a rocky inlet on the beach | T-Rex, reshaped: long snout, bigger arms, longer teeth, slimmed body, angry brows, with a sail added along the back | In the game |
 | Dilophosaurus | dy-LOH-fuh-SORE-us | meat | South side of the meadow | Velociraptor, with a bigger head and twin head crests added | In the game |
@@ -35,6 +35,8 @@ Each one tells the player three things about itself before its lesson: its name,
 | Pterodactyl | TAIR-uh-DAK-til | fish | Flying reptile. Its full name is Pterodactylus | Circles over the beach. Comes down to circle the player when he walks underneath | Converted from a public-domain pterosaur | In the game |
 | Mosasaurus | MOH-zuh-SORE-us | fish | Sea reptile | A little scary: long jaws full of teeth. Patrols the east side of the deep water and swims over to look at the player | Built in code (`src/renderer/src/world/SeaReptile.ts`) | In the game |
 | Plesiosaurus | PLEE-zee-uh-SORE-us | fish | Sea reptile with a long neck and four flippers | Gentle and curious. Patrols the west side of the deep water and swims up close to the player | Built in code, in the same file | In the game |
+
+The game says the Giganotosaurus "jy-GAN-uh-toe-SORE-us" (long i, as in "giant") because that is how the game's author says it. Published sources say it differently, with a hard G: [Wikipedia](https://en.wikipedia.org/wiki/Giganotosaurus) gives GIG-ə-NOH-tə-SOR-əs and the [Natural History Museum](https://www.nhm.ac.uk/discover/dino-directory/giganotosaurus.html) gives gig-an-OH-toe-SORE-us.
 
 ## Lessons
 

@@ -3,344 +3,344 @@
     "text": "Hello! I am an Apatosaurus.",
     "ipa": "əpˌætəsˈɔɹəs",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "2bb7e6e0a80b"
+    "speed": 0.9,
+    "hash": "cdaff7082253"
   },
   "name": {
     "text": "Apatosaurus.",
     "ipa": "əpˌætəsˈɔɹəs",
     "voice": "am_michael",
-    "speed": 0.64,
-    "hash": "93dde92e054b"
+    "speed": 0.72,
+    "hash": "e0b21e682a61"
   },
   "eats": {
     "text": "I eat plants.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "1de39cf65c28"
+    "speed": 0.9,
+    "hash": "3b2b9ed9bd60"
   },
   "back": {
     "text": "Hello again!",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "765a63779c38"
+    "speed": 0.9,
+    "hash": "2350ff1f4248"
   },
   "again": {
     "text": "Try again!",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "ae5bb62f8d27"
+    "speed": 0.9,
+    "hash": "d2166cb7a7f8"
   },
   "show": {
     "text": "Here it is!",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "bdba66244530"
+    "speed": 0.9,
+    "hash": "54a1235c19ac"
   },
   "done": {
     "text": "Well done! You did it!",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "1c55b58292cf"
+    "speed": 0.9,
+    "hash": "e05095561063"
   },
   "ask-B": {
     "text": "A. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "bebbd66daac2"
+    "speed": 0.9,
+    "hash": "20f73b2e889c"
   },
   "yes-B": {
     "text": "Yes! A, B.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "262e37dfaf55"
+    "speed": 0.9,
+    "hash": "8a2fe4708fac"
   },
   "ask-C": {
     "text": "A, B. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "477b914113de"
+    "speed": 0.9,
+    "hash": "98ddffc41303"
   },
   "yes-C": {
     "text": "Yes! A, B, C.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "745afb1db9b9"
+    "speed": 0.9,
+    "hash": "358ca4211fdd"
   },
   "ask-D": {
     "text": "A, B, C. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "62ecdcaf95a3"
+    "speed": 0.9,
+    "hash": "7c53df4ea676"
   },
   "yes-D": {
     "text": "Yes! A, B, C, D.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "508b1af826a2"
+    "speed": 0.9,
+    "hash": "4958194c4f0b"
   },
   "ask-E": {
     "text": "B, C, D. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "a1999c8d61e2"
+    "speed": 0.9,
+    "hash": "cba2c0179cdd"
   },
   "yes-E": {
     "text": "Yes! B, C, D, E.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "5d8887349d56"
+    "speed": 0.9,
+    "hash": "26ee11af8b84"
   },
   "ask-F": {
     "text": "C, D, E. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "7721400cc7ca"
+    "speed": 0.9,
+    "hash": "7cfd41255799"
   },
   "yes-F": {
     "text": "Yes! C, D, E, F.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "99d8adc802fa"
+    "speed": 0.9,
+    "hash": "16783a49f644"
   },
   "ask-G": {
     "text": "D, E, F. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "1f3cacb01438"
+    "speed": 0.9,
+    "hash": "8b81cc7fc324"
   },
   "yes-G": {
     "text": "Yes! D, E, F, G.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "35e4a0c081cc"
+    "speed": 0.9,
+    "hash": "fdee873a6280"
   },
   "ask-H": {
     "text": "E, F, G. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "966b9d33b974"
+    "speed": 0.9,
+    "hash": "808ad5a9fd9b"
   },
   "yes-H": {
     "text": "Yes! E, F, G, H.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "bc20bb3f9823"
+    "speed": 0.9,
+    "hash": "1c59936c1b33"
   },
   "ask-I": {
     "text": "F, G, H. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "dac832861d15"
+    "speed": 0.9,
+    "hash": "12e67df2ddf7"
   },
   "yes-I": {
     "text": "Yes! F, G, H, I.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "19f4c4beb6b8"
+    "speed": 0.9,
+    "hash": "754598a6ebe8"
   },
   "ask-J": {
     "text": "G, H, I. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "b5765c746774"
+    "speed": 0.9,
+    "hash": "7c2e9950ae01"
   },
   "yes-J": {
     "text": "Yes! G, H, I, J.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "96f670704292"
+    "speed": 0.9,
+    "hash": "fbddd6353a87"
   },
   "ask-K": {
     "text": "H, I, J. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "b2617bd98987"
+    "speed": 0.9,
+    "hash": "10bcd8db9e9c"
   },
   "yes-K": {
     "text": "Yes! H, I, J, K.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "cfb176654bc0"
+    "speed": 0.9,
+    "hash": "819ba6de806e"
   },
   "ask-L": {
     "text": "I, J, K. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "34fd07071953"
+    "speed": 0.9,
+    "hash": "22e6f11574c8"
   },
   "yes-L": {
     "text": "Yes! I, J, K, L.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "7343b6acb79a"
+    "speed": 0.9,
+    "hash": "a60e12a63829"
   },
   "ask-M": {
     "text": "J, K, L. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "b5436a266c65"
+    "speed": 0.9,
+    "hash": "b0b8c050e004"
   },
   "yes-M": {
     "text": "Yes! J, K, L, M.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "6efdb225542a"
+    "speed": 0.9,
+    "hash": "363fa1c77da9"
   },
   "ask-N": {
     "text": "K, L, M. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "61e5b959b8b2"
+    "speed": 0.9,
+    "hash": "580fad7cbd75"
   },
   "yes-N": {
     "text": "Yes! K, L, M, N.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "542d80492f6f"
+    "speed": 0.9,
+    "hash": "ec4fb0e65fb2"
   },
   "ask-O": {
     "text": "L, M, N. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "bffbd9f001a2"
+    "speed": 0.9,
+    "hash": "c1eca9ed081e"
   },
   "yes-O": {
     "text": "Yes! L, M, N, O.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "c112166e2443"
+    "speed": 0.9,
+    "hash": "621f5afa1186"
   },
   "ask-P": {
     "text": "M, N, O. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "65a20e7f720e"
+    "speed": 0.9,
+    "hash": "23e195962381"
   },
   "yes-P": {
     "text": "Yes! M, N, O, P.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "c9c2d061837f"
+    "speed": 0.9,
+    "hash": "7752f3183e4d"
   },
   "ask-Q": {
     "text": "N, O, P. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "fdbe44367eef"
+    "speed": 0.9,
+    "hash": "c772bb752aff"
   },
   "yes-Q": {
     "text": "Yes! N, O, P, Q.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "6cb86ea4336a"
+    "speed": 0.9,
+    "hash": "a853f16f8598"
   },
   "ask-R": {
     "text": "O, P, Q. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "cdbe4a2f6ae6"
+    "speed": 0.9,
+    "hash": "b64a26c211cf"
   },
   "yes-R": {
     "text": "Yes! O, P, Q, R.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "ed24c3dd90a2"
+    "speed": 0.9,
+    "hash": "327801c97ace"
   },
   "ask-S": {
     "text": "P, Q, R. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "fb5337553c7b"
+    "speed": 0.9,
+    "hash": "0232d7828e0d"
   },
   "yes-S": {
     "text": "Yes! P, Q, R, S.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "b28709a8e868"
+    "speed": 0.9,
+    "hash": "3e391f6a9656"
   },
   "ask-T": {
     "text": "Q, R, S. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "4e842715a57e"
+    "speed": 0.9,
+    "hash": "32e4651511d1"
   },
   "yes-T": {
     "text": "Yes! Q, R, S, T.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "78861641e63b"
+    "speed": 0.9,
+    "hash": "54121f092b7b"
   },
   "ask-U": {
     "text": "R, S, T. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "b980cce8f881"
+    "speed": 0.9,
+    "hash": "a1a093def114"
   },
   "yes-U": {
     "text": "Yes! R, S, T, U.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "510c2c7c2d8d"
+    "speed": 0.9,
+    "hash": "d37d67eb56e6"
   },
   "ask-V": {
     "text": "S, T, U. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "e1f1648bbd76"
+    "speed": 0.9,
+    "hash": "2f981c17762e"
   },
   "yes-V": {
     "text": "Yes! S, T, U, V.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "56fbe7530a4f"
+    "speed": 0.9,
+    "hash": "10102377c76e"
   },
   "ask-W": {
     "text": "T, U, V. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "34e885070d94"
+    "speed": 0.9,
+    "hash": "902cbea1af9d"
   },
   "yes-W": {
     "text": "Yes! T, U, V, W.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "107e146c84b5"
+    "speed": 0.9,
+    "hash": "b139c623f78e"
   },
   "ask-X": {
     "text": "U, V, W. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "5b636af8ea8b"
+    "speed": 0.9,
+    "hash": "0a23f561dbf6"
   },
   "yes-X": {
     "text": "Yes! U, V, W, X.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "884162409486"
+    "speed": 0.9,
+    "hash": "b2dfa72b3e47"
   },
   "ask-Y": {
     "text": "V, W, X. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "64038b2a044a"
+    "speed": 0.9,
+    "hash": "1e9b687c6593"
   },
   "yes-Y": {
     "text": "Yes! V, W, X, Y.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "432ab0f6bd82"
+    "speed": 0.9,
+    "hash": "5269c7350d81"
   },
   "ask-Z": {
     "text": "W, X, Y. What comes next?",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "3452807e275f"
+    "speed": 0.9,
+    "hash": "5fac85979b67"
   },
   "yes-Z": {
     "text": "Yes! W, X, Y, Z.",
     "voice": "am_michael",
-    "speed": 0.8,
-    "hash": "839265bf82aa"
+    "speed": 0.9,
+    "hash": "08b8d771d428"
   }
 }

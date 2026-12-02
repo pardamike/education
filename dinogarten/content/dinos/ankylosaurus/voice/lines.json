@@ -1,20 +1,20 @@
 {
   "hello": {
     "text": "Hello! I am an Ankylosaurus.",
-    "voice": "am_eric",
+    "voice": "am_liam",
     "speed": 0.95,
-    "hash": "6c827432cb79"
+    "hash": "8c65e9cd9959"
   },
   "name": {
     "text": "Ankylosaurus.",
-    "voice": "am_eric",
+    "voice": "am_liam",
     "speed": 0.76,
-    "hash": "31754de1441f"
+    "hash": "960e16bbf2dd"
   },
   "eats": {
     "text": "I eat plants.",
-    "voice": "am_eric",
+    "voice": "am_liam",
     "speed": 0.95,
-    "hash": "b0ac027efee2"
+    "hash": "6c880ed3653c"
   }
 }

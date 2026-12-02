@@ -55,11 +55,12 @@ gain and each clip's peak before and after. The files are in the repo, so this o
 ## Change a voice
 
 Each `dino.json` can have `"voice": { "name": "af_heart", "speed": 1 }`. Run `pnpm make`
-and only that dinosaur's clips are redone. Available English voices:
-`af_heart af_alloy af_aoede af_bella af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky`,
-`am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa`,
-`bf_alice bf_emma bf_isabella bf_lily`, `bm_daniel bm_fable bm_george bm_lewis`.
-(`a` = American, `b` = British, `f`/`m` = female/male.)
+and only that dinosaur's clips are redone. American English voices in use or approved:
+`af_heart af_alloy af_bella af_kore af_nova af_river af_sarah af_sky`,
+`am_echo am_fenrir am_liam am_michael am_puck am_santa`.
+Not to be used: `am_adam af_nicole af_jessica af_aoede am_eric am_onyx` (the owner rejected them), and the
+British voices (`bf_*`, `bm_*`), because the game is American English only.
+(`a` = American, `f`/`m` = female/male.)
 
 ## Change a line
 

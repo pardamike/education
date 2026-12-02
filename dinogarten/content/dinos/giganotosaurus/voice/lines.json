@@ -1,17 +1,17 @@
 {
   "hello": {
     "text": "Hello! I am a Giganotosaurus.",
-    "ipa": "dʒˌɪɡənˌɑːtəsˈɔːɹəs",
+    "ipa": "dʒˌaɪɡˌænətˌoʊsˈɔːɹəs",
     "voice": "am_fenrir",
     "speed": 0.9,
-    "hash": "c42ad9e72e03"
+    "hash": "563f549dd052"
   },
   "name": {
     "text": "Giganotosaurus.",
-    "ipa": "dʒˌɪɡənˌɑːtəsˈɔːɹəs",
+    "ipa": "dʒˌaɪɡˌænətˌoʊsˈɔːɹəs",
     "voice": "am_fenrir",
     "speed": 0.72,
-    "hash": "912e6dd831ea"
+    "hash": "601802687fea"
   },
   "eats": {
     "text": "I eat meat.",

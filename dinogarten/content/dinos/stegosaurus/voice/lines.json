@@ -1,296 +1,296 @@
 {
   "hello": {
     "text": "Hello! I am a Stegosaurus.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "81fdbef52d13"
+    "hash": "67bd7596a797"
   },
   "name": {
     "text": "Stegosaurus.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.76,
-    "hash": "6fa31422ebd2"
+    "hash": "978ab1d75902"
   },
   "eats": {
     "text": "I eat plants.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "12b6a0a1ba4a"
+    "hash": "a1eff1f5f3ae"
   },
   "back": {
     "text": "Hello again!",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "be2b8ef8de25"
+    "hash": "b39733677e25"
   },
   "again": {
     "text": "Try again!",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "f4861eda155c"
+    "hash": "322a8a40c826"
   },
   "show": {
     "text": "Here it is!",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "4e935167eb1a"
+    "hash": "ba8d2fb7708e"
   },
   "done": {
     "text": "Well done! You did it!",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "144fc3394653"
+    "hash": "c21dcb7bdb41"
   },
   "ask-0": {
     "text": "Can you find the number zero?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "4a72e2102adc"
+    "hash": "3e5b910f9f56"
   },
   "yes-0": {
     "text": "Yes! That is the number zero.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "5b3a7d1d8241"
+    "hash": "e666a0366a4d"
   },
   "ask-1": {
     "text": "Can you find the number one?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "9bd13f96d04a"
+    "hash": "b22cb78f494e"
   },
   "yes-1": {
     "text": "Yes! That is the number one.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "91008a47dc85"
+    "hash": "3e67a6cdb1ee"
   },
   "ask-2": {
     "text": "Can you find the number two?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "b1738fc5c5dd"
+    "hash": "bfd63d494c18"
   },
   "yes-2": {
     "text": "Yes! That is the number two.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "b48a41fb5e8b"
+    "hash": "1da09b6aff95"
   },
   "ask-3": {
     "text": "Can you find the number three?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "cb2ddf28a623"
+    "hash": "f71e4883ecbe"
   },
   "yes-3": {
     "text": "Yes! That is the number three.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "f1f6b527022a"
+    "hash": "3177e8484af0"
   },
   "ask-4": {
     "text": "Can you find the number four?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "57a44183c5dc"
+    "hash": "f03ddb3e3b9c"
   },
   "yes-4": {
     "text": "Yes! That is the number four.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "6af0beae4119"
+    "hash": "23cfb2722e55"
   },
   "ask-5": {
     "text": "Can you find the number five?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "964f1fead113"
+    "hash": "56e63521e622"
   },
   "yes-5": {
     "text": "Yes! That is the number five.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "71521dc65a99"
+    "hash": "20a1bb5c9772"
   },
   "ask-6": {
     "text": "Can you find the number six?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "8530f53e3137"
+    "hash": "9463563aee2a"
   },
   "yes-6": {
     "text": "Yes! That is the number six.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "6ef831ce9860"
+    "hash": "d704c2b1a819"
   },
   "ask-7": {
     "text": "Can you find the number seven?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "4815adfa8143"
+    "hash": "71c90cdc528d"
   },
   "yes-7": {
     "text": "Yes! That is the number seven.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "710ad25eb1a9"
+    "hash": "acd82c56b9d2"
   },
   "ask-8": {
     "text": "Can you find the number eight?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "ce574971732e"
+    "hash": "66e5faa2e493"
   },
   "yes-8": {
     "text": "Yes! That is the number eight.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "b5f62f113c57"
+    "hash": "e22208b02688"
   },
   "ask-9": {
     "text": "Can you find the number nine?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "d6a75c69da19"
+    "hash": "a2ca175bff0b"
   },
   "yes-9": {
     "text": "Yes! That is the number nine.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "fd0acae9eb82"
+    "hash": "e4eee6d749c2"
   },
   "ask-10": {
     "text": "Can you find the number ten?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "c6e3a15ccb79"
+    "hash": "81661ff10b18"
   },
   "yes-10": {
     "text": "Yes! That is the number ten.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "ec54acf65166"
+    "hash": "107921ce5113"
   },
   "ask-11": {
     "text": "Can you find the number eleven?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "e8e6d8adeb55"
+    "hash": "88bee84cb219"
   },
   "yes-11": {
     "text": "Yes! That is the number eleven.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "70fd676d67d7"
+    "hash": "4f6e1f32d8e2"
   },
   "ask-12": {
     "text": "Can you find the number twelve?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "006c649aff1c"
+    "hash": "ef7cf46717bc"
   },
   "yes-12": {
     "text": "Yes! That is the number twelve.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "dd820285a31b"
+    "hash": "bf2340d01525"
   },
   "ask-13": {
     "text": "Can you find the number thirteen?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "810d851a5ead"
+    "hash": "549c6de4a8a1"
   },
   "yes-13": {
     "text": "Yes! That is the number thirteen.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "33471eb5b7c9"
+    "hash": "6fffac2cbc37"
   },
   "ask-14": {
     "text": "Can you find the number fourteen?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "2c4a6979421b"
+    "hash": "6ca8e49ae4d6"
   },
   "yes-14": {
     "text": "Yes! That is the number fourteen.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "a764f0edc7c2"
+    "hash": "388674412fe6"
   },
   "ask-15": {
     "text": "Can you find the number fifteen?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "5f5b0fe40d14"
+    "hash": "75c22332ff3d"
   },
   "yes-15": {
     "text": "Yes! That is the number fifteen.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "6593fce41e3f"
+    "hash": "f2505b8385d2"
   },
   "ask-16": {
     "text": "Can you find the number sixteen?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "533665cd13f7"
+    "hash": "0d0d0332b761"
   },
   "yes-16": {
     "text": "Yes! That is the number sixteen.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "d4f9c291cff0"
+    "hash": "0fea546e7548"
   },
   "ask-17": {
     "text": "Can you find the number seventeen?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "4a21b0d3bcdb"
+    "hash": "e3826f4aa505"
   },
   "yes-17": {
     "text": "Yes! That is the number seventeen.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "6c1b29de9b71"
+    "hash": "0f743fa203b5"
   },
   "ask-18": {
     "text": "Can you find the number eighteen?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "af16ccae5450"
+    "hash": "8a867c72c252"
   },
   "yes-18": {
     "text": "Yes! That is the number eighteen.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "ef39c9b35042"
+    "hash": "ba6b3380ad72"
   },
   "ask-19": {
     "text": "Can you find the number nineteen?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "f375dc57af0c"
+    "hash": "385b590f1d6a"
   },
   "yes-19": {
     "text": "Yes! That is the number nineteen.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "a322d2b83db8"
+    "hash": "2091447622f7"
   },
   "ask-20": {
     "text": "Can you find the number twenty?",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "ef676fec09e8"
+    "hash": "ebf993ce9771"
   },
   "yes-20": {
     "text": "Yes! That is the number twenty.",
-    "voice": "af_nicole",
+    "voice": "af_kore",
     "speed": 0.95,
-    "hash": "17b4bfdf044f"
+    "hash": "9d5b40276557"
   }
 }

@@ -2,21 +2,21 @@
   "hello": {
     "text": "Hello! I am a Plesiosaurus.",
     "ipa": "plˌiːziəsˈɔːɹəs",
-    "voice": "af_aoede",
-    "speed": 0.9,
-    "hash": "0765daf29012"
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "9c4160c2d805"
   },
   "name": {
     "text": "Plesiosaurus.",
     "ipa": "plˌiːziəsˈɔːɹəs",
-    "voice": "af_aoede",
-    "speed": 0.72,
-    "hash": "40b938495a3e"
+    "voice": "af_river",
+    "speed": 0.76,
+    "hash": "f73c3506f147"
   },
   "eats": {
     "text": "I eat fish.",
-    "voice": "af_aoede",
-    "speed": 0.9,
-    "hash": "5a7b4630e633"
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "e1de3fbd737a"
   }
 }

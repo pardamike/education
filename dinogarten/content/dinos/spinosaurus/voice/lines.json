@@ -1,340 +1,340 @@
 {
   "1": {
     "text": "One!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "6d78e5728f93"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "d139b1d41c3f"
   },
   "2": {
     "text": "Two!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "c7d15401cfd2"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "3a2e8bff626c"
   },
   "3": {
     "text": "Three!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "9a11c750f4e9"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "d8f617157813"
   },
   "4": {
     "text": "Four!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "bc1bd572b98b"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "82a449e25e35"
   },
   "5": {
     "text": "Five!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "eb5419d3b32b"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "4effd1b942a6"
   },
   "6": {
     "text": "Six!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "eef585d25752"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "d04c7e48389e"
   },
   "7": {
     "text": "Seven!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "87d6291d6444"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "fe343bfafb51"
   },
   "8": {
     "text": "Eight!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "6c31f1c5c655"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "ecc72d7ff9fe"
   },
   "9": {
     "text": "Nine!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "6499037b5582"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "c090d4cd4e23"
   },
   "10": {
     "text": "Ten!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "50968040aa17"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "ca7db756853d"
   },
   "hello": {
     "text": "Hello! I am a Spinosaurus.",
     "ipa": "spˌaɪnəsˈɔɹəs",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "6e5fc62722db"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "88694af7fc88"
   },
   "name": {
     "text": "Spinosaurus.",
     "ipa": "spˌaɪnəsˈɔɹəs",
-    "voice": "bm_lewis",
-    "speed": 0.72,
-    "hash": "d50a2f358365"
+    "voice": "am_santa",
+    "speed": 0.76,
+    "hash": "536e1d538853"
   },
   "eats": {
     "text": "I eat fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "b3485176cc9a"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "9b20a21c8461"
   },
   "back": {
     "text": "Hello again!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "38b23abbdf54"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "bc568ca8002b"
   },
   "again": {
     "text": "Try again!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "00f2fa6c55f8"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "276e420ddf5d"
   },
   "show": {
     "text": "Here it is!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "7c5f2d26c2c4"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "e946ce70be3e"
   },
   "done": {
     "text": "Well done! You did it!",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "df41e61192cf"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "909405026a63"
   },
   "had-1": {
     "text": "I had one fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "0fc9079adc8c"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "5a268ce9d3f1"
   },
   "had-2": {
     "text": "I had two fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "a0b647953cae"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "930f1b69af39"
   },
   "had-3": {
     "text": "I had three fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "976034b30bbc"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "61cf88248f54"
   },
   "had-4": {
     "text": "I had four fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "cd2f5041c52a"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "b1f1627dc0b3"
   },
   "had-5": {
     "text": "I had five fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "d96a8aded217"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "e9c25055b5ff"
   },
   "had-6": {
     "text": "I had six fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "2de694c47cac"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "424b9143fee4"
   },
   "had-7": {
     "text": "I had seven fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "2fd3edefe720"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "80f093bc6da0"
   },
   "had-8": {
     "text": "I had eight fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "d54f3c72d991"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "7d6103c799f6"
   },
   "had-9": {
     "text": "I had nine fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "ba9a9626eece"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "ce9c57562f33"
   },
   "had-10": {
     "text": "I had ten fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "b6154cb42583"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "2bc7c1511ccf"
   },
   "ate-1": {
     "text": "I ate one.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "22bc603fbd29"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "c4ba6178af83"
   },
   "ate-2": {
     "text": "I ate two.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "ece844cce9d6"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "634a774854c0"
   },
   "ate-3": {
     "text": "I ate three.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "ed20bbbd19a2"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "a8a2e41c47c1"
   },
   "ate-4": {
     "text": "I ate four.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "e701d41e9cbf"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "e204a9f36a3b"
   },
   "ate-5": {
     "text": "I ate five.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "c39bfb495371"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "9f7e956c7bab"
   },
   "ate-6": {
     "text": "I ate six.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "76e5608d66ff"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "5f7df7be444e"
   },
   "ate-7": {
     "text": "I ate seven.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "940574f7b453"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "1666d0f0573c"
   },
   "ate-8": {
     "text": "I ate eight.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "d6b8f8f33f08"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "1da099dc0faa"
   },
   "ate-9": {
     "text": "I ate nine.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "4e294217132a"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "3c25067751e7"
   },
   "more-1": {
     "text": "Then I caught one more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "66f54b6ac3a1"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "1d0a778b196b"
   },
   "more-2": {
     "text": "Then I caught two more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "2ad56e315b9c"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "44cd2096f4fa"
   },
   "more-3": {
     "text": "Then I caught three more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "6c11a8dcfa99"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "09b641658ada"
   },
   "more-4": {
     "text": "Then I caught four more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "010249e10e86"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "d0ffaf04f38a"
   },
   "more-5": {
     "text": "Then I caught five more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "0afa3862e13d"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "0997b6ac6c84"
   },
   "more-6": {
     "text": "Then I caught six more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "26c2f2f7656e"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "9daa5a5531aa"
   },
   "more-7": {
     "text": "Then I caught seven more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "73f422d60b9a"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "25e74b689e6c"
   },
   "more-8": {
     "text": "Then I caught eight more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "4bd760cc9504"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "09e270eee00d"
   },
   "more-9": {
     "text": "Then I caught nine more.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "0eff090235fb"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "60a425eb8499"
   },
   "now": {
     "text": "How many do I have now?",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "b81e29c17fa7"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "1e6e3aca8b2d"
   },
   "yes-1": {
     "text": "Yes! Now I have one fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "e58088836b07"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "4e29dd506bc3"
   },
   "yes-2": {
     "text": "Yes! Now I have two fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "b27e04192529"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "9416a8c61b03"
   },
   "yes-3": {
     "text": "Yes! Now I have three fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "755daf991863"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "d36d3f17615f"
   },
   "yes-4": {
     "text": "Yes! Now I have four fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "0b7e27c486e6"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "303e5ef2af24"
   },
   "yes-5": {
     "text": "Yes! Now I have five fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "773aa4aa5654"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "7e0863d0f428"
   },
   "yes-6": {
     "text": "Yes! Now I have six fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "334f38dd88a4"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "c6f592ac59cf"
   },
   "yes-7": {
     "text": "Yes! Now I have seven fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "8e9a74979ef1"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "ff3011a3e7b6"
   },
   "yes-8": {
     "text": "Yes! Now I have eight fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "814954432120"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "7df14b779ce8"
   },
   "yes-9": {
     "text": "Yes! Now I have nine fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "7383bf900cfa"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "2f15ca8cf32d"
   },
   "yes-10": {
     "text": "Yes! Now I have ten fish.",
-    "voice": "bm_lewis",
-    "speed": 0.9,
-    "hash": "c001e9d7148a"
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "4e872da19c78"
   }
 }

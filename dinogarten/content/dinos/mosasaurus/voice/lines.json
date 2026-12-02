@@ -2,21 +2,21 @@
   "hello": {
     "text": "Hello! I am a Mosasaurus.",
     "ipa": "mˌoʊzəsˈɔːɹəs",
-    "voice": "am_onyx",
-    "speed": 0.85,
-    "hash": "374171662feb"
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "ebada6beda7e"
   },
   "name": {
     "text": "Mosasaurus.",
     "ipa": "mˌoʊzəsˈɔːɹəs",
-    "voice": "am_onyx",
-    "speed": 0.68,
-    "hash": "c8a6f9288c08"
+    "voice": "am_michael",
+    "speed": 0.76,
+    "hash": "f42b671f825f"
   },
   "eats": {
     "text": "I eat fish.",
-    "voice": "am_onyx",
-    "speed": 0.85,
-    "hash": "6a5313898261"
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "6a0599f36a4b"
   }
 }
