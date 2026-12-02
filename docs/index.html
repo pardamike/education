@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>Dinogarten: a free dinosaur game for kindergarteners</title>
 <meta name="description" content="Dinogarten is a free, offline dinosaur game that teaches kindergarteners letters, letter sounds, numbers and counting. No ads, no accounts. For Mac and Windows.">
 <style>
@@ -24,23 +25,96 @@ h2{font-size:clamp(1.7rem,4vw,2.3rem)}
 h3{font-size:1.3rem}
 p{margin:0 0 1em}
 
-.hero{background:linear-gradient(var(--sky) 0%,var(--sky-deep) 100%);text-align:center;padding:48px 0 0;border-radius:0 0 48px 48px;position:relative}
-.hero h1{font-size:clamp(2.8rem,9vw,5rem);margin-bottom:.15em;letter-spacing:-.01em}
-.hero .tag{font-size:clamp(1.15rem,3vw,1.5rem);max-width:640px;margin:0 auto 28px;color:var(--ink-soft)}
-.shot-hero{border-radius:32px;border:6px solid #fff;box-shadow:0 12px 0 var(--meadow-deep);margin:0 auto -28px;max-width:960px;width:100%}
-.hero .wrap{padding-bottom:0}
-.dl{background:var(--meadow);margin-top:0;padding:64px 0 48px;text-align:center}
-.buttons{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:16px}
+/* ---------- opening scene ---------- */
+.scene{--s:min(1vw,1.55vh);--band:max(220px,calc(var(--s)*21));position:relative;z-index:2;min-height:max(640px,100vh);min-height:max(640px,100svh);overflow-x:clip;display:flex;flex-direction:column;background:linear-gradient(#5db6ee 0%,#9ad3f4 38%,#d6eefb 66%,#f1f9fd 100%)}
+.sky{position:absolute;inset:0;overflow:hidden;z-index:1}
+.sky .glow{position:absolute;inset:0;background:radial-gradient(circle at 90% 6%,rgba(255,248,214,1) 0,rgba(255,236,160,.65) 5%,rgba(255,236,160,.22) 14%,transparent 30%)}
+.hills{position:absolute;left:0;bottom:0;width:100%;height:var(--band);display:block}
+.volc{position:absolute;z-index:1}
+.volc img{width:100%;height:auto;display:block}
+.volc.flip img{transform:scaleX(-1)}
+.puff{position:absolute;left:50%;top:15%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 72%);opacity:0;animation:puff 7s ease-out var(--d,0s) infinite}
+.volc.flip .puff{left:50%}
+.fly{position:absolute;left:0;z-index:1;will-change:transform}
+.fly img{display:block;width:100%;height:auto}
+.fly .m{display:block;transform:scaleX(-1)}
+.fly .b{display:block;animation:fbob 5s ease-in-out infinite}
+.cast{position:absolute;inset:0;z-index:2;pointer-events:none}
+.a{position:absolute;display:block;height:auto;transform-origin:50% 100%;animation:pop .75s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
+div.a{height:auto}
+.a img{display:block;width:100%;height:auto}
+.trex img{transform-origin:50% 100%;animation:idle 3.8s ease-in-out 1.6s infinite}
+.content{position:relative;z-index:3;text-align:center;padding:calc(var(--s)*3) 20px var(--band);margin:0 auto;width:100%;max-width:980px;flex:1}
+.content h1{font-size:calc(var(--s)*9.6);line-height:1.05;margin:0 0 .28em;font-weight:900;letter-spacing:.01em;color:#fff;-webkit-text-stroke:calc(var(--s)*1.5) var(--ink);paint-order:stroke fill;filter:drop-shadow(0 calc(var(--s)*.8) 0 var(--ink))}
+.tag{font-size:clamp(1.1rem,calc(var(--s)*1.9),1.6rem);max-width:600px;margin:0 auto 22px;color:var(--ink);font-weight:600}
+.buttons{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:18px}
 .btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:84px;min-width:260px;padding:14px 32px;border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:1.4rem;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);transition:transform .12s}
 .btn small{font-weight:600;font-size:.95rem;color:var(--ink-soft)}
 .btn:hover{transform:translateY(-2px)}
 .btn:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
 .btn.on{background:var(--accent);transform:scale(1.04)}
 .btn.on small{color:var(--ink)}
-.dl .promise{font-weight:700;color:#10300e;margin:0}
-.dl .reqs{font-size:1rem;color:#10300e;margin:.4em 0 0}
-.note{display:none;max-width:560px;margin:0 auto 20px;background:#fff;border-radius:20px;padding:14px 20px;font-weight:700}
+.facts{display:inline-block;max-width:640px;background:rgba(255,255,255,.82);border-radius:24px;padding:10px 20px}
+.facts p{margin:0}
+.promise{font-weight:800;color:var(--ink)}
+.reqs{font-size:.92rem;color:var(--ink-soft);margin-top:2px!important}
+.note{display:none;max-width:560px;margin:0 auto 16px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:12px 18px;font-weight:700;font-size:1rem}
 .note.show{display:block}
+.front{position:absolute;inset:0;z-index:4;pointer-events:none}
+
+/* placement: s = scene unit */
+.volc.v1{left:4%;width:calc(var(--s)*34);bottom:calc(var(--band)*.52)}
+.volc.v2{right:6%;width:calc(var(--s)*36);bottom:calc(var(--band)*.5)}
+.volc.v3{left:44%;width:calc(var(--s)*18);bottom:calc(var(--band)*.5)}
+.fly.p{left:3%;top:13%;width:calc(var(--s)*13);animation:drift 24s ease-in-out infinite alternate}
+.fly.q{left:auto;right:3%;top:24%;width:calc(var(--s)*19);animation:drift-r 30s ease-in-out infinite alternate}
+@media (max-width:1000px){.fly.q{display:none}}
+.brach{left:-3%;width:calc(var(--s)*31);bottom:calc(var(--band)*.2);--d:.15s}
+.cyc1{left:20%;width:calc(var(--s)*12);bottom:calc(var(--band)*.46);--d:.35s}
+.steg{left:27%;width:calc(var(--s)*15);bottom:calc(var(--band)*.4);--d:.3s}
+.para{left:42%;width:calc(var(--s)*14);bottom:calc(var(--band)*.34);--d:.45s}
+.cyc2{left:70%;width:calc(var(--s)*10);bottom:calc(var(--band)*.55);--d:.4s}
+.tri{left:56%;width:calc(var(--s)*19);bottom:calc(var(--band)*.4);--d:.55s}
+.tree{left:-2%;width:calc(var(--s)*12);bottom:calc(var(--band)*.5);--d:.1s}
+.trex{left:72%;width:calc(var(--s)*27);bottom:calc(var(--band)*.03);--d:.7s}
+.f-fern1{left:5%;width:calc(var(--s)*17);bottom:calc(var(--s)*-2.5);--d:.8s}
+.f-horse1{left:19%;width:calc(var(--s)*9);bottom:calc(var(--s)*-1.5);--d:.9s}
+.f-rock{left:38%;width:calc(var(--s)*11);bottom:calc(var(--s)*-3);--d:.85s}
+.f-fern2{left:56%;width:calc(var(--s)*15);bottom:calc(var(--s)*-2.5);--d:.95s}
+.f-horse2{right:2%;width:calc(var(--s)*8);bottom:calc(var(--s)*-1.5);--d:1s}
+.f-fern3{right:14%;width:calc(var(--s)*13);bottom:calc(var(--s)*-3);--d:1.05s}
+.front .a{z-index:4}
+
+@keyframes pop{from{opacity:0;transform:translateY(36px) scale(.45)}to{opacity:1;transform:none}}
+@keyframes idle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(calc(var(--s)*-.5)) scale(1.012,1.025)}}
+@keyframes fbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(14px) rotate(1.5deg)}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(5vw)}}
+@keyframes drift-r{from{transform:translateX(0)}to{transform:translateX(-4vw)}}
+@keyframes puff{0%{opacity:0;transform:translate(-50%,0) scale(.5)}12%{opacity:.88}100%{opacity:0;transform:translate(-30%,-320%) scale(2.4)}}
+
+@media (max-width:1000px){.brach{width:calc(var(--s)*24)}}
+@media (max-width:640px){
+  .scene{--s:1vw;--band:max(210px,52vw)}
+  .hide-sm{display:none!important}
+  .content{padding-top:22px}
+  .content h1{font-size:min(15vw,4.2rem);-webkit-text-stroke-width:9px;filter:drop-shadow(0 5px 0 var(--ink))}
+  .tag{font-size:1.05rem;margin-bottom:16px}
+  .btn{min-width:100%;min-height:76px}
+  .buttons{gap:14px;margin-bottom:14px}
+  .volc.v1{left:26%;width:56vw;bottom:calc(var(--band)*.36)}
+  .fly.p{left:30%;top:68%;width:26vw}
+  .brach{left:-9%;width:50vw;bottom:calc(var(--band)*.12)}
+  .trex{left:auto;right:1%;width:44vw;bottom:calc(var(--band)*.04)}
+  .f-fern1{left:30%;width:32vw;bottom:-8vw}
+  .f-rock{left:60%;width:20vw;bottom:-6vw}
+  .f-fern3{right:-4%;width:28vw;bottom:-8vw}
+  .reqs{font-size:.85rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .a,.puff,.fly,.fly .b,.trex img{animation:none!important}
+  .puff{opacity:.8;transform:translate(-50%,-90%)}
+  .fly.p{transform:translateX(18vw)}.fly.q{transform:translateX(62vw)}
+}
 
 .learn ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .learn li{background:var(--card);border-radius:24px;padding:20px 22px;box-shadow:0 4px 0 var(--sand-deep)}
@@ -51,6 +125,7 @@ p{margin:0 0 1em}
 .shots{background:var(--sky)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
 figure{margin:0}
+figure.big{grid-column:1/-1;max-width:960px;margin:0 auto;width:100%}
 figure img{border-radius:24px;border:5px solid #fff;box-shadow:0 8px 0 var(--sky-deep)}
 figcaption{margin-top:14px;font-size:1rem;color:var(--ink)}
 
@@ -70,31 +145,53 @@ footer{background:var(--meadow-deep);color:#fff;padding:36px 0;font-size:1rem}
 footer a{color:#fff;display:inline-block;padding:8px 2px}
 footer ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 24px}
 footer p{margin:.8em 0 0}
-@media (max-width:480px){.btn{min-width:100%}.hero{border-radius:0 0 32px 32px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="wrap">
+<header class="scene">
+  <div class="sky" aria-hidden="true">
+    <div class="glow"></div>
+    <div class="volc v1"><img src="img/scene/volcano.webp" width="760" height="404" alt=""><span class="puff" style="--d:0s"></span><span class="puff" style="--d:2.4s"></span><span class="puff" style="--d:4.8s"></span></div>
+    <div class="volc v2 flip hide-sm"><img src="img/scene/volcano.webp" width="760" height="404" alt=""><span class="puff" style="--d:1s"></span><span class="puff" style="--d:3.4s"></span><span class="puff" style="--d:5.8s"></span></div>
+    <div class="volc v3 hide-sm"><img src="img/scene/volcano.webp" width="760" height="404" alt=""><span class="puff" style="--d:0.5s"></span><span class="puff" style="--d:2.9s"></span><span class="puff" style="--d:5.3s"></span></div>
+    <div class="fly p"><span class="b"><img src="img/scene/pterodactyl.webp" width="340" height="121" alt=""></span></div>
+    <div class="fly q hide-sm"><span class="m"><span class="b"><img src="img/scene/quetzalcoatlus.webp" width="420" height="114" alt=""></span></span></div>
+    <svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" focusable="false"><path d="M0,95 C220,25 470,45 720,78 C980,112 1210,30 1440,70 L1440,300 L0,300Z" fill="#b6e29c"/><path d="M0,150 C300,92 560,172 830,132 C1090,94 1270,112 1440,142 L1440,300 L0,300Z" fill="#88c866"/></svg>
+  </div>
+  <div class="cast" aria-hidden="true">
+    <img class="a tree hide-sm" src="img/scene/tree.webp" width="300" height="345" alt="" aria-hidden="true">
+    <img class="a cyc1 hide-sm" src="img/scene/cycad.webp" width="340" height="217" alt="" aria-hidden="true">
+    <img class="a cyc2 hide-sm" src="img/scene/cycad.webp" width="340" height="217" alt="" aria-hidden="true">
+    <img class="a brach" src="img/scene/brachiosaurus.webp" width="640" height="619" alt="" aria-hidden="true">
+    <img class="a steg hide-sm" src="img/scene/stegosaurus.webp" width="420" height="351" alt="" aria-hidden="true">
+    <img class="a para hide-sm" src="img/scene/parasaurolophus.webp" width="420" height="356" alt="" aria-hidden="true">
+    <img class="a tri hide-sm" src="img/scene/triceratops.webp" width="520" height="360" alt="" aria-hidden="true">
+    <div class="a trex"><img src="img/scene/trex.webp" width="700" height="559" alt=""></div>
+  </div>
+  <div class="content">
     <h1>Dinogarten</h1>
     <p class="tag">A free dinosaur game where your kindergartener plays a little T. rex and learns letters, sounds and numbers from dinosaur friends.</p>
-    <img class="shot-hero" src="img/meadow.jpg" width="1600" height="965" alt="A little green T. rex stands in a sunny fern meadow. A purple Brachiosaurus, a blue Stegosaurus and an orange Triceratops stand nearby, with smoking volcanoes behind them.">
-  </div>
-</header>
-
-<div class="dl" id="download">
-  <div class="wrap">
-    <p class="note" id="phone-note">Dinogarten runs on Mac and Windows computers, not on phones or tablets. You can save this page and download it later from a computer.</p>
-    <div class="buttons">
+    <div class="buttons" id="download">
       <a class="btn" id="btn-mac" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-mac.dmg">Download for Mac<small>about 220 MB</small></a>
       <a class="btn" id="btn-win" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-windows.exe">Download for Windows<small>about 120 MB</small></a>
     </div>
-    <p class="promise">Free. No ads. No accounts. Works offline.</p>
-    <p class="reqs">Mac: macOS 13 or newer, Apple or Intel chip. Windows: Windows 10 or 11. This is an early beta, so you may find rough edges.</p>
+    <p class="note" id="phone-note">Dinogarten runs on Mac and Windows computers, not on phones or tablets. You can save this page and download it later from a computer.</p>
+    <div class="facts">
+      <p class="promise">Free. No ads. No accounts. Works offline.</p>
+      <p class="reqs">Mac: macOS 13 or newer, Apple or Intel chip. Windows: Windows 10 or 11. Early beta, so you may find rough edges.</p>
+    </div>
   </div>
-</div>
+  <div class="front" aria-hidden="true">
+    <img class="a f-fern1" src="img/scene/fern.webp" width="420" height="209" alt="" aria-hidden="true">
+    <img class="a f-horse1 hide-sm" src="img/scene/horsetail.webp" width="260" height="302" alt="" aria-hidden="true">
+    <img class="a f-rock" src="img/scene/rock.webp" width="340" height="243" alt="" aria-hidden="true">
+    <img class="a f-fern2 hide-sm" src="img/scene/fern.webp" width="420" height="209" alt="" aria-hidden="true">
+    <img class="a f-horse2 hide-sm" src="img/scene/horsetail.webp" width="260" height="302" alt="" aria-hidden="true">
+    <img class="a f-fern3" src="img/scene/fern.webp" width="420" height="209" alt="" aria-hidden="true">
+  </div>
+</header>
 
 <main>
 <section class="learn" id="learn">
@@ -117,6 +214,10 @@ footer p{margin:.8em 0 0}
   <div class="wrap">
     <h2>A look inside</h2>
     <div class="grid">
+      <figure class="big">
+        <img src="img/meadow.jpg" width="1600" height="965" loading="lazy" alt="A little green T. rex stands in a sunny fern meadow. A purple long-necked dinosaur, a blue dinosaur with yellow back plates and an orange dinosaur with horns stand nearby, with smoking volcanoes behind them.">
+        <figcaption>The meadow. Click where you want the little T. rex to go, or use the arrow keys.</figcaption>
+      </figure>
       <figure>
         <img src="img/meet-triceratops.jpg" width="1600" height="965" loading="lazy" alt="The little T. rex facing an orange Triceratops. A card shows its name, how to say it, and that it eats plants. Three big letter tiles, P, D and S, wait at the bottom.">
         <figcaption>Meet a dinosaur. It says its name out loud, then asks for a letter.</figcaption>
