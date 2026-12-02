@@ -166,6 +166,11 @@ function buildLines(id, dino) {
     if (blended.length > 0) lines.push(["listen", "Listen to the sounds. What word do they make?", 1]);
     for (const word of blended) lines.push([`word-${word}`, `Yes! The word is ${word}.`, 1]);
   }
+  if (lesson.type === "letter-sound") {
+    // One question line for every letter, and a "yes" for each letter any level can ask. The letter is said by name.
+    lines.push(["ask", "What letter makes this sound?", 1]);
+    for (const L of letters) lines.push([`yes-${L}`, `Yes! The letter ${L} makes that sound.`, 1]);
+  }
   if (lesson.type === "count-eggs") {
     // One clip for each number said while counting: 1.ogg says "One!", 2.ogg says "Two!", and so on.
     for (let n = 1; n <= numbers[numbers.length - 1]; n++) lines.push([String(n), `${capital(NUMBERS[n])}!`, 1]);

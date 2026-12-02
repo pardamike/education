@@ -2,6 +2,20 @@
   "name": "Brachiosaurus",
   "sayIt": "BRAK-ee-uh-SORE-us",
   "eats": "plants",
+  "lesson": {
+    "type": "letter-sound",
+    "levels": [
+      {
+        "letters": "SATPINMD"
+      },
+      {
+        "letters": "GOCKEURHBFL"
+      },
+      {
+        "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      }
+    ]
+  },
   "voice": {
     "name": "bf_emma",
     "speed": 0.8

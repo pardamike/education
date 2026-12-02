@@ -69,6 +69,13 @@ export interface FirstSoundLesson {
   levels: Array<{ words: string[] } | { blend: string[] }>
 }
 
+/** "What letter makes this sound?": the player hears a letter's sound and finds the letter among two others. */
+export interface LetterSoundLesson {
+  type: 'letter-sound'
+  /** The letters a level can ask about, written together like "SATPINMD". They are also the wrong tiles. */
+  levels: Array<{ letters: string }>
+}
+
 export type Lesson =
   | FindLetterLesson
   | FindNumberLesson
@@ -78,6 +85,7 @@ export type Lesson =
   | HowManyLesson
   | WhatNextLesson
   | FirstSoundLesson
+  | LetterSoundLesson
 
 /** How many questions make up one round. */
 export const ROUND_SIZE = 3
@@ -97,6 +105,8 @@ export interface PickQuestion {
   /** The clip that asks it, and the clip that says "yes!". */
   ask: string
   yes: string
+  /** The lower-case letter whose recorded sound is played after the ask line, and again by the speaker button and after "try again". */
+  sound?: string
 }
 
 /** One question with a nest of eggs to count, then the tiles to find that number. */

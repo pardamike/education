@@ -6,6 +6,7 @@ import { firstSoundQuestions } from './FirstSound'
 import { findLetterQuestions } from './FindLetter'
 import { findNumberQuestions } from './FindNumber'
 import { HowMany, howManyQuestions } from './HowMany'
+import { letterSoundQuestions } from './LetterSound'
 import { PickTile } from './PickTile'
 import { SoundItOut } from './SoundItOut'
 import { TypeIt, typeItQuestions } from './TypeIt'
@@ -37,6 +38,8 @@ function makeQuestions(lesson: Lesson, level: number): Question[] {
       return whatNextQuestions(lesson.levels[level]!)
     case 'first-sound':
       return firstSoundQuestions(lesson.levels[level]!)
+    case 'letter-sound':
+      return letterSoundQuestions(lesson.levels[level]!)
   }
 }
 

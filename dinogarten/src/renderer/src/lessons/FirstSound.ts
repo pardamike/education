@@ -11,7 +11,7 @@ import { ROUND_SIZE, type BlendQuestion, type FirstSoundLesson, type PickQuestio
 const SAME_SOUND: Record<string, string> = { C: 'K', K: 'C' }
 
 /** Two wrong letters for a tile row, not the right one and never a pair that sounds the same. */
-function twoOthers(letters: string[], right: string): string[] {
+export function twoOthers(letters: string[], right: string): string[] {
   const options = letters.filter((other) => other !== right && other !== SAME_SOUND[right])
   const [first, second] = pickSome(options, 2)
   if (first !== undefined && second !== undefined && SAME_SOUND[first] === second) {

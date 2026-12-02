@@ -18,5 +18,191 @@
     "voice": "bf_emma",
     "speed": 0.8,
     "hash": "a562b3b03e84"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "245ed09ca69f"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "27214fea23a1"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "9d1a10c2f071"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "f99680d680a4"
+  },
+  "ask": {
+    "text": "What letter makes this sound?",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "8ff8db681731"
+  },
+  "yes-A": {
+    "text": "Yes! The letter A makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "d22c83730dca"
+  },
+  "yes-B": {
+    "text": "Yes! The letter B makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "f81a6dedfd98"
+  },
+  "yes-C": {
+    "text": "Yes! The letter C makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "bdb98f35128d"
+  },
+  "yes-D": {
+    "text": "Yes! The letter D makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "38b2ae95ba44"
+  },
+  "yes-E": {
+    "text": "Yes! The letter E makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "e1ee2442f29e"
+  },
+  "yes-F": {
+    "text": "Yes! The letter F makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "27f0444c029c"
+  },
+  "yes-G": {
+    "text": "Yes! The letter G makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "d63471de38ea"
+  },
+  "yes-H": {
+    "text": "Yes! The letter H makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "9d2d2824bde1"
+  },
+  "yes-I": {
+    "text": "Yes! The letter I makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "25cc38432fb2"
+  },
+  "yes-J": {
+    "text": "Yes! The letter J makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "82f91c95c5f9"
+  },
+  "yes-K": {
+    "text": "Yes! The letter K makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "e0cd88ddbd8d"
+  },
+  "yes-L": {
+    "text": "Yes! The letter L makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "5a306b985187"
+  },
+  "yes-M": {
+    "text": "Yes! The letter M makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "88cf15a7b355"
+  },
+  "yes-N": {
+    "text": "Yes! The letter N makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "8a76eaedc005"
+  },
+  "yes-O": {
+    "text": "Yes! The letter O makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "c025cfd29c91"
+  },
+  "yes-P": {
+    "text": "Yes! The letter P makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "cf159056fa70"
+  },
+  "yes-Q": {
+    "text": "Yes! The letter Q makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "b8b0fdae063b"
+  },
+  "yes-R": {
+    "text": "Yes! The letter R makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "320bef913a4c"
+  },
+  "yes-S": {
+    "text": "Yes! The letter S makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "b3ca9cef9fbf"
+  },
+  "yes-T": {
+    "text": "Yes! The letter T makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "251ef539826e"
+  },
+  "yes-U": {
+    "text": "Yes! The letter U makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "986e13d5d4f3"
+  },
+  "yes-V": {
+    "text": "Yes! The letter V makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "4bf464d90035"
+  },
+  "yes-W": {
+    "text": "Yes! The letter W makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "b0074bb78a72"
+  },
+  "yes-X": {
+    "text": "Yes! The letter X makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "8837471b5309"
+  },
+  "yes-Y": {
+    "text": "Yes! The letter Y makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "b5463cd48b7b"
+  },
+  "yes-Z": {
+    "text": "Yes! The letter Z makes that sound.",
+    "voice": "bf_emma",
+    "speed": 0.8,
+    "hash": "f685a68fdd4b"
   }
 }

@@ -14,6 +14,9 @@ const STARS: Array<[number, number]> = [
   [1, -0.85]
 ]
 
+/** A capital with its small letter, like "Ww": wider than two digits, so it is written a little smaller. */
+const pair = (choice: string | number): boolean => /^[A-Z][a-z]$/.test(String(choice))
+
 export function Tiles<Choice extends string | number>({
   right,
   others,
@@ -58,7 +61,7 @@ export function Tiles<Choice extends string | number>({
         return (
           <button
             key={choice}
-            className={`tile tile-${place % 3} ${String(choice).length > 1 && !pictures ? 'long' : ''} ${pictures ? 'picture' : ''} ${state}`}
+            className={`tile tile-${place % 3} ${String(choice).length > 1 && !pictures ? 'long' : ''} ${pair(choice) ? 'pair' : ''} ${pictures ? 'picture' : ''} ${state}`}
             data-choice={choice}
             disabled={waiting || (!isRight && (tried.includes(choice) || found))}
             onClick={() => pick(choice)}

@@ -135,6 +135,11 @@ body,
   font-size: 11vh;
 }
 
+/* A capital and its small letter together: "Ww" and "Mm" are the widest. */
+.tile.pair {
+  font-size: 9vh;
+}
+
 /* The big capital to match the small letters on the tiles. */
 .prompt {
   min-width: 14vh;
