@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { pictureOf } from './pictures'
 import { shuffled } from './random'
 
 // A row of big tiles to choose from, one of them right. Every game uses them.
@@ -17,6 +18,7 @@ export function Tiles<Choice extends string | number>({
   right,
   others,
   waiting = false,
+  pictures = false,
   onWrong,
   onRight
 }: {
@@ -24,6 +26,8 @@ export function Tiles<Choice extends string | number>({
   others: Choice[]
   /** True while the dinosaur is still telling the question: the tiles are there but cannot be picked yet. */
   waiting?: boolean
+  /** True when the choices are words, shown as their pictures. `data-choice` still holds the word. */
+  pictures?: boolean
   /** A wrong tile was picked. `lastOne` is true when that leaves only the right tile. */
   onWrong: (lastOne: boolean) => void
   onRight: () => void
@@ -54,12 +58,12 @@ export function Tiles<Choice extends string | number>({
         return (
           <button
             key={choice}
-            className={`tile tile-${place % 3} ${String(choice).length > 1 ? 'long' : ''} ${state}`}
+            className={`tile tile-${place % 3} ${String(choice).length > 1 && !pictures ? 'long' : ''} ${pictures ? 'picture' : ''} ${state}`}
             data-choice={choice}
             disabled={waiting || (!isRight && (tried.includes(choice) || found))}
             onClick={() => pick(choice)}
           >
-            {choice}
+            {pictures ? <img className="tile-picture" src={pictureOf(String(choice))} alt="" draggable={false} /> : choice}
             {isRight &&
               found &&
               STARS.map(([across, up], i) => (

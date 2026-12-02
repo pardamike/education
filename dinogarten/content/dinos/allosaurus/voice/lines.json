@@ -424,5 +424,95 @@
     "voice": "bm_george",
     "speed": 1,
     "hash": "2a5408577783"
+  },
+  "listen": {
+    "text": "Listen to the sounds. What word do they make?",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "6be331d7cddb"
+  },
+  "word-cat": {
+    "text": "Yes! The word is cat.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "f2fdf1d03703"
+  },
+  "word-dog": {
+    "text": "Yes! The word is dog.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "0a41366a3dc6"
+  },
+  "word-sun": {
+    "text": "Yes! The word is sun.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "9d27c9d0e13b"
+  },
+  "word-pig": {
+    "text": "Yes! The word is pig.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "001c15559f07"
+  },
+  "word-hat": {
+    "text": "Yes! The word is hat.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "1e0f9bdc8e43"
+  },
+  "word-bug": {
+    "text": "Yes! The word is bug.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "8dc71d2fd407"
+  },
+  "word-bed": {
+    "text": "Yes! The word is bed.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "1006edbefe3c"
+  },
+  "word-fox": {
+    "text": "Yes! The word is fox.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "0f0e25a65b7f"
+  },
+  "word-hen": {
+    "text": "Yes! The word is hen.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "2ae28ec2a327"
+  },
+  "word-bat": {
+    "text": "Yes! The word is bat.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "27d5aa550f45"
+  },
+  "word-cup": {
+    "text": "Yes! The word is cup.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "689c78525bfc"
+  },
+  "word-box": {
+    "text": "Yes! The word is box.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "7d051cec3434"
+  },
+  "word-van": {
+    "text": "Yes! The word is van.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "d13b1a2a6be9"
+  },
+  "word-bus": {
+    "text": "Yes! The word is bus.",
+    "voice": "bm_george",
+    "speed": 1,
+    "hash": "4ea8abb5236f"
   }
 }

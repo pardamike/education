@@ -1,9 +1,11 @@
 import { pickSome, shuffled } from './random'
-import { ROUND_SIZE, type FirstSoundLesson, type PickQuestion } from './types'
+import { ROUND_SIZE, type BlendQuestion, type FirstSoundLesson, type PickQuestion } from './types'
 
 // "First sounds": the dinosaur says a word, its picture is shown, and the player picks the letter
 // it starts with. The questions are played by PickTile. The clips are named for the word:
 // ask-sun and yes-sun.
+// The other kind of level sounds a word out: the sounds of its letters are played, and the player
+// picks the picture. Those questions are played by SoundItOut. The clips are listen and word-cat.
 
 /** Letters that make the same sound. Offering both would be a trick question, so they never meet. */
 const SAME_SOUND: Record<string, string> = { C: 'K', K: 'C' }
@@ -20,8 +22,23 @@ function twoOthers(letters: string[], right: string): string[] {
   return [first, second].filter((letter): letter is string => letter !== undefined)
 }
 
+/** The questions for one round of sounding out: three different words, each with two other words as the wrong pictures. */
+export function blendQuestions(words: string[]): BlendQuestion[] {
+  return pickSome(words, ROUND_SIZE).map((word) => ({
+    kind: 'blend',
+    word,
+    others: pickSome(
+      words.filter((other) => other !== word),
+      2
+    ),
+    ask: 'listen',
+    yes: `word-${word}`
+  }))
+}
+
 /** The questions for one round at one level. Each asks about a different word, and the first letters differ where the level allows. */
-export function firstSoundQuestions(level: FirstSoundLesson['levels'][number]): PickQuestion[] {
+export function firstSoundQuestions(level: FirstSoundLesson['levels'][number]): Array<BlendQuestion | PickQuestion> {
+  if ('blend' in level) return blendQuestions(level.blend)
   const first = (word: string): string => word[0]!.toUpperCase()
   const letters = [...new Set(level.words.map(first))]
   // Words with a new first letter come first, and the rest only fill in if the level has too few letters.

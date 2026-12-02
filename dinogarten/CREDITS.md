@@ -34,6 +34,10 @@ That model ships as a Blender file. `content/dinos/pterodactyl/model.glb` and `c
 
 The dinosaurs' voices are computer speech, made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, an open text-to-speech model released under the Apache 2.0 licence. Thank you! The tool that makes them is in `tools/voices`.
 
+## Letter sounds
+
+The sounds of the letters in the sounding-out level of First sounds (`content/sounds/a.ogg` to `z.ogg`) are human recordings from the open-source game [Feed the Monster](https://github.com/curiouslearning/FeedTheMonsterJS) by Curious Learning. Its [README](https://github.com/curiouslearning/FeedTheMonsterJS/blob/0402066372c3968c1775cb66a91465890d98693e/README.md) says "including the audio and graphical content which is licensed under CC-BY". Thank you! They are the files in `lang/english/audios`, at commit `0402066372c3968c1775cb66a91465890d98693e` (Q is the `qu.mp3` recording). We changed them by converting them to mono Ogg Opus and adjusting their volume: one small change for every letter, and a further rise for the few that were recorded very quietly (f, s, z, h, c and t). The tool that does it is `tools/voices/sounds.mjs`.
+
 ## Word pictures
 
 The pictures on the cards of the Type it and First sounds lessons are [Twemoji](https://github.com/jdecked/twemoji) graphics, maintained by Jason Sofonia and Justine De Caires (originally by Twitter), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Thank you! They are used unchanged, one file for each word, in `content/pictures/`. The fish in the How many now? lesson is one too:

@@ -61,8 +61,12 @@ export interface WhatNextLesson {
 /** "What letter does sun start with?": the player sees a picture and finds the first letter of its word. */
 export interface FirstSoundLesson {
   type: 'first-sound'
-  /** The words a level can ask about, each needing content/pictures/<word>.svg. The first letters of the words are the tiles. */
-  levels: Array<{ words: string[] }>
+  /**
+   * A level has either `words` to ask about: the picture is shown and the first letters of the words are the tiles.
+   * Or `blend` words to sound out: the letters' sounds are played one by one and the tiles are pictures of the words.
+   * Each word needs content/pictures/<word>.svg.
+   */
+  levels: Array<{ words: string[] } | { blend: string[] }>
 }
 
 export type Lesson =
@@ -141,4 +145,16 @@ export interface FishQuestion {
   yes: string
 }
 
-export type Question = PickQuestion | EggQuestion | KeyQuestion | TypeQuestion | FishQuestion
+/** One question about sounding out: the sounds of a word's letters are played, and the tiles are pictures. */
+export interface BlendQuestion {
+  kind: 'blend'
+  /** The word the sounds make: the right picture. */
+  word: string
+  /** Two other words: the wrong pictures. */
+  others: string[]
+  /** The clip that asks it, and the clip that says "yes!". */
+  ask: 'listen'
+  yes: string
+}
+
+export type Question = BlendQuestion | PickQuestion | EggQuestion | KeyQuestion | TypeQuestion | FishQuestion

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "make": "node make.mjs",
-    "check": "node check.mjs"
+    "check": "node check.mjs",
+    "sounds": "node sounds.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",

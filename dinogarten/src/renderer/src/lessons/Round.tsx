@@ -7,6 +7,7 @@ import { findLetterQuestions } from './FindLetter'
 import { findNumberQuestions } from './FindNumber'
 import { HowMany, howManyQuestions } from './HowMany'
 import { PickTile } from './PickTile'
+import { SoundItOut } from './SoundItOut'
 import { TypeIt, typeItQuestions } from './TypeIt'
 import { whatNextQuestions } from './WhatNext'
 import { ROUND_SIZE, type Lesson, type Question } from './types'
@@ -121,6 +122,8 @@ export function Round({
         <HowMany key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
       ) : question.kind === 'key' ? (
         <FindKey key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
+      ) : question.kind === 'blend' ? (
+        <SoundItOut key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
       ) : question.kind === 'type' ? (
         <TypeIt key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
       ) : (

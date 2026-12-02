@@ -44,6 +44,24 @@
           "lion",
           "leaf"
         ]
+      },
+      {
+        "blend": [
+          "cat",
+          "dog",
+          "sun",
+          "pig",
+          "hat",
+          "bug",
+          "bed",
+          "fox",
+          "hen",
+          "bat",
+          "cup",
+          "box",
+          "van",
+          "bus"
+        ]
       }
     ]
   },

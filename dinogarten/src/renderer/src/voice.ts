@@ -1,5 +1,6 @@
 // The dinosaurs' spoken lines. Each line is a short sound file at
 // content/dinos/<dinosaur>/voice/<line>.ogg, made from text by the tool in tools/voices.
+// The sounds of the letters are recordings at content/sounds/<letter>.ogg.
 
 const files = import.meta.glob<string>('@content/dinos/*/voice/*.ogg', {
   eager: true,
@@ -12,6 +13,18 @@ const clips = new Map<string, string>()
 for (const [path, url] of Object.entries(files)) {
   const [dinosaur, , file] = path.split('/').slice(-3)
   clips.set(`${dinosaur}/${file!.replace(/\.ogg$/, '')}`, url)
+}
+
+const soundFiles = import.meta.glob<string>('@content/sounds/*.ogg', {
+  eager: true,
+  query: '?url',
+  import: 'default'
+})
+
+/** "c" -> the address of the sound that letter makes. */
+const sounds = new Map<string, string>()
+for (const [path, url] of Object.entries(soundFiles)) {
+  sounds.set(path.split('/').pop()!.replace(/\.ogg$/, ''), url)
 }
 
 /** How long a dinosaur with no recording for a line stays quiet in its place, in milliseconds. */
@@ -29,14 +42,12 @@ export function hush(): void {
 }
 
 /**
- * Says one of a dinosaur's lines, cutting off anything already being said.
- * The promise gives true when the line was heard to the end, and false when it was cut short
- * by `hush` or by another line. Whatever was going to be said next should then be left unsaid.
+ * Plays one sound file in the one speaking slot, cutting off anything already playing.
+ * With no file it stays quiet for a moment in its place. Gives true when it played to the end.
  */
-export function say(dinosaur: string, line: string): Promise<boolean> {
+function play(url: string | undefined): Promise<boolean> {
   hush()
   return new Promise((resolve) => {
-    const url = clips.get(`${dinosaur}/${line}`)
     const audio = url ? new Audio(url) : null
     const mine = { audio, finish: resolve }
     speaking = mine
@@ -54,4 +65,18 @@ export function say(dinosaur: string, line: string): Promise<boolean> {
     audio.addEventListener('error', done)
     audio.play().catch(done)
   })
+}
+
+/**
+ * Says one of a dinosaur's lines, cutting off anything already being said.
+ * The promise gives true when the line was heard to the end, and false when it was cut short
+ * by `hush` or by another line. Whatever was going to be said next should then be left unsaid.
+ */
+export function say(dinosaur: string, line: string): Promise<boolean> {
+  return play(clips.get(`${dinosaur}/${line}`))
+}
+
+/** Plays the sound a letter makes ("c" says "k"), in the same slot as the voices, with the same promise as `say`. */
+export function sound(letter: string): Promise<boolean> {
+  return play(sounds.get(letter))
 }

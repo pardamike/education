@@ -113,10 +113,10 @@ A dinosaur gives a lesson when its `dino.json` has a `lesson`. A lesson is a kin
 `what-next` shows the letters just before a letter (up to three, from the whole alphabet, so H shows E F G) on small cards, then an empty card with a question mark. The dinosaur says them, for example "A, B, C. What comes next?", and the player finds the next letter among two others from the same level. It never asks for A. The Apatosaurus has this one.
 
 ```json
-"lesson": { "type": "first-sound", "levels": [ { "words": ["sun", "sock", "ant", "apple"] }, { "words": ["goat", "cat", "key", "egg"] } ] }
+"lesson": { "type": "first-sound", "levels": [ { "words": ["sun", "sock", "ant", "apple"] }, { "words": ["goat", "cat", "key", "egg"] }, { "blend": ["cat", "dog", "sun", "pig"] } ] }
 ```
 
-`first-sound` shows the picture of a word on a card, with no writing, beside three letter tiles. The dinosaur says the word and asks "What letter does sun start with?", and the player finds that letter. The tiles are the word's first letter and two other first letters from the same level's `words`. C and K are never offered together, because they make the same sound, and a letter is never offered twice. The three words in a round have different first letters where the level has enough of them. Each word needs a picture at `content/pictures/<word>.svg`. The Allosaurus has this one, with two levels so far.
+`first-sound` shows the picture of a word on a card, with no writing, beside three letter tiles. The dinosaur says the word and asks "What letter does sun start with?", and the player finds that letter. The tiles are the word's first letter and two other first letters from the same level's `words`. C and K are never offered together, because they make the same sound, and a letter is never offered twice. The three words in a round have different first letters where the level has enough of them. Each word needs a picture at `content/pictures/<word>.svg`. A level can instead have `blend` words to sound out: the dinosaur says "Listen to the sounds. What word do they make?", then the sound of each letter plays one at a time (cat: c, a, t) while that letter lights up on a card, and the player picks the word's picture out of three. Tapping a letter plays just its sound, and the speaker button plays the sounds again. The letter sounds are recordings in `content/sounds/` (see [Voices](#voices)), and the pictures are two other words from the same level. The Allosaurus has this one, with three levels.
 
 How a round goes:
 

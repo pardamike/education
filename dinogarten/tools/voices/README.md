@@ -34,9 +34,21 @@ voice and speed did not change, so it finishes in a fraction of a second.
 | `ask`, `find-5`, `yes-5`, ... | `count-eggs`: "Can you count my eggs? Tap them, one by one.", then for each count any level can use, "Five eggs! Can you find the number five?" and "Yes! That is the number five. I have five eggs!" |
 | `ask-cat`, `yes-cat`, `ask-12`, `yes-12`, ... | `type-it`: a pair for each word and each number any level can ask. "Let's write cat. C, A, T." and "Yes! C, A, T. That spells cat!", or "Let's write twelve. One, two." and "Yes! One, two. That makes twelve!" |
 | `ask-sun`, `yes-sun`, ... | `first-sound`: a pair for each word any level can ask. "Sun. What letter does sun start with?" and "Yes! Sun starts with the letter S." |
+| `listen`, `word-cat`, ... | `first-sound`, for a level with `blend` words: "Listen to the sounds. What word do they make?", then for each such word "Yes! The word is cat." |
 | `A`, `B`, ..., `0`, `1`, ..., `9` | `type-it`: the name of each letter used by any word ("A!") and of each digit ("Seven!"), said as the key is typed |
 
 `{name}` and `{eats}` come from `dino.json`. The lines live in `buildLines` in `make.mjs`.
+
+## The letter sounds
+
+`pnpm sounds` is separate from `pnpm make`: the letter sounds are human recordings, not computer speech.
+It downloads 26 recordings (a to z, with Q taken from `qu.mp3`) from the Feed the Monster game, pinned to
+one commit (see [CREDITS.md](../../CREDITS.md)), and writes `content/sounds/<letter>.ogg` as mono Ogg Opus
+at the same settings as the spoken clips. Nothing is trimmed. One gain is applied to all 26, so the
+speaker's own balance between sounds is kept (a "t" stays quieter than an "a"): it makes the five vowels,
+on average, as loud as the spoken lines, and is lowered if any clip would peak above -1 dBFS. The one exception: a few sounds (f, s, z, h) were recorded far
+quieter than the rest, so a clip whose loudest moment is still below -24 dB is raised to that. It prints the
+gain and each clip's peak before and after. The files are in the repo, so this only needs running to redo them.
 
 ## Change a voice
 

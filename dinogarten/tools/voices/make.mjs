@@ -154,13 +154,17 @@ function buildLines(id, dino) {
   }
   if (lesson.type === "first-sound") {
     // Every word any level can ask about. The letter is said by name, as in "the letter S".
-    const words = [...new Set(lesson.levels.flatMap((level) => level.words))];
+    const words = [...new Set(lesson.levels.flatMap((level) => level.words ?? []))];
     for (const word of words) {
       lines.push(
         [`ask-${word}`, `${capital(word)}. What letter does ${word} start with?`, 1],
         [`yes-${word}`, `Yes! ${capital(word)} starts with the letter ${word[0].toUpperCase()}.`, 1],
       );
     }
+    // A level that sounds words out: one line asks for all of them, and each word has its own "yes".
+    const blended = [...new Set(lesson.levels.flatMap((level) => level.blend ?? []))];
+    if (blended.length > 0) lines.push(["listen", "Listen to the sounds. What word do they make?", 1]);
+    for (const word of blended) lines.push([`word-${word}`, `Yes! The word is ${word}.`, 1]);
   }
   if (lesson.type === "count-eggs") {
     // One clip for each number said while counting: 1.ogg says "One!", 2.ogg says "Two!", and so on.
