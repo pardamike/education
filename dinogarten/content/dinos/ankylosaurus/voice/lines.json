@@ -158,5 +158,41 @@
     "voice": "am_liam",
     "speed": 0.95,
     "hash": "cd2e86435789"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "am_liam",
+    "speed": 0.95,
+    "hash": "cd439eeb9b59"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "am_liam",
+    "speed": 0.95,
+    "hash": "a6492598e481"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "am_liam",
+    "speed": 0.95,
+    "hash": "174080c5baa0"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "am_liam",
+    "speed": 0.95,
+    "hash": "3349cfd044a1"
+  },
+  "ask": {
+    "text": "Look at my pattern. What comes next?",
+    "voice": "am_liam",
+    "speed": 0.95,
+    "hash": "59bd703287fc"
+  },
+  "yes": {
+    "text": "Yes! That is what comes next!",
+    "voice": "am_liam",
+    "speed": 0.95,
+    "hash": "a4e6d5c11296"
   }
 }
