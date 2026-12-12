@@ -15,11 +15,13 @@ pnpm dev        # opens the game and reloads as you edit
 
 The game opens by asking who is playing. A grown-up adds each player once: type a name and choose an egg. From then on a child picks their own egg, and the little T. rex comes out in that colour. The button in the top corner of the game goes back to change player.
 
-Click where you want the T. rex to go, or use the arrow keys. The letter keys are kept free for lessons that ask for typing.
+Click where you want the T. rex to go, or use the arrow keys. Click an animal, or tap its picture on the scoreboard at the side, and he walks all the way to it. One picture on the scoreboard is always pulsing: the next animal to visit. The letter keys are kept free for lessons that ask for typing.
 
-Walk up to an animal and stop beside it (a swimmer swims up to you under water, and a flier comes down and hovers in front of you). The camera swings round to show the two of them face to face, and the dinosaur says hello, says its name slowly, and says what it eats. If it has a lesson, that comes next, from the turn the player had got to. The next time you meet the same dinosaur, it just says hello again and gets on with the lesson. An animal whose lesson is finished says so and names the nearest one that is not. Walk away at any time to end the meeting.
+Walk up to an animal and stop beside it (a swimmer swims up to you under water, and a flier comes down and hovers in front of you). The camera swings round to show the two of them face to face, and the dinosaur says hello, says its name slowly, and says what it eats. If it has a lesson, that comes next, from the turn the player had got to. The next time you meet the same dinosaur, it just says hello again and gets on with the lesson. An animal whose lesson is finished says so and names the nearest one that is not. Walk away at any time to end the meeting: click the ground, or hold an arrow key for a moment (a quick tap of an arrow during a lesson does nothing, so a stray key cannot end it).
 
 Other commands: `pnpm build` makes a production build in `out/`, `pnpm start` runs that build, and `pnpm typecheck` checks the TypeScript.
+
+To check that the whole game still plays after a change, run `pnpm build` and then `pnpm smoke` in `tools/drive/`: it plays every lesson, a level change and the win with no window, on a throwaway save, in about eight minutes (see `tools/drive/README.md`).
 
 `pnpm dist` makes an installer in `release/` for the computer you run it on: `Dinogarten-mac.dmg` on a Mac, `Dinogarten-windows.exe` on Windows. The settings are in `electron-builder.yml` and the app icon is `build/icon.png`. To get both without owning both kinds of computer, run the "Installers" workflow from the repo's Actions tab on GitHub; the two files appear at the bottom of the finished run. The installers are not signed, so Mac and Windows warn about an unknown developer the first time the game is opened.
 
