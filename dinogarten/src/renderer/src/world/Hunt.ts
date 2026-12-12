@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { hush, say } from '../voice'
+import { turnToward } from './angles'
 import { groundHeight } from './coast'
 import type { Dino } from './Dino'
 import type { Navigator, Waypoint } from './navigation'
@@ -9,11 +10,8 @@ import type { Obstacle } from './scenery'
 // runs to a hiding place, the little T. rex follows, and a letter that is bad at hiding peeks out
 // from behind a tree or a rock until the player clicks it. Five letters, then the flock goes home.
 
-/** Turns `current` toward `wanted` (radians) by `amount` (0 to 1), going the short way round. */
-export function turnToward(current: number, wanted: number, amount: number): number {
-  const difference = Math.atan2(Math.sin(wanted - current), Math.cos(wanted - current))
-  return current + difference * Math.min(1, amount)
-}
+// World.ts still imports turnToward from here.
+export { turnToward }
 
 export interface HuntRequest {
   /** The dinosaur whose flock hunts, by folder name. Its voice says the lines. */
@@ -280,9 +278,9 @@ class HidingLetter {
 interface Raptor extends FlockMember {
   /** Where it stands in the flock, measured from the middle of the home spots. */
   off: { x: number; z: number }
-  /** Each one has its own beat: how fast it hops, how fast its legs go, and where in its hop it starts. */
   /** True while it is running, so that it switches to standing only once, when it has arrived. */
   running: boolean
+  /** Each one has its own beat: how fast it hops, how fast its legs go, and where in its hop it starts. */
   hz: number
   rate: number
   phase: number
@@ -399,12 +397,23 @@ export class Hunt {
     this.letter.pop()
     this.leapAll()
     this.host.cheer()
-    void this.speak(`found-${letter}`).then((heard) => {
-      if (heard) this.spoke = true
+    this.speakThenMoveOn(`found-${letter}`)
+  }
+
+  /**
+   * Says a line and, when it is over, lets the stage move on. A line that is cut short counts too, so
+   * something else speaking cannot leave the hunt waiting for good. But a cut line that belongs to an
+   * earlier stage must not move this one on, so the stage has to be the same as when the line began.
+   */
+  private speakThenMoveOn(line: string): void {
+    const stage = this.stage
+    const stageAt = this.stageAt
+    void this.speak(line).then(() => {
+      if (this.stage === stage && this.stageAt === stageAt) this.spoke = true
     })
   }
 
-  /** The player ended the hunt early: no star, and the flock goes home. */
+  /** The player ended the hunt early: the flock goes home. */
   stopEarly(): void {
     if (this.locked) this.finish(false)
   }
@@ -477,7 +486,7 @@ export class Hunt {
   private beginRun(): void {
     this.stop = this.plan()
     if (!this.stop) {
-      // Nowhere to hide a letter: end kindly, with no star.
+      // Nowhere to hide a letter: end kindly.
       this.finish(false)
       return
     }
@@ -540,9 +549,7 @@ export class Hunt {
     this.stageAt = this.time
     this.spoke = false
     this.leapAll()
-    void this.speak('thanks').then((heard) => {
-      if (heard) this.spoke = true
-    })
+    this.speakThenMoveOn('thanks')
   }
 
   /** The hunt is finished, one way or the other: the player is free, and the flock hops home. */
@@ -645,11 +652,6 @@ export class Hunt {
     if (this.stage === 'home' && this.route.length === 0 && allSettled) this.over = true
   }
 
-  /**
-   * Chooses where the next letter hides: a tree or rock on dry land, a short run from here, away from
-   * every other dinosaur, with a spot for the T. rex to stand where the letter shows to one side of him
-   * on screen, clear of the strip at the top and of the T. rex himself.
-   */
   /** How far the flock has to run to a spot, going round things as the path-finder does. Infinity when there is no way. */
   private runLength(to: { x: number; z: number }): number {
     const path = this.host.navigator.findPath(this.lead.x, this.lead.z, to.x, to.z)
@@ -663,6 +665,11 @@ export class Hunt {
     return length
   }
 
+  /**
+   * Chooses where the next letter hides: a tree or rock on dry land, a short run from here, away from
+   * every other dinosaur, with a spot for the T. rex to stand where the letter shows to one side of him
+   * on screen, clear of the strip at the top and of the T. rex himself.
+   */
   private plan(): Stop | null {
     const { host } = this
     const from = host.player.root.position

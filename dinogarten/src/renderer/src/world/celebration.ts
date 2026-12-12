@@ -1,9 +1,10 @@
 import * as THREE from 'three'
 import type { Creature, Dino } from './Dino'
+import { shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
 import { fernFrond } from './plants'
 import { Puffs } from './puffs'
-import { blobGeometry, getGlowTexture, GRAVITY, lavaRed, lavaYellow, puffGeometry, volcanoSites, type VolcanoSite } from './volcanoes'
+import { blobGeometry, getGlowTexture, GRAVITY, lavaRed, lavaYellow, puffGeometry, randomBetween, volcanoSites, WIND, type VolcanoSite } from './volcanoes'
 
 // The two shows: a volcano erupts and its smoke writes the new level, and the big party at the end
 // of the game. A show runs on its own clock, drives the camera by handing the world two points to
@@ -26,9 +27,7 @@ export interface ShowWorld {
   fliers: Creature[]
 }
 
-const between = (low: number, high: number): number => low + Math.random() * (high - low)
 const ease = (x: number): number => THREE.MathUtils.smootherstep(x, 0, 1)
-const clamp01 = (x: number): number => Math.min(1, Math.max(0, x))
 const FONT = "'Arial Rounded MT Bold', 'Arial Black', 'Segoe UI Black', system-ui, sans-serif"
 
 // Shared by every show: made once, never thrown away, so a show leaves nothing behind.
@@ -41,9 +40,6 @@ let leafGeometry: THREE.BufferGeometry | null = null
 const sparkYellow = new THREE.Color('#fff2a8')
 const sparkOrange = new THREE.Color('#ff8a2a')
 const LEAF_COLOURS = ['#5fae3c', '#7cc24a', '#3f8f3a', '#a6c93f', '#d9b13a'].map((colour) => new THREE.Color(colour))
-
-/** The wind that carries smoke sideways, the same as for the volcanoes' own smoke. */
-const WIND = new THREE.Vector3(1.6, 0, 0)
 
 interface Dot {
   /** Where the dot sits in the writing, in pixels: x across from the middle, y up from the baseline. */
@@ -310,12 +306,12 @@ export class Celebration {
       this.smokeOwed[index]! += smokeRate * dt
       while (this.smokeOwed[index]! >= 1) {
         this.smokeOwed[index]! -= 1
-        const speed = this.win ? between(5, 9) : between(8, 14)
+        const speed = this.win ? randomBetween(5, 9) : randomBetween(8, 14)
         this.column.launch(
           site.top,
-          new THREE.Vector3(between(-1.2, 1.2), speed, between(-1.2, 1.2)),
-          site.craterRadius * (this.win ? between(0.8, 1.3) : between(1.1, 1.8)),
-          this.win ? between(3.6, 4.6) : between(2.2, 2.8)
+          new THREE.Vector3(randomBetween(-1.2, 1.2), speed, randomBetween(-1.2, 1.2)),
+          site.craterRadius * (this.win ? randomBetween(0.8, 1.3) : randomBetween(1.1, 1.8)),
+          this.win ? randomBetween(3.6, 4.6) : randomBetween(2.2, 2.8)
         )
       }
 
@@ -327,13 +323,13 @@ export class Celebration {
   }
 
   private throwLava(site: VolcanoSite): void {
-    const rise = Math.sqrt(2 * GRAVITY * site.height * between(this.win ? 0.5 : 0.7, this.win ? 0.9 : 1.3))
-    const direction = between(0, Math.PI * 2)
-    const sideways = rise * between(0.08, 0.3)
+    const rise = Math.sqrt(2 * GRAVITY * site.height * randomBetween(this.win ? 0.5 : 0.7, this.win ? 0.9 : 1.3))
+    const direction = randomBetween(0, Math.PI * 2)
+    const sideways = rise * randomBetween(0.08, 0.3)
     this.lava.launch(
       site.top,
-      new THREE.Vector3(Math.cos(direction) * sideways, rise * between(0.8, 1), Math.sin(direction) * sideways),
-      site.height * between(0.04, 0.075),
+      new THREE.Vector3(Math.cos(direction) * sideways, rise * randomBetween(0.8, 1), Math.sin(direction) * sideways),
+      site.height * randomBetween(0.04, 0.075),
       this.win ? 3.2 : 3.4
     )
   }
@@ -345,15 +341,15 @@ export class Celebration {
     const until = this.win ? this.duration - 1 : 8
     if (t < from || t > until) return
     for (const animal of this.world.jumpers) {
-      const due = this.nextJump.get(animal) ?? from + between(0, 0.7)
+      const due = this.nextJump.get(animal) ?? from + randomBetween(0, 0.7)
       if (t < due) {
         this.nextJump.set(animal, due)
         continue
       }
       const length = animal.playOnce('jump')
-      this.nextJump.set(animal, t + (length || 1) + (this.win ? between(0.1, 0.6) : between(0.6, 1.4)))
+      this.nextJump.set(animal, t + (length || 1) + (this.win ? randomBetween(0.1, 0.6) : randomBetween(0.6, 1.4)))
     }
-    if (t >= this.nextPlayerJump) this.nextPlayerJump = t + this.world.jumpPlayer() + (this.win ? 0.15 : between(0.8, 1.4))
+    if (t >= this.nextPlayerJump) this.nextPlayerJump = t + this.world.jumpPlayer() + (this.win ? 0.15 : randomBetween(0.8, 1.4))
   }
 
   /** Sparks and falling fern leaves fill the air around the player, and the fliers circle above him. */
@@ -364,13 +360,13 @@ export class Celebration {
       this.sparksOwed += 42 * dt
       while (this.sparksOwed >= 1) {
         this.sparksOwed -= 1
-        const around = between(0, Math.PI * 2)
-        const far = between(3, 22)
+        const around = randomBetween(0, Math.PI * 2)
+        const far = randomBetween(3, 22)
         this.sparks?.launch(
-          new THREE.Vector3(player.x + Math.cos(around) * far, player.y + between(2.5, 18), player.z + Math.sin(around) * far),
-          new THREE.Vector3(between(-1, 1), between(0, 2.5), between(-1, 1)),
-          between(0.18, 0.4),
-          between(2.2, 3.2)
+          new THREE.Vector3(player.x + Math.cos(around) * far, player.y + randomBetween(2.5, 18), player.z + Math.sin(around) * far),
+          new THREE.Vector3(randomBetween(-1, 1), randomBetween(0, 2.5), randomBetween(-1, 1)),
+          randomBetween(0.18, 0.4),
+          randomBetween(2.2, 3.2)
         )
       }
     }
@@ -390,7 +386,7 @@ export class Celebration {
       // Facing along the circle, leaning into the turn.
       const along = Math.atan2(-Math.sin(angle), Math.cos(angle))
       const own = flier.root.rotation.y
-      const turn = Math.atan2(Math.sin(along - own), Math.cos(along - own))
+      const turn = shortestTurn(own, along)
       flier.root.rotation.y = own + turn * pull
       flier.root.rotation.z = THREE.MathUtils.lerp(flier.root.rotation.z, 0.4, pull)
     })
@@ -456,17 +452,17 @@ class SmokeWords {
     dots.forEach((dot, index) => {
       this.target.push(
         new THREE.Vector3(site.x, bottom + dot.y * unit, site.z).addScaledVector(toward, -site.craterRadius * 3)
-          .addScaledVector(right, writingShift + dot.x * unit + between(-0.12, 0.12) * dot.step * unit)
-          .addScaledVector(toward, between(-0.5, 0.5) * dot.step * unit)
+          .addScaledVector(right, writingShift + dot.x * unit + randomBetween(-0.12, 0.12) * dot.step * unit)
+          .addScaledVector(toward, randomBetween(-0.5, 0.5) * dot.step * unit)
       )
-      this.start.push(site.top.clone().add(new THREE.Vector3(between(-1, 1), 0, between(-1, 1)).multiplyScalar(site.craterRadius * 0.6)))
+      this.start.push(site.top.clone().add(new THREE.Vector3(randomBetween(-1, 1), 0, randomBetween(-1, 1)).multiplyScalar(site.craterRadius * 0.6)))
       const outward = new THREE.Vector3().addScaledVector(right, dot.x * unit).multiplyScalar(0.06 / Math.max(unit, 0.001))
-      this.away.push(new THREE.Vector3(outward.x + between(-2, 2), between(3, 9), outward.z + between(-2, 2)).multiplyScalar(digitWorld / 40))
-      this.size.push(dot.step * unit * between(0.6, 0.72))
+      this.away.push(new THREE.Vector3(outward.x + randomBetween(-2, 2), randomBetween(3, 9), outward.z + randomBetween(-2, 2)).multiplyScalar(digitWorld / 40))
+      this.size.push(dot.step * unit * randomBetween(0.6, 0.72))
       // The puffs leave the crater one after another, so the writing builds up like a column of smoke.
       this.launch.push(1.9 + (order[index]! / count) * 1.2)
-      this.release.push(8.0 + between(0, 0.45))
-      this.mesh.setColorAt(index, shade.setScalar(between(0.88, 1)))
+      this.release.push(8.0 + randomBetween(0, 0.45))
+      this.mesh.setColorAt(index, shade.setScalar(randomBetween(0.88, 1)))
     })
     scene.add(this.mesh)
     added.push(this.mesh)
@@ -534,11 +530,11 @@ class Leaves {
     for (let i = 0; i < this.count; i++) {
       this.mesh.setMatrixAt(i, this.placer.matrix)
       this.mesh.setColorAt(i, this.colour.copy(LEAF_COLOURS[i % LEAF_COLOURS.length]!))
-      this.fall[i] = between(1.6, 2.8)
-      this.sway[i] = between(0.6, 1.4)
-      this.spin[i] = between(1.2, 3)
-      this.phase[i] = between(0, 6.3)
-      this.size[i] = between(0.7, 1.1)
+      this.fall[i] = randomBetween(1.6, 2.8)
+      this.sway[i] = randomBetween(0.6, 1.4)
+      this.spin[i] = randomBetween(1.2, 3)
+      this.phase[i] = randomBetween(0, 6.3)
+      this.size[i] = randomBetween(0.7, 1.1)
     }
     scene.add(this.mesh)
     added.push(this.mesh)
@@ -551,9 +547,9 @@ class Leaves {
       if (!this.alive[i]) {
         // A leaf that is not in the air waits its turn; each is spread out over a few seconds.
         if (!spawning || Math.random() > dt * 1.2) continue
-        const angle = between(0, Math.PI * 2)
-        const far = between(1.5, 18)
-        position.set(around.x + Math.cos(angle) * far, around.y + between(14, 20), around.z + Math.sin(angle) * far)
+        const angle = randomBetween(0, Math.PI * 2)
+        const far = randomBetween(1.5, 18)
+        position.set(around.x + Math.cos(angle) * far, around.y + randomBetween(14, 20), around.z + Math.sin(angle) * far)
         this.alive[i] = 1
       }
       position.y -= this.fall[i]! * dt

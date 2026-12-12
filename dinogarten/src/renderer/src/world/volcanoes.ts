@@ -36,7 +36,8 @@ const VOLCANOES: VolcanoSpec[] = [
 ]
 
 export const GRAVITY = 22
-const WIND = new THREE.Vector3(1.6, 0, 0)
+/** The wind that carries smoke sideways, for the volcanoes' own smoke and the shows' alike. */
+export const WIND = new THREE.Vector3(1.6, 0, 0)
 
 const rock = new THREE.MeshLambertMaterial({ color: '#8d786c', flatShading: true })
 const scorchedRock = new THREE.MeshLambertMaterial({ color: '#6a5852', flatShading: true })
@@ -95,7 +96,8 @@ export function getGlowTexture(): THREE.CanvasTexture {
   return glowTexture
 }
 
-const between = (low: number, high: number): number => low + Math.random() * (high - low)
+/** A random decimal from `low` up to `high`. */
+export const randomBetween = (low: number, high: number): number => low + Math.random() * (high - low)
 
 export const lavaYellow = new THREE.Color('#ffe066')
 export const lavaRed = new THREE.Color('#e0401a')
@@ -106,7 +108,7 @@ function lavaRiver(height: number, baseRadius: number, craterRadius: number, ang
   const positions: number[] = []
   const uvs: number[] = []
   const indices: number[] = []
-  const wobble = between(0, Math.PI * 2)
+  const wobble = randomBetween(0, Math.PI * 2)
   for (let i = 0; i <= steps; i++) {
     const down = (i / steps) * reach
     const around = angle + 0.22 * Math.sin(down * 6 + wobble)
@@ -144,7 +146,7 @@ class Volcano {
   private readonly glow: THREE.Sprite | null = null
   private erupting = false
   /** Seconds until the volcano switches between resting and erupting. */
-  private countdown = between(2, 9)
+  private countdown = randomBetween(2, 9)
   private lavaOwed = 0
   private smokeOwed = 0
 
@@ -202,8 +204,8 @@ class Volcano {
     // Lava rivers go on the south side, the side the camera sees.
     const rivers = mood === 'erupting' ? 3 : 2
     for (let i = 0; i < rivers; i++) {
-      const angle = Math.PI / 2 + (i - (rivers - 1) / 2) * between(0.7, 1.0)
-      this.group.add(lavaRiver(height, baseRadius, craterRadius, angle, between(0.5, 0.85)))
+      const angle = Math.PI / 2 + (i - (rivers - 1) / 2) * randomBetween(0.7, 1.0)
+      this.group.add(lavaRiver(height, baseRadius, craterRadius, angle, randomBetween(0.5, 0.85)))
     }
 
     this.lava = new Puffs(blobGeometry, new THREE.MeshBasicMaterial({ fog: false }), 70, {
@@ -232,25 +234,25 @@ class Volcano {
       this.countdown -= deltaSeconds
       if (this.countdown <= 0) {
         this.erupting = !this.erupting
-        this.countdown = this.erupting ? between(3.5, 6) : between(6, 13)
+        this.countdown = this.erupting ? randomBetween(3.5, 6) : randomBetween(6, 13)
       }
     }
 
     // How many lava blobs and smoke puffs to launch each second right now.
     const lavaRate = this.erupting ? 34 : mood === 'smoking' ? 0 : 1.2
     const smokeRate = this.erupting ? 2.8 : 0.9
-    const launchSpeed = Math.sqrt(2 * GRAVITY * height * (this.erupting ? between(0.45, 0.85) : between(0.08, 0.2)))
+    const launchSpeed = Math.sqrt(2 * GRAVITY * height * (this.erupting ? randomBetween(0.45, 0.85) : randomBetween(0.08, 0.2)))
 
     if (this.lava) {
       this.lavaOwed += lavaRate * deltaSeconds
       while (this.lavaOwed >= 1) {
         this.lavaOwed -= 1
-        const direction = between(0, Math.PI * 2)
-        const sideways = launchSpeed * between(0.08, 0.3)
+        const direction = randomBetween(0, Math.PI * 2)
+        const sideways = launchSpeed * randomBetween(0.08, 0.3)
         this.lava.launch(
           this.top,
-          new THREE.Vector3(Math.cos(direction) * sideways, launchSpeed * between(0.75, 1), Math.sin(direction) * sideways),
-          height * between(0.022, 0.045),
+          new THREE.Vector3(Math.cos(direction) * sideways, launchSpeed * randomBetween(0.75, 1), Math.sin(direction) * sideways),
+          height * randomBetween(0.022, 0.045),
           8
         )
       }
@@ -263,9 +265,9 @@ class Volcano {
         this.smokeOwed -= 1
         this.smoke.launch(
           this.top,
-          new THREE.Vector3(between(-0.6, 0.6), between(3, 5), between(-0.6, 0.6)),
-          this.craterRadius * between(0.7, 1.25),
-          between(8, 12)
+          new THREE.Vector3(randomBetween(-0.6, 0.6), randomBetween(3, 5), randomBetween(-0.6, 0.6)),
+          this.craterRadius * randomBetween(0.7, 1.25),
+          randomBetween(8, 12)
         )
       }
       this.smoke.update(deltaSeconds, -Infinity)

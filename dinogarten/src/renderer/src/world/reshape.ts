@@ -176,3 +176,22 @@ export function slim(meshes: THREE.Mesh[], spec: SlimSpec): void {
     position.needsUpdate = true
   }
 }
+
+/** A bone's size: one number for all three directions, or a number for each. */
+export type BoneScale = number | [number, number, number]
+
+/** Finds the named bones in the model and gives back each with the size it must keep. Names the model does not have are skipped. */
+export function findBoneScales(model: THREE.Object3D, boneScales: Record<string, BoneScale> | undefined): Array<[THREE.Object3D, THREE.Vector3]> {
+  const found: Array<[THREE.Object3D, THREE.Vector3]> = []
+  for (const [boneName, boneScale] of Object.entries(boneScales ?? {})) {
+    const bone = model.getObjectByName(boneName)
+    if (!bone) continue
+    found.push([bone, typeof boneScale === 'number' ? new THREE.Vector3().setScalar(boneScale) : new THREE.Vector3(...boneScale)])
+  }
+  return found
+}
+
+/** Puts the sizes back on the bones. An animation can overwrite them, so this runs after it each frame. */
+export function holdBoneScales(scaledBones: Array<[THREE.Object3D, THREE.Vector3]>): void {
+  for (const [bone, scale] of scaledBones) bone.scale.copy(scale)
+}

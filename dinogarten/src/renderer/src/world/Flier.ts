@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
 import { makeEye, type Creature, type DinoLook } from './Dino'
+import { findBoneScales, holdBoneScales } from './reshape'
 import { roundOff, smoothShading } from './rounding'
 
 // A flying reptile. It circles a patch of sky on its own, flapping and gliding, and swoops down
@@ -108,12 +110,7 @@ export class Flier implements Creature {
     this.root.add(model)
     this.root.updateMatrixWorld(true)
 
-    for (const [boneName, boneScale] of Object.entries(look.boneScales ?? {})) {
-      const bone = model.getObjectByName(boneName)
-      if (!bone) continue
-      const amount = typeof boneScale === 'number' ? new THREE.Vector3().setScalar(boneScale) : new THREE.Vector3(...boneScale)
-      this.scaledBones.push([bone, amount])
-    }
+    this.scaledBones.push(...findBoneScales(model, look.boneScales))
 
     const head = model.getObjectByName('head')
     if (look.eyes && head) {
@@ -232,7 +229,7 @@ export class Flier implements Creature {
     const hoverDistance = hoverSpot ? Math.hypot(hoverSpot.x - position.x, hoverSpot.z - position.z) : 0
     const facing = hoverSpot && playerPosition && hoverDistance < 2.5 ? playerPosition : target
     const wantedHeading = Math.atan2(facing.x - position.x, facing.z - position.z)
-    const difference = Math.atan2(Math.sin(wantedHeading - this.heading), Math.cos(wantedHeading - this.heading))
+    const difference = shortestTurn(this.heading, wantedHeading)
     const turnRate = visiting ? 2.2 : 1.3
     const hoverFacing = hoverSpot !== null && hoverDistance < 2.5
     const turn = THREE.MathUtils.clamp(difference, -turnRate * deltaSeconds, turnRate * deltaSeconds)
@@ -274,6 +271,6 @@ export class Flier implements Creature {
     this.flap?.setEffectiveWeight(this.flapping)
     this.glide?.setEffectiveWeight(1 - this.flapping)
     this.mixer.update(deltaSeconds)
-    for (const [bone, scale] of this.scaledBones) bone.scale.copy(scale)
+    holdBoneScales(this.scaledBones)
   }
 }

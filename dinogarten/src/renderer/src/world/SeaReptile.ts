@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
 import { makeEye, type Creature, type DinoLook } from './Dino'
 
@@ -486,7 +487,7 @@ export class SeaReptile implements Creature {
 
     // Turn toward the target, but only so fast: a big animal sweeps round in a curve.
     const wantedHeading = Math.atan2(target.x - position.x, target.z - position.z)
-    const difference = Math.atan2(Math.sin(wantedHeading - this.heading), Math.cos(wantedHeading - this.heading))
+    const difference = shortestTurn(this.heading, wantedHeading)
     const turnRate = comingFar ? 3 : facePlayer ? 1.6 : 0.85
     const turn = THREE.MathUtils.clamp(difference, -turnRate * deltaSeconds, turnRate * deltaSeconds)
     this.heading += turn
