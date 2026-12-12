@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../../voice'
+import { useEffect, useState } from 'react'
+import { say } from '../../voice'
+import { answerWrong, useHere } from '../feedback'
 import { pictureOf } from '../pictures'
-import { between, pickSome } from '../random'
+import { between, pickNear, pickSome } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
 
@@ -54,10 +56,7 @@ function fishQuestions(level: Level, count: number): FishQuestion[] {
       amount,
       left,
       // Wrong tiles that are close, so he has to work it out. A tile never goes below 0 or above 10.
-      others: pickSome(
-        between(Math.max(0, left - 3), Math.min(10, left + 3)).filter((other) => other !== left),
-        2
-      ),
+      others: pickNear(left, 0, 10),
       had: `had-${start}`,
       happened: `${take ? 'ate' : 'more'}-${amount}`,
       yes: `yes-${left}`
@@ -76,6 +75,8 @@ function HowMany({ dinosaur, question, locked, onRight }: QuestionProps<FishQues
   /** The fish touched so far, in the order they were touched. */
   const [counted, setCounted] = useState<number[]>([])
   const picture = pictureOf('fish')
+  // The story is told by hand below, so this only keeps track of him and hushes when he leaves.
+  const here = useHere()
 
   /**
    * Tells the story, each line only if the one before it was heard to the end. With `animate`, the
@@ -93,7 +94,6 @@ function HowMany({ dinosaur, question, locked, onRight }: QuestionProps<FishQues
 
   useEffect(() => {
     void tell(true)
-    return hush
     // The story is told once, when the question appears.
   }, [])
 
@@ -101,14 +101,6 @@ function HowMany({ dinosaur, question, locked, onRight }: QuestionProps<FishQues
     setStep(2)
     setTold(true)
     void tell(false)
-  }
-
-  const wrong = async (lastOne: boolean): Promise<void> => {
-    if (lastOne) {
-      void say(dinosaur, 'show')
-    } else if (await say(dinosaur, 'again')) {
-      void say(dinosaur, 'now')
-    }
   }
 
   const touch = (fish: number): void => {
@@ -121,9 +113,7 @@ function HowMany({ dinosaur, question, locked, onRight }: QuestionProps<FishQues
   const columns = Math.min(total, PER_ROW)
   return (
     <div className="choices">
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={again}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={again} />
       <div className="pool" style={{ '--columns': columns } as React.CSSProperties}>
         {Array.from({ length: total }, (_, fish) => {
           if (fish >= arrived) return <span key={fish} className="fish-slot" />
@@ -147,7 +137,17 @@ function HowMany({ dinosaur, question, locked, onRight }: QuestionProps<FishQues
           )
         })}
       </div>
-      {step >= 2 && <Tiles right={left} others={question.others} waiting={!told} onWrong={(lastOne) => void wrong(lastOne)} onRight={onRight} />}
+      {step >= 2 && (
+        <Tiles
+          right={left}
+          others={question.others}
+          waiting={!told}
+          onWrong={(lastOne) =>
+            void answerWrong({ dinosaur, last: lastOne, here, reask: () => say(dinosaur, 'now') })
+          }
+          onRight={onRight}
+        />
+      )}
     </div>
   )
 }

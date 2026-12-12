@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import { hush, say } from '../../voice'
-import { between, pickSome } from '../random'
+import { useState } from 'react'
+import { say } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
+import { between, pickNear, pickSome } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
 
@@ -28,10 +30,7 @@ function eggQuestions(level: Level, count: number): EggQuestion[] {
     kind: 'eggs',
     count: eggs,
     // Wrong tiles that are close, so he has to count properly and cannot just guess a far-off number.
-    others: pickSome(
-      between(Math.max(1, eggs - 3), Math.min(20, eggs + 3)).filter((other) => other !== eggs),
-      2
-    ),
+    others: pickNear(eggs, 1, 20),
     yes: `yes-${eggs}`
   }))
 }
@@ -57,10 +56,7 @@ function CountEggs({ dinosaur, question, locked, onRight }: QuestionProps<EggQue
   const allCounted = counted.length >= count
   const { columns, egg: eggSize } = nestShape(count, asking)
 
-  useEffect(() => {
-    void say(dinosaur, 'ask')
-    return hush
-  }, [dinosaur])
+  const here = useAsk(dinosaur, 'ask')
 
   const touch = async (egg: number): Promise<void> => {
     const number = counted.length + 1
@@ -72,24 +68,9 @@ function CountEggs({ dinosaur, question, locked, onRight }: QuestionProps<EggQue
     if (heard) void say(dinosaur, `find-${count}`)
   }
 
-  const wrong = async (lastOne: boolean): Promise<void> => {
-    if (lastOne) {
-      void say(dinosaur, 'show')
-    } else if (await say(dinosaur, 'again')) {
-      void say(dinosaur, `find-${count}`)
-    }
-  }
-
   return (
     <div className="choices">
-      <button
-        className="again"
-        aria-label="Hear it again"
-        disabled={locked}
-        onClick={() => void say(dinosaur, allCounted ? `find-${count}` : 'ask')}
-      >
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={() => say(dinosaur, allCounted ? `find-${count}` : 'ask')} />
       <div
         className={`nest ${asking ? 'tucked' : ''}`}
         style={{ '--egg': `${eggSize}vh`, '--columns': columns } as React.CSSProperties}
@@ -109,7 +90,16 @@ function CountEggs({ dinosaur, question, locked, onRight }: QuestionProps<EggQue
           )
         })}
       </div>
-      {asking && <Tiles right={count} others={question.others} onWrong={(lastOne) => void wrong(lastOne)} onRight={onRight} />}
+      {asking && (
+        <Tiles
+          right={count}
+          others={question.others}
+          onWrong={(lastOne) =>
+            void answerWrong({ dinosaur, last: lastOne, here, reask: () => say(dinosaur, `find-${count}`) })
+          }
+          onRight={onRight}
+        />
+      )}
     </div>
   )
 }
