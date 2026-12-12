@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { addParts, skinMaterial, type PartSpec } from './parts'
-import { lengthenPieces, slim, type SlimSpec } from './reshape'
+import { findBoneScales, holdBoneScales, lengthenPieces, slim, type BoneScale, type SlimSpec } from './reshape'
 import { roundOff, smoothShading } from './rounding'
 
 /** Cartoon eyes. Placement is measured from the base of the head, as fractions of the dinosaur's height. */
@@ -23,7 +23,6 @@ export interface EyeLook {
 }
 
 /** One number scales a bone evenly. Three numbers stretch it along its own axes; the middle one runs along the bone. */
-type BoneScale = number | [number, number, number]
 
 /** How a model is dressed up for the game. Lives in each dinosaur's JSON file. */
 export interface DinoLook {
@@ -161,12 +160,7 @@ export class Dino implements Creature {
     this.root.add(model)
     this.root.updateMatrixWorld(true)
 
-    for (const [boneName, boneScale] of Object.entries(look.boneScales ?? {})) {
-      const bone = model.getObjectByName(boneName)
-      if (!bone) continue
-      const amount = typeof boneScale === 'number' ? new THREE.Vector3().setScalar(boneScale) : new THREE.Vector3(...boneScale)
-      this.scaledBones.push([bone, amount])
-    }
+    this.scaledBones.push(...findBoneScales(model, look.boneScales))
 
     for (const [boneName, degrees] of Object.entries(look.pose ?? {})) this.setPose(boneName, degrees)
 
@@ -354,7 +348,6 @@ export class Dino implements Creature {
     this.current = next
   }
 
-  /** Plays an animation once through, then goes back to standing. Returns how long it lasts, in seconds. */
   /** Changes colours after loading. Takes model colour slot name -> CSS colour, as `colors` in the look does. */
   recolour(colors: Record<string, string>): void {
     this.root.traverse((node) => {
@@ -368,6 +361,7 @@ export class Dino implements Creature {
     })
   }
 
+  /** Plays an animation once through, then goes back to standing. Returns how long it lasts, in seconds. */
   playOnce(name: DinoAnimation): number {
     const action = this.actions.get(name)
     if (!action) return 0
@@ -391,7 +385,7 @@ export class Dino implements Creature {
 
   /** Re-applies the bone scales and the pose. Done after the animation so a clip that moves the same bone cannot undo them. */
   private applyLook(): void {
-    for (const [bone, scale] of this.scaledBones) bone.scale.copy(scale)
+    holdBoneScales(this.scaledBones)
     for (const posed of this.posedBones) {
       // The animation only writes to a bone when its value changes. If the bone still holds
       // what was put there last time, the animation has not moved it, so turn the same base again.
