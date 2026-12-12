@@ -18,7 +18,6 @@ export default defineLesson<Level, PickQuestion>({
   questions(level, count) {
     const numbers = between(...level.numbers)
     return pickSome(numbers, count).map((number) => ({
-      kind: 'pick',
       right: number,
       others: pickSome(
         numbers.filter((other) => other !== number),

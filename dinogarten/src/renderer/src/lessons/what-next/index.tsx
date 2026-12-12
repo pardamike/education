@@ -35,7 +35,6 @@ export default defineLesson<Level, PickQuestion>({
       const others = letters.filter((other) => other !== letter)
       const fresh = others.filter((other) => !sequence.includes(other))
       return {
-        kind: 'pick',
         right: letter,
         others: pickSome(fresh.length >= 2 ? fresh : others, 2),
         sequence,

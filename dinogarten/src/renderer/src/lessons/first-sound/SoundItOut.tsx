@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { hush, say, sound } from '../../voice'
+import { useRef, useState } from 'react'
+import { sound } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
+import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import type { QuestionProps } from '../types'
 
@@ -29,50 +31,32 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
   const [lit, setLit] = useState<number | null>(null)
   /** Counts the times the sounds were started or given up on: an older run sees it has changed and stops. */
   const run = useRef(0)
-  /** False once he has walked away: nothing more may be said, and nothing may move on. */
-  const here = useRef(true)
+
+  // The sounds follow the ask line only if it was heard to the end.
+  const here = useAsk(dinosaur, question.ask, () => spell())
 
   /** Plays the sounds of all the letters in order, or only the one at `only`. Gives true when they were all heard. */
-  const spell = useCallback(
-    async (only?: number): Promise<boolean> => {
-      const mine = ++run.current
-      const places = only === undefined ? [...word].map((_, i) => i) : [only]
-      for (const [n, place] of places.entries()) {
-        if (n > 0) {
-          await new Promise((resolve) => window.setTimeout(resolve, GAP_MS))
-          if (!here.current || run.current !== mine) return false
-        }
-        setLit(place)
-        const heard = await sound(word[place]!)
+  async function spell(only?: number): Promise<boolean> {
+    const mine = ++run.current
+    const places = only === undefined ? [...word].map((_, i) => i) : [only]
+    for (const [n, place] of places.entries()) {
+      if (n > 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, GAP_MS))
         if (!here.current || run.current !== mine) return false
-        setLit(null)
-        if (!heard) return false
       }
-      return true
-    },
-    [word]
-  )
-
-  useEffect(() => {
-    here.current = true
-    void (async () => {
-      // The sounds follow the line only if it was heard to the end: cut short, he has tapped something else.
-      if ((await say(dinosaur, question.ask)) && here.current) await spell()
-    })()
-    return () => {
-      here.current = false
-      hush()
+      setLit(place)
+      const heard = await sound(word[place]!)
+      if (!here.current || run.current !== mine) return false
+      setLit(null)
+      if (!heard) return false
     }
-  }, [dinosaur, question.ask, spell])
+    return true
+  }
 
-  const wrong = async (lastOne: boolean): Promise<void> => {
+  const wrong = (last: boolean): void => {
     run.current++
     setLit(null)
-    if (lastOne) {
-      void say(dinosaur, 'show')
-    } else if ((await say(dinosaur, 'again')) && here.current) {
-      await spell()
-    }
+    void answerWrong({ dinosaur, last, here, reask: () => spell() })
   }
 
   const right = (): void => {
@@ -84,9 +68,7 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
   return (
     <div className="choices blend">
       <div className="blend-top">
-        <button className="again" aria-label="Hear the sounds again" disabled={locked} onClick={() => void spell()}>
-          🔊
-        </button>
+        <SpeakerButton label="Hear the sounds again" disabled={locked} onClick={() => spell()} />
         <div className="blend-card" data-word={word}>
           {[...word].map((letter, place) => (
             <button
@@ -102,7 +84,7 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
         </div>
       </div>
       <div className="blend-tiles">
-        <Tiles right={word} others={question.others} pictures onWrong={(lastOne) => void wrong(lastOne)} onRight={right} />
+        <Tiles right={word} others={question.others} pictures onWrong={wrong} onRight={right} />
       </div>
     </div>
   )

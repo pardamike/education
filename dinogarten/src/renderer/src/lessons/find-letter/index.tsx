@@ -21,7 +21,6 @@ export default defineLesson<Level, PickQuestion>({
     const letters = [...level.letters]
     const shown = (letter: string): string => (level.small ? letter.toLowerCase() : letter)
     return pickSome(letters, count).map((letter) => ({
-      kind: 'pick',
       right: shown(letter),
       others: pickSome(
         letters.filter((other) => other !== letter),
