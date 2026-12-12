@@ -99,6 +99,11 @@ const TURN_PULL = 10
 const HOLD_TO_LEAVE = 0.5
 /** How far past an animal's own outline a click still counts as a click on it, in world units: small fingers miss. */
 const CLICK_FORGIVENESS = 0.6
+/** Walking, he must get this far (units) from where he last made progress, within this many seconds, or he stops. */
+const NO_PROGRESS_DISTANCE = 1
+const NO_PROGRESS_SECONDS = 2
+/** Or, for this many seconds, he must get at least half a unit nearer to the end of his route (a long way round a rock or a lake takes a while). */
+const NO_CLOSER_SECONDS = 12
 /** A click in the open sky sends him this far toward where it points. */
 const SKY_CLICK_WALK = 14
 /** In water deeper than this the player slows down, as if wading. */
@@ -211,10 +216,19 @@ export class World {
   private target: THREE.Vector3 | null = null
   /** The points still to walk through on the way there. The last one is the target itself. */
   private route: THREE.Vector3[] = []
+  /**
+   * The folder name of the animal he was sent to (by a click or the scoreboard), until he meets it, walks off
+   * by himself or gives up. While it is set, that animal and no other takes the meeting: nobody passed or
+   * stopped near on the way can, and no other swimmer or flier comes down to him.
+   */
+  private sentTo: string | null = null
   private navigator: Navigator | null = null
   /** Used to notice when the player has stopped getting anywhere. */
   private readonly lastProgressAt = new THREE.Vector3()
   private secondsWithoutProgress = 0
+  /** The least distance left along the route that he has got down to, and for how long he has not beaten it. */
+  private bestRemaining = Infinity
+  private secondsWithoutGettingCloser = 0
   /** How fast he is running right now, in units per second, and how fast he is turning (radians per second). */
   private walkSpeed = 0
   private turnSpeed = 0
@@ -312,7 +326,10 @@ export class World {
       showPlaying: () => this.show !== null,
       hunt: () => (this.hunt?.locked ? this.hunt.state() : null),
       endMeeting: () => this.endMeeting(),
-      stopWalking: () => this.stopWalking(),
+      stopWalking: () => {
+        this.sentTo = null
+        this.stopWalking()
+      },
       startSwimming: () => {
         this.swimming = 1
       },
@@ -483,21 +500,29 @@ export class World {
   /** Sends the player walking to a spot on the ground. */
   walkTo(x: number, z: number, showMarker = true): void {
     if (this.show) return
+    // Any walk of his own choosing cancels "sent to an animal"; walkToAnimal sets it again once this has run.
+    this.sentTo = null
     const target = new THREE.Vector3(x, 0, z)
     keepInPlayArea(target)
     // A click on a tree, the pond or a dinosaur means "go there", so aim for the nearest edge.
-    for (const obstacle of this.obstacles) {
-      const reach = obstacle.r + PLAYER_RADIUS + 0.15
-      const dx = target.x - obstacle.x
-      const dz = target.z - obstacle.z
-      const distance = Math.hypot(dx, dz)
-      if (distance >= reach) continue
-      const from = this.player?.root.position ?? target
-      const awayX = distance > 0.001 ? dx / distance : from.x - obstacle.x
-      const awayZ = distance > 0.001 ? dz / distance : from.z - obstacle.z
-      const length = Math.hypot(awayX, awayZ) || 1
-      target.x = obstacle.x + (awayX / length) * reach
-      target.z = obstacle.z + (awayZ / length) * reach
+    // Moving it clear of one thing can put it inside the next (a rock beside a dinosaur), so go round again until it is clear.
+    for (let pass = 0; pass < 4; pass++) {
+      let moved = false
+      for (const obstacle of this.obstacles) {
+        const reach = obstacle.r + PLAYER_RADIUS + 0.15
+        const dx = target.x - obstacle.x
+        const dz = target.z - obstacle.z
+        const distance = Math.hypot(dx, dz)
+        if (distance >= reach) continue
+        const from = this.player?.root.position ?? target
+        const awayX = distance > 0.001 ? dx / distance : from.x - obstacle.x
+        const awayZ = distance > 0.001 ? dz / distance : from.z - obstacle.z
+        const length = Math.hypot(awayX, awayZ) || 1
+        target.x = obstacle.x + (awayX / length) * reach
+        target.z = obstacle.z + (awayZ / length) * reach
+        moved = true
+      }
+      if (!moved) break
     }
     const from = this.player?.root.position
     const path = from && this.navigator ? this.navigator.findPath(from.x, from.z, target.x, target.z) : null
@@ -505,6 +530,8 @@ export class World {
     this.route = path ? path.map((point) => new THREE.Vector3(point.x, 0, point.z)) : [target]
     this.target = target
     this.secondsWithoutProgress = 0
+    this.bestRemaining = Infinity
+    this.secondsWithoutGettingCloser = 0
     if (from) this.lastProgressAt.copy(from)
     this.marker.position.set(target.x, groundHeight(target.x, target.z) + 0.08, target.z)
     this.marker.visible = showMarker
@@ -530,6 +557,7 @@ export class World {
     // However it ended last time, it greets him afresh once he is there.
     animal.greeted = false
     animal.greetedAt = null
+    this.sentTo = id
     let spot: { x: number; z: number }
     if (animal.roams) {
       spot = animal.definition.swims ? this.spotInSeaFor(animal) : this.spotUnderSkyOf(animal)
@@ -540,23 +568,46 @@ export class World {
         this.secondsStanding = 0
         return true
       }
-      spot = { x: there.x, z: there.z }
+      spot = this.spotBeside(there)
     }
     this.walkTo(spot.x, spot.z)
+    this.sentTo = id
     return true
   }
 
-  /** Where to stop in the deep water for this swimmer to come to him: on its side of the sea, and clear of boulders. */
+  /**
+   * Where to stand beside a land animal at `there`: on a ring just outside its own space, at the point nearest
+   * to him that has nothing else in the way (a rock close beside it can take the spot he would like).
+   */
+  private spotBeside(there: THREE.Vector3): { x: number; z: number } {
+    const own = this.obstacles.find((o) => Math.hypot(o.x - there.x, o.z - there.z) < 0.01)
+    const ring = (own?.r ?? 2) + PLAYER_RADIUS + 0.3
+    const here = this.player!.root.position
+    let best = { x: there.x, z: there.z }
+    let bestCost = Infinity
+    for (let step = 0; step < 24; step++) {
+      const angle = (step / 24) * Math.PI * 2
+      const x = there.x + Math.sin(angle) * ring
+      const z = there.z + Math.cos(angle) * ring
+      if (!inPlayArea(x, z)) continue
+      if (this.obstacles.some((o) => o !== own && Math.hypot(o.x - x, o.z - z) < o.r + PLAYER_RADIUS + 0.3)) continue
+      const cost = Math.hypot(x - here.x, z - here.z)
+      if (cost < bestCost) {
+        bestCost = cost
+        best = { x, z }
+      }
+    }
+    return best
+  }
+
+  /** Where to stop in the deep water for this swimmer to come to him: near, with a deep floor, and clear of boulders. He is sent to this swimmer, so it comes whichever side of the sea he is on. */
   private spotInSeaFor(swimmer: Neighbour): { x: number; z: number } {
     const home = swimmer.definition.swims!.around
-    // The swimmer whose home is nearer across is the one who comes, so he must stand on this one's side of the sea.
-    const rivals = this.neighbours.filter((n) => n.definition.swims && n.id !== swimmer.id).map((n) => n.definition.swims!.around[0])
     const here = this.player!.root.position
     const at = swimmer.dino.root.position
     let best = { x: home[0], z: shoreline(home[0]) - 26 }
     let bestCost = Infinity
     for (let x = -30; x <= 30; x += 2) {
-      if (rivals.some((rival) => Math.abs(rival - x) < Math.abs(home[0] - x))) continue
       // Far enough out for the floor to be deep, but no further than needed: it is a long swim.
       for (const out of [24, 28, 32]) {
         const z = shoreline(x) - out
@@ -573,7 +624,7 @@ export class World {
     return best
   }
 
-  /** Where to stand on land (or in the shallows) inside this flier's patch of sky, so it swoops down to him. */
+  /** Where to stand on land (or in the shallows) inside this flier's patch of sky, so it swoops down to him. He is sent to this flier, so no other one comes. */
   private spotUnderSkyOf(flier: Neighbour): { x: number; z: number } {
     const patch = flier.definition.flies!
     const [centreX, centreZ] = patch.around
@@ -583,16 +634,12 @@ export class World {
     // It visits anyone inside its patch; stay well inside that edge. Dry ground or a paddle, clear of obstacles.
     const reachX = (patch.width + 4) * 0.8
     const reachZ = (patch.length + 4) * 0.8
-    // Where two patches overlap the nearer flier would come instead, so keep out of every other one.
-    const rivals = this.neighbours.filter((n) => n.definition.flies && n.id !== flier.id).map((n) => n.definition.flies!)
-    const inRival = (x: number, z: number): boolean =>
-      rivals.some((r) => ((x - r.around[0]) / (r.width + 4)) ** 2 + ((z - r.around[1]) / (r.length + 4)) ** 2 < 1.2)
     for (let gx = -reachX; gx <= reachX; gx += 2) {
       for (let gz = -reachZ; gz <= reachZ; gz += 2) {
         if ((gx / reachX) ** 2 + (gz / reachZ) ** 2 > 1) continue
         const x = centreX + gx
         const z = centreZ + gz
-        if (!inPlayArea(x, z) || groundHeight(x, z) < -0.8 || inRival(x, z)) continue
+        if (!inPlayArea(x, z) || groundHeight(x, z) < -0.8) continue
         if (this.obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + PLAYER_RADIUS + 1.5)) continue
         const cost = Math.hypot(x - here.x, z - here.z)
         if (cost < bestCost) {
@@ -649,6 +696,9 @@ export class World {
   private stopWalking(): void {
     this.target = null
     this.route = []
+    this.bestRemaining = Infinity
+    this.secondsWithoutGettingCloser = 0
+    this.secondsWithoutProgress = 0
     this.marker.visible = false
   }
 
@@ -710,6 +760,7 @@ export class World {
     const player = this.player
     const flock = this.neighbours.filter((neighbour) => neighbour.id === request.id && neighbour.dino instanceof Dino)
     if (this.hunt || !player || !this.navigator || flock.length === 0) return
+    this.sentTo = null
     this.stopWalking()
     if (this.meeting) this.endMeeting()
     this.canvas.style.cursor = 'default'
@@ -826,6 +877,7 @@ export class World {
   }
 
   private startMeeting(neighbour: Neighbour): void {
+    this.sentTo = null
     this.meeting = neighbour
     neighbour.greeted = true
     neighbour.greetedAt = this.player?.root.position.clone() ?? null
@@ -932,6 +984,7 @@ export class World {
     const meant = !this.meeting || heldFor >= HOLD_TO_LEAVE
     // During a hunt the little T. rex follows the flock by himself, whatever keys are pressed.
     if (!this.hunt?.locked && (keyX !== 0 || keyZ !== 0) && meant) {
+      this.sentTo = null
       this.stopWalking()
       const length = Math.hypot(keyX, keyZ)
       return { x: keyX / length, z: keyZ / length, remaining: Infinity }
@@ -1090,18 +1143,21 @@ export class World {
     if (stopped) {
       this.walkSpeed = 0
       // Standing next to a dinosaur: turn to look at it, and after a moment the two of them meet.
+      // Sent to an animal, only that one (any of its flock) can be met. Otherwise whoever he is beside.
+      const sent = this.sentTo
       let beside: Neighbour | null = null
       let nearest = Infinity
       for (const neighbour of this.neighbours) {
-        if (neighbour.roams) continue
+        if (neighbour.roams || (sent !== null && neighbour.id !== sent)) continue
         const away = Math.hypot(neighbour.dino.root.position.x - position.x, neighbour.dino.root.position.z - position.z)
         if (away > neighbour.reach || away >= nearest) continue
         beside = neighbour
         nearest = away
       }
       // A swimmer or a flier has no spot of its own to stand beside: it comes to him, and counts once it has settled in front of him.
+      // Only one swimmer and one flier are ever handed the player (see updateNeighbours), so at most one has settled.
       if (!beside) {
-        beside = this.neighbours.find((neighbour) => neighbour.roams && neighbour.dino.settled) ?? null
+        beside = this.neighbours.find((neighbour) => neighbour.roams && neighbour.dino.settled && (sent === null || neighbour.id === sent)) ?? null
       }
       let looksAt: number | null = null
       if (beside) {
@@ -1138,7 +1194,11 @@ export class World {
     if (want && goal !== null) {
       const off = Math.abs(shortestTurn(player.root.rotation.y, goal))
       const facing = THREE.MathUtils.clamp(1.5 - off * 0.5, 0, 1)
-      wanted = Math.min(top * facing, ARRIVAL_EASE * want.remaining)
+      // He turns only so fast, so facing away from a close spot he must be slow enough to curve onto it. Run too
+      // fast and the spot sits inside his turning circle: he would circle it for ever without arriving.
+      const cornering = THREE.MathUtils.clamp((off - 0.2) / 0.6, 0, 1)
+      const easeRate = ARRIVAL_EASE - (ARRIVAL_EASE - TURN_RATE * 0.5) * cornering
+      wanted = Math.min(top * facing, easeRate * want.remaining)
       // Right beside the spot but not facing it: he is as near as he will get without circling it, so he stops here.
       if (this.target && this.route.length <= 1 && want.remaining < 0.3 && off > 0.9) this.stopWalking()
     }
@@ -1172,16 +1232,34 @@ export class World {
     }
     player.update(deltaSeconds)
 
-    // Give up if the player has been walking on the spot: something unexpected is in the way.
+    // Give up if the player has been walking on the spot: something unexpected is in the way. Running in a small
+    // circle is walking on the spot too, so he must get a good way from where he was, not just away from it.
     if (this.target) {
-      if (Math.hypot(position.x - this.lastProgressAt.x, position.z - this.lastProgressAt.z) > 0.5) {
+      if (Math.hypot(position.x - this.lastProgressAt.x, position.z - this.lastProgressAt.z) > NO_PROGRESS_DISTANCE) {
         this.lastProgressAt.copy(position)
         this.secondsWithoutProgress = 0
       } else {
         this.secondsWithoutProgress += deltaSeconds
-        if (this.secondsWithoutProgress > 1.2) this.stopWalking()
+        if (this.secondsWithoutProgress > NO_PROGRESS_SECONDS) this.giveUpWalking()
+      }
+      // Going round and round something (a rock he cannot get past) moves him plenty, but never any nearer.
+      if (want && want.remaining < this.bestRemaining - 0.5) {
+        this.bestRemaining = want.remaining
+        this.secondsWithoutGettingCloser = 0
+      } else {
+        this.secondsWithoutGettingCloser += deltaSeconds
+        if (this.secondsWithoutGettingCloser > NO_CLOSER_SECONDS) this.giveUpWalking()
       }
     }
+  }
+
+  /**
+   * He is getting nowhere: he stops where he has got to. Whoever he is beside there (the animal he was sent to,
+   * if he got that near) greets him as usual, and the "sent to" is forgotten so it cannot hold up anyone else.
+   */
+  private giveUpWalking(): void {
+    this.sentTo = null
+    this.stopWalking()
   }
 
   private updateHunt(deltaSeconds: number): void {
@@ -1196,17 +1274,48 @@ export class World {
     this.hunt = null
   }
 
-  private updateNeighbours(deltaSeconds: number): void {
-    const playerPosition = this.player?.root.position
-    // Whoever stops anywhere in the deep water is met by the swimmer whose side of the sea he is on: the one whose home is nearer across.
-    let hisSwimmer: Neighbour | null = null
-    if (playerPosition) {
-      for (const neighbour of this.neighbours) {
-        const home = neighbour.definition.swims?.around
-        if (!home) continue
-        if (!hisSwimmer || Math.abs(home[0] - playerPosition.x) < Math.abs(hisSwimmer.definition.swims!.around[0] - playerPosition.x)) hisSwimmer = neighbour
+  /**
+   * Which swimmer and which flier (never more than one of each, and never both) take notice of the player now,
+   * so only one of them can ever be the one that meets him. Sent to an animal, it is the only one. Otherwise:
+   * in deep water the swimmer whose home is nearer across, and with his head in the air the flier whose patch of
+   * sky he is most in the middle of. Two animals of a kind that could both reach him never both come.
+   */
+  private whoComesToHim(player: THREE.Vector3 | undefined): Set<Neighbour> {
+    const comes = new Set<Neighbour>()
+    if (!player) return comes
+    // The swimmers' own rule: they come once he is deep enough to swim. Fliers take the rest.
+    const inDeepWater = player.y < -2
+    let swimmer: Neighbour | null = null
+    let swimmerGap = Infinity
+    let flier: Neighbour | null = null
+    let flierFit = Infinity
+    for (const neighbour of this.neighbours) {
+      if (!neighbour.roams || (this.sentTo !== null && neighbour.id !== this.sentTo)) continue
+      const { swims, flies } = neighbour.definition
+      if (swims && inDeepWater) {
+        const gap = Math.abs(swims.around[0] - player.x)
+        if (gap < swimmerGap) {
+          swimmer = neighbour
+          swimmerGap = gap
+        }
+      }
+      if (flies && !inDeepWater) {
+        // 0 at the middle of its patch, 1 at the edge it watches (the same edge the flier itself uses).
+        const fit = ((player.x - flies.around[0]) / (flies.width + 4)) ** 2 + ((player.z - flies.around[1]) / (flies.length + 4)) ** 2
+        if (fit < 1 && fit < flierFit) {
+          flier = neighbour
+          flierFit = fit
+        }
       }
     }
+    if (swimmer) comes.add(swimmer)
+    if (flier) comes.add(flier)
+    return comes
+  }
+
+  private updateNeighbours(deltaSeconds: number): void {
+    const playerPosition = this.player?.root.position
+    const visitors = this.whoComesToHim(playerPosition)
     for (const neighbour of this.neighbours) {
       const { dino, homeYaw, turns, roams } = neighbour
       // A flock out on a hunt is moved by the hunt.
@@ -1219,9 +1328,8 @@ export class World {
           neighbour.greeted = false
           neighbour.greetedAt = null
         }
-        // The other swimmer carries on patrolling, as if he were not there.
-        const swimsOn = !neighbour.definition.swims || neighbour === hisSwimmer
-        dino.update(deltaSeconds, swimsOn ? (playerPosition ?? null) : null)
+        // Everyone else carries on patrolling, as if he were not there.
+        dino.update(deltaSeconds, visitors.has(neighbour) ? (playerPosition ?? null) : null)
         continue
       }
       let wantedYaw = homeYaw
