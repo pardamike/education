@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../../voice'
+import { say } from '../../voice'
+import { useAsk } from '../feedback'
 import { Keyboard, type KeyMark } from '../Keyboard'
 import { pickSome } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
+import { useTries } from '../useTries'
+import { useFlash } from '../useTyping'
 
 // "Find the key": the dinosaur asks for one letter or number, shown on a big card, and the player
 // presses it on the real keyboard. A picture of the keyboard shows what was pressed. A wrong key
@@ -43,32 +46,20 @@ function keyQuestions(level: Level, count: number): KeyQuestion[] {
 
 function FindKey({ dinosaur, question, locked, onRight }: QuestionProps<KeyQuestion>) {
   const { key } = question
-  const [wrongs, setWrongs] = useState(0)
+  useAsk(dinosaur, question.ask)
+  const tries = useTries<string>(WRONG_BEFORE_GLOW)
   /** The wrong key that is shaking right now, if any. */
-  const [shaking, setShaking] = useState<string | null>(null)
-  const [found, setFound] = useState(false)
-  const timer = useRef(0)
-
-  useEffect(() => {
-    void say(dinosaur, question.ask)
-    return () => {
-      hush()
-      window.clearTimeout(timer.current)
-    }
-  }, [dinosaur, question.ask])
+  const [shaking, shake] = useFlash(SHAKE_MS)
 
   const pressed = async (pressedKey: string): Promise<void> => {
-    if (found || locked) return
+    if (tries.found || locked) return
     if (pressedKey === key) {
-      setFound(true)
+      tries.markFound()
       onRight()
       return
     }
-    const count = wrongs + 1
-    setWrongs(count)
-    setShaking(pressedKey)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setShaking(null), SHAKE_MS)
+    const count = tries.tryWrong(pressedKey)
+    shake(pressedKey)
     // Said to the end, it goes on to ask again. Cut short, he has walked off or pressed something else.
     if (!(await say(dinosaur, `is-${pressedKey}`))) return
     void say(dinosaur, count === WRONG_BEFORE_GLOW ? 'show' : question.ask)
@@ -76,22 +67,20 @@ function FindKey({ dinosaur, question, locked, onRight }: QuestionProps<KeyQuest
 
   const marks: Partial<Record<string, KeyMark>> = {}
   if (shaking) marks[shaking] = 'wrong'
-  if (found) marks[key] = 'right'
-  else if (wrongs >= WRONG_BEFORE_GLOW) marks[key] = 'glow'
+  if (tries.found) marks[key] = 'right'
+  else if (tries.pointedOut) marks[key] = 'glow'
 
   const isLetter = /[A-Z]/.test(key)
   return (
     <div className="choices" data-type={key}>
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void say(dinosaur, question.ask)}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={() => say(dinosaur, question.ask)} />
       <div className="key-card" data-target={key}>
         {key}
         {isLetter && <span className="key-small">{key.toLowerCase()}</span>}
       </div>
-      <Keyboard marks={marks} disabled={locked || found} onKey={(pressedKey) => void pressed(pressedKey)} />
+      <Keyboard marks={marks} disabled={locked || tries.found} onKey={(pressedKey) => void pressed(pressedKey)} />
     </div>
   )
 }
 
-export default defineLesson<Level, KeyQuestion>({ type: 'find-key', questions: keyQuestions, Question: FindKey })
+export default defineLesson<Level, KeyQuestion>({ type: 'find-key', keyboard: true, questions: keyQuestions, Question: FindKey })
