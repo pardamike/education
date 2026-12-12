@@ -20,6 +20,10 @@ export function App() {
   const [closedVisit, setClosedVisit] = useState<number | null>(null)
   /** The letters of the ABC hunt going on, or null. */
   const [hunt, setHunt] = useState<HuntView | null>(null)
+  /** True while a question (tiles, keyboard) is on screen. The scoreboard would sit over its controls, so it steps aside. */
+  const [questionUp, setQuestionUp] = useState(false)
+  /** True while the volcano show or the win party plays. */
+  const [showing, setShowing] = useState(false)
   /** Everyone who has played on this computer. Null until the save file has been read. */
   const [players, setPlayers] = useState<Player[] | null>(null)
   /** Who is playing now. Nobody, while the player picker is up. */
@@ -61,6 +65,7 @@ export function App() {
     const world = new World(canvasRef.current!)
     world.onMeeting = setMeeting
     world.onHunt = setHunt
+    world.onShow = setShowing
     // For checks from outside: where the player has got to.
     Object.assign(window.dinogarten!, {
       progress: () => {
@@ -162,11 +167,12 @@ export function App() {
           onCheer={() => worldRef.current?.cheer()}
           onTurn={(done) => saveTurn(meeting.id, done)}
           onSayNext={sayNext}
+          onQuestion={setQuestionUp}
           onHunt={(letters) => worldRef.current?.startHunt({ id: meeting.id, letters })}
         />
       )}
       {playing && hunt && <HuntStrip hunt={hunt} onStop={() => worldRef.current?.stopHunt()} />}
-      {playing && !won && (
+      {playing && !won && !questionUp && (
         <Scoreboard
           animals={lessonAnimals}
           finished={lessonAnimals.filter((animal) => isFinished(playing, animal)).map((animal) => animal.id)}
@@ -176,7 +182,7 @@ export function App() {
           canAsk={() => !meeting && !hunt && !celebrating.current}
         />
       )}
-      {playing && !meeting && !won && (
+      {playing && !meeting && !won && !showing && (
         <button className="whoami" aria-label="Change player" onClick={() => setPlayingId(null)}>
           <Egg colour={playing.colour} />
           <span>{playing.name}</span>

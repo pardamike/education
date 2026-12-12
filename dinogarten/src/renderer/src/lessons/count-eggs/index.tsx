@@ -38,11 +38,12 @@ function eggQuestions(level: Level, count: number): EggQuestion[] {
 
 /**
  * How the nest is laid out: one row up to five eggs, then two rows of five up to ten, then two rows
- * of ten up to twenty, with smaller eggs as the count grows. Tucked away it is no taller than the
- * tiles beside it: up to ten eggs in two rows, and more in three.
+ * of seven up to fourteen, with smaller eggs as the count grows. Two rows are the most the bowl holds
+ * and the screen has room for, even in a small window. Tucked away it is no taller than the tiles
+ * beside it, and two rows still do.
  */
 function nestShape(count: number, tucked: boolean): { columns: number; egg: number } {
-  if (!tucked) return count <= 5 ? { columns: count, egg: 12 } : count <= 10 ? { columns: 5, egg: 11 } : { columns: 10, egg: 8 }
+  if (!tucked) return count <= 5 ? { columns: count, egg: 12 } : count <= 10 ? { columns: 5, egg: 11 } : { columns: 7, egg: 9 }
   if (count <= 4) return { columns: count, egg: 6.4 }
   return count <= 10 ? { columns: Math.ceil(count / 2), egg: 6.4 } : { columns: 7, egg: 5 }
 }

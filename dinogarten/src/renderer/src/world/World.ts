@@ -150,6 +150,8 @@ export class World {
   onHuntFound: (dinosaur: string, letter: string) => void = () => {}
   /** The ABC hunt going on, until the flock is back home. */
   private hunt: Hunt | null = null
+  /** Called when a level-up or party show starts (true) and when it is over (false). */
+  onShow: (playing: boolean) => void = () => {}
   /** The level-up or the party, while one is playing. Nobody walks or meets anyone meanwhile. */
   private show: Celebration | null = null
   private showEnded: (() => void) | null = null
@@ -648,6 +650,7 @@ export class World {
     this.showPromise = new Promise((resolve) => {
       this.showEnded = resolve
     })
+    this.onShow(true)
     return this.showPromise
   }
 
@@ -658,6 +661,7 @@ export class World {
     this.showPromise = null
     this.showEnded?.()
     this.showEnded = null
+    this.onShow(false)
   }
 
   /** The player pressed the cross: the hunt ends at once, with its found letters kept. */
@@ -886,6 +890,15 @@ export class World {
 
   private updateNeighbours(deltaSeconds: number): void {
     const playerPosition = this.player?.root.position
+    // Whoever stops anywhere in the deep water is met by the swimmer whose side of the sea he is on: the one whose home is nearer across.
+    let hisSwimmer: Neighbour | null = null
+    if (playerPosition) {
+      for (const neighbour of this.neighbours) {
+        const home = neighbour.definition.swims?.around
+        if (!home) continue
+        if (!hisSwimmer || Math.abs(home[0] - playerPosition.x) < Math.abs(hisSwimmer.definition.swims!.around[0] - playerPosition.x)) hisSwimmer = neighbour
+      }
+    }
     for (const neighbour of this.neighbours) {
       const { dino, homeYaw, turns, roams } = neighbour
       // A flock out on a hunt is moved by the hunt.
@@ -898,7 +911,9 @@ export class World {
           neighbour.greeted = false
           neighbour.greetedAt = null
         }
-        dino.update(deltaSeconds, playerPosition ?? null)
+        // The other swimmer carries on patrolling, as if he were not there.
+        const swimsOn = !neighbour.definition.swims || neighbour === hisSwimmer
+        dino.update(deltaSeconds, swimsOn ? (playerPosition ?? null) : null)
         continue
       }
       let wantedYaw = homeYaw
@@ -1024,7 +1039,11 @@ export class World {
     const typing = KEYBOARD_LESSONS.includes(neighbour.definition.lesson?.type ?? '')
     const toTheSide = typing && !!neighbour.definition.flies
     const topEdge = toTheSide ? 0.05 : 0.3
-    const bottomEdge = typing ? 0.42 : 0.67
+    // Whatever the lesson on screen really is (a word and three pictures stand taller than three tiles), the faces
+    // stay above its top edge, and never in a band thinner than a tenth of the screen.
+    const lessonTop = document.querySelector('.meeting .lesson')?.getBoundingClientRect().top
+    const lessonEdge = lessonTop === undefined ? 1 : (lessonTop - window.innerHeight * 0.02) / window.innerHeight
+    const bottomEdge = Math.max(topEdge + 0.1, Math.min(typing ? 0.42 : 0.67, lessonEdge))
     const leftEdge = toTheSide ? 0.03 : 0.06
     const rightEdge = toTheSide ? 0.36 : 0.82
     const screen = new THREE.Vector3()

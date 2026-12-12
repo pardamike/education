@@ -28,7 +28,8 @@ export function MeetingCard({
   onCheer,
   onTurn,
   onSayNext,
-  onHunt
+  onHunt,
+  onQuestion
 }: {
   meeting: Meeting
   /** Who is playing, to remember which dinosaurs they have met, and what the lesson may call them. */
@@ -46,6 +47,8 @@ export function MeetingCard({
   onSayNext: (speaker: string) => Promise<void>
   /** The dinosaur has called the player to an ABC hunt for the letters not yet found, and the meeting is over. */
   onHunt: (letters: string) => void
+  /** True while a question is on screen, false when it is over or the card goes away. */
+  onQuestion: (showing: boolean) => void
 }) {
   const [step, setStep] = useState<Step>('hello')
   // Goes up each time the speaker button is pressed, which starts the introduction again.
@@ -59,6 +62,8 @@ export function MeetingCard({
   // and a lesson finished during it stays on screen until the player walks off.
   const [startTurn] = useState(turns)
   const [startedFinished] = useState(finished)
+  /** True once the last turn is done and the dinosaur has said so: the question is over. */
+  const [over, setOver] = useState(false)
 
   useEffect(() => {
     const key = `${playerId}/${meeting.id}`
@@ -102,6 +107,12 @@ export function MeetingCard({
   }, [meeting.id, lesson, playerId, replays])
 
   const round = step === 'lesson' && lesson && lesson.type !== HUNT && !startedFinished ? lesson : undefined
+  // The scoreboard is hidden from the moment the question appears until the lesson is over or he walks away.
+  const questionUp = round !== undefined && !over
+  useEffect(() => {
+    onQuestion(questionUp)
+    return () => onQuestion(false)
+  }, [questionUp])
   return (
     <div className="meeting">
       <div className="card">
@@ -126,7 +137,10 @@ export function MeetingCard({
           context={{ playerName }}
           onCheer={onCheer}
           onTurn={onTurn}
-          onDone={() => void latest.current.onSayNext(meeting.id)}
+          onDone={() => {
+            setOver(true)
+            void latest.current.onSayNext(meeting.id)
+          }}
         />
       ) : (
         <div className="choices">

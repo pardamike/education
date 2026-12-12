@@ -166,7 +166,10 @@ const RINGS = 110
 const AROUND = 28
 
 const MOUTH_PINK = new THREE.Color('#d9737c')
-const NOTICE_DISTANCE = 22
+/** Even in a hurry it never swims faster than this. */
+const MAX_HURRY_SPEED = 18
+/** Further than this from him, it hurries over so a small child never waits long for it. */
+const HURRY_DISTANCE = 12
 
 /** The cross-section at any point along the body, blended smoothly from the ones that were written down. */
 function sliceAt(slices: Slice[], at: number): Slice {
@@ -234,6 +237,8 @@ export class SeaReptile implements Creature {
   readonly height: number
   /** True while it hangs in front of the player, facing him, close enough to be met. */
   settled = false
+  /** The world sets this each frame: true while the player stands still in deep water on this animal's side. */
+  attending = false
   /** Its snout, so the camera frames the face and not the middle of a very long body. */
   readonly face: THREE.Vector3
 
@@ -454,40 +459,41 @@ export class SeaReptile implements Creature {
     )
     let wantedSpeed = design.cruiseSpeed
     let facePlayer = false
+    let comingFar = false
     this.settled = false
-    if (playerPosition && playerPosition.y < -2) {
+    // The world only hands over the player when he is standing in deep water on this animal's side of the sea,
+    // so wherever he is, it comes. There is no patch to find.
+    if (playerPosition && this.attending && playerPosition.y < -2) {
       const away = Math.hypot(position.x - playerPosition.x, position.z - playerPosition.z)
-      const across = (playerPosition.x - centreX) / (width + 6)
-      const along = (playerPosition.z - centreZ) / (length + 6)
-      if (away < NOTICE_DISTANCE && across * across + along * along < 1) {
-        // Aim for a spot just short of the player, on its own side of him.
-        const fromPlayerX = (position.x - playerPosition.x) / (away || 1)
-        const fromPlayerZ = (position.z - playerPosition.z) / (away || 1)
-        target.set(
-          playerPosition.x + fromPlayerX * design.greetingDistance,
-          playerPosition.y + design.greetingHeight,
-          playerPosition.z + fromPlayerZ * design.greetingDistance
-        )
-        const short = away - design.greetingDistance
-        // Close enough: stop and hang there, so it never crowds him.
-        wantedSpeed = short > 0.6 ? Math.min(design.approachSpeed, 0.6 + short * 1.2) : 0
-        if (short <= 0.6) {
-          facePlayer = true
-          target.set(playerPosition.x, target.y, playerPosition.z)
-        }
+      // Aim for a spot just short of the player, on its own side of him.
+      const fromPlayerX = (position.x - playerPosition.x) / (away || 1)
+      const fromPlayerZ = (position.z - playerPosition.z) / (away || 1)
+      target.set(
+        playerPosition.x + fromPlayerX * design.greetingDistance,
+        playerPosition.y + design.greetingHeight,
+        playerPosition.z + fromPlayerZ * design.greetingDistance
+      )
+      const short = away - design.greetingDistance
+      // Close enough: stop and hang there, so it never crowds him. From far away it swims faster and turns quicker.
+      const hurry = Math.max(0, away - HURRY_DISTANCE)
+      wantedSpeed = short > 0.6 ? Math.min(Math.min(design.approachSpeed + hurry * 0.8, MAX_HURRY_SPEED), 0.6 + short * 1.2) : 0
+      comingFar = hurry > 0
+      if (short <= 0.6) {
+        facePlayer = true
+        target.set(playerPosition.x, target.y, playerPosition.z)
       }
     }
 
     // Turn toward the target, but only so fast: a big animal sweeps round in a curve.
     const wantedHeading = Math.atan2(target.x - position.x, target.z - position.z)
     const difference = Math.atan2(Math.sin(wantedHeading - this.heading), Math.cos(wantedHeading - this.heading))
-    const turnRate = facePlayer ? 1.6 : 0.85
+    const turnRate = comingFar ? 3 : facePlayer ? 1.6 : 0.85
     const turn = THREE.MathUtils.clamp(difference, -turnRate * deltaSeconds, turnRate * deltaSeconds)
     this.heading += turn
     // Ready to be met once it hangs there nearly still, with its nose toward him.
     this.settled = facePlayer && this.speed < 0.5 && Math.abs(difference) < 0.35
     this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * Math.min(1, 3 * deltaSeconds)
-    this.speed += (wantedSpeed - this.speed) * Math.min(1, 1.5 * deltaSeconds)
+    this.speed += (wantedSpeed - this.speed) * Math.min(1, (comingFar ? 4 : 1.5) * deltaSeconds)
 
     position.x += Math.sin(this.heading) * this.speed * deltaSeconds
     position.z += Math.cos(this.heading) * this.speed * deltaSeconds
