@@ -279,54 +279,6 @@
     "speed": 1.1,
     "hash": "5fc731565727"
   },
-  "ask-B": {
-    "text": "Can you press the letter B?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "18cf9deeb5be"
-  },
-  "yes-B": {
-    "text": "Yes! That is the letter B.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "ddbae4290978"
-  },
-  "ask-C": {
-    "text": "Can you press the letter C?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "7d7f5439cac9"
-  },
-  "yes-C": {
-    "text": "Yes! That is the letter C.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "d341ea88ed7f"
-  },
-  "ask-E": {
-    "text": "Can you press the letter E?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "10791af00f2e"
-  },
-  "yes-E": {
-    "text": "Yes! That is the letter E.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "8b7b0fe4014d"
-  },
-  "ask-F": {
-    "text": "Can you press the letter F?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "45a0a0f3ba89"
-  },
-  "yes-F": {
-    "text": "Yes! That is the letter F.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "86de27b3ae54"
-  },
   "ask-G": {
     "text": "Can you press the letter G?",
     "voice": "am_puck",
@@ -338,54 +290,6 @@
     "voice": "am_puck",
     "speed": 1.1,
     "hash": "9e00a117e1c9"
-  },
-  "ask-H": {
-    "text": "Can you press the letter H?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "010f4bbcb5bd"
-  },
-  "yes-H": {
-    "text": "Yes! That is the letter H.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "a286f2f208ac"
-  },
-  "ask-J": {
-    "text": "Can you press the letter J?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "cac734121fff"
-  },
-  "yes-J": {
-    "text": "Yes! That is the letter J.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "10ab09646691"
-  },
-  "ask-K": {
-    "text": "Can you press the letter K?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "04409f14a576"
-  },
-  "yes-K": {
-    "text": "Yes! That is the letter K.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "845f543bc303"
-  },
-  "ask-L": {
-    "text": "Can you press the letter L?",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "c65e4c80ff1b"
-  },
-  "yes-L": {
-    "text": "Yes! That is the letter L.",
-    "voice": "am_puck",
-    "speed": 1.1,
-    "hash": "8ab3c2606627"
   },
   "ask-O": {
     "text": "Can you press the letter O?",
@@ -399,17 +303,53 @@
     "speed": 1.1,
     "hash": "d339b1f5b0d1"
   },
-  "ask-Q": {
-    "text": "Can you press the letter Q?",
+  "ask-C": {
+    "text": "Can you press the letter C?",
     "voice": "am_puck",
     "speed": 1.1,
-    "hash": "3e1bd9b7c606"
+    "hash": "7d7f5439cac9"
   },
-  "yes-Q": {
-    "text": "Yes! That is the letter Q.",
+  "yes-C": {
+    "text": "Yes! That is the letter C.",
     "voice": "am_puck",
     "speed": 1.1,
-    "hash": "eb2a617e2fe3"
+    "hash": "d341ea88ed7f"
+  },
+  "ask-K": {
+    "text": "Can you press the letter K?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "04409f14a576"
+  },
+  "yes-K": {
+    "text": "Yes! That is the letter K.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "845f543bc303"
+  },
+  "ask-E": {
+    "text": "Can you press the letter E?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "10791af00f2e"
+  },
+  "yes-E": {
+    "text": "Yes! That is the letter E.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "8b7b0fe4014d"
+  },
+  "ask-U": {
+    "text": "Can you press the letter U?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "64281a9c3577"
+  },
+  "yes-U": {
+    "text": "Yes! That is the letter U.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "bee65d204c42"
   },
   "ask-R": {
     "text": "Can you press the letter R?",
@@ -423,17 +363,77 @@
     "speed": 1.1,
     "hash": "ab04559c4dda"
   },
-  "ask-U": {
-    "text": "Can you press the letter U?",
+  "ask-H": {
+    "text": "Can you press the letter H?",
     "voice": "am_puck",
     "speed": 1.1,
-    "hash": "64281a9c3577"
+    "hash": "010f4bbcb5bd"
   },
-  "yes-U": {
-    "text": "Yes! That is the letter U.",
+  "yes-H": {
+    "text": "Yes! That is the letter H.",
     "voice": "am_puck",
     "speed": 1.1,
-    "hash": "bee65d204c42"
+    "hash": "a286f2f208ac"
+  },
+  "ask-B": {
+    "text": "Can you press the letter B?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "18cf9deeb5be"
+  },
+  "yes-B": {
+    "text": "Yes! That is the letter B.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "ddbae4290978"
+  },
+  "ask-F": {
+    "text": "Can you press the letter F?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "45a0a0f3ba89"
+  },
+  "yes-F": {
+    "text": "Yes! That is the letter F.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "86de27b3ae54"
+  },
+  "ask-J": {
+    "text": "Can you press the letter J?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "cac734121fff"
+  },
+  "yes-J": {
+    "text": "Yes! That is the letter J.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "10ab09646691"
+  },
+  "ask-L": {
+    "text": "Can you press the letter L?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "c65e4c80ff1b"
+  },
+  "yes-L": {
+    "text": "Yes! That is the letter L.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "8ab3c2606627"
+  },
+  "ask-Q": {
+    "text": "Can you press the letter Q?",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "3e1bd9b7c606"
+  },
+  "yes-Q": {
+    "text": "Yes! That is the letter Q.",
+    "voice": "am_puck",
+    "speed": 1.1,
+    "hash": "eb2a617e2fe3"
   },
   "ask-V": {
     "text": "Can you press the letter V?",
