@@ -1,5 +1,15 @@
 {
   "name": "Plesiosaurus",
+  "lesson": {
+    "type": "bubbles",
+    "levels": [
+      { "colours": ["red", "blue", "yellow"], "shapes": ["circle"], "bubbles": 2 },
+      { "colours": ["red", "blue", "yellow", "green", "orange", "purple"], "shapes": ["circle"], "bubbles": 3 },
+      { "colours": ["orange"], "shapes": ["circle", "square", "triangle"], "bubbles": 2 },
+      { "colours": ["orange"], "shapes": ["circle", "square", "triangle", "star", "heart", "rectangle"], "bubbles": 3 },
+      { "colours": ["red", "blue", "yellow", "green"], "shapes": ["circle", "square", "triangle", "star"], "bubbles": 3 }
+    ]
+  },
   "sayIt": "PLEE-zee-uh-SORE-us",
   "eats": "fish",
   "voice": {

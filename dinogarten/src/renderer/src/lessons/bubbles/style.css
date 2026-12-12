@@ -1,0 +1,193 @@
+/* ---- Pop the bubble ---- */
+
+/*
+ * The field the bubbles float in: below the name card at the top, above the speaker button at the
+ * bottom, and clear of the scoreboard down the right edge. It does not take clicks itself, so the
+ * player can still walk away by clicking the world.
+ */
+.bubble-field {
+  position: fixed;
+  top: 34vh;
+  bottom: 20vh;
+  left: 4vw;
+  right: 24vh;
+  pointer-events: none;
+}
+
+/* A bubble's place. Its middle is at `left`; the animations below are on the things inside it. */
+.bubble-spot {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.bubble {
+  position: absolute;
+  left: -9vh;
+  top: 0;
+  width: 18vh;
+  height: 18vh;
+  padding: 0;
+  border: 0.5vh solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  /* A clear bubble: a pale glassy middle with a bright edge. */
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.95) 0 8%, rgb(255 255 255 / 0.45) 30%, rgb(190 235 255 / 0.55) 75%, rgb(120 200 240 / 0.7));
+  box-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.1), inset 0 0 2vh rgb(255 255 255 / 0.7);
+  pointer-events: auto;
+  cursor: pointer;
+  /* Rises from below once, then bobs gently where it ended up. */
+  animation: bubble-rise 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) both, bubble-bob 3.4s ease-in-out calc(var(--delay) + 2.6s) infinite alternate;
+}
+
+.bubble:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.bubble-shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A wrong bubble that was tried: it shakes its head and fades, but stays where it was. */
+.bubble.tried {
+  opacity: 0.25;
+  cursor: default;
+  animation: bubble-shake 0.45s both;
+}
+
+/* The right bubble, once it is the only one left: it glows to say "here I am". */
+.bubble.pointed-out {
+  animation: bubble-rise 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) both, bubble-glow 0.8s ease-in-out infinite alternate;
+}
+
+/* The others wait quietly while the right one bursts. */
+.bubble.left-alone {
+  cursor: default;
+}
+
+.bubble.popping {
+  animation: bubble-burst 0.45s ease-out both;
+  pointer-events: none;
+}
+
+/* Little drops that fly out from the middle when it bursts. */
+.bubble-bit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2vh;
+  height: 2vh;
+  margin: -1vh 0 0 -1vh;
+  border-radius: 50%;
+  background: rgb(190 235 255 / 0.95);
+  animation: bubble-bit 0.55s ease-out both;
+}
+
+@keyframes bubble-rise {
+  from {
+    opacity: 0;
+    transform: translateY(60vh);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bubble-bob {
+  from {
+    transform: translateY(-0.8vh);
+  }
+  to {
+    transform: translateY(0.8vh);
+  }
+}
+
+@keyframes bubble-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1vh);
+  }
+  75% {
+    transform: translateX(1vh);
+  }
+}
+
+@keyframes bubble-glow {
+  from {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0), 0 0 1vh 0.5vh rgb(255 235 120 / 0.6);
+  }
+  to {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0), 0 0 3vh 1.2vh rgb(255 235 120 / 0.95);
+  }
+}
+
+@keyframes bubble-burst {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes bubble-bit {
+  from {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-13vh);
+  }
+}
+
+/* No drifting or bobbing: the bubbles just fade in, the burst is a plain fade, and the glow does not pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: bubble-fade 0.4s both;
+  }
+
+  .bubble.tried {
+    animation: none;
+  }
+
+  .bubble.pointed-out {
+    animation: none;
+    box-shadow: 0 0 3vh 1.2vh rgb(255 235 120 / 0.95);
+  }
+
+  .bubble.popping {
+    animation: bubble-fade-out 0.3s both;
+  }
+
+  .bubble-bit {
+    display: none;
+  }
+
+  @keyframes bubble-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes bubble-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
