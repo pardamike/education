@@ -36,11 +36,11 @@ The dinosaurs' voices are computer speech, made with [Kokoro-82M](https://huggin
 
 ## Letter sounds
 
-The sounds of the letters in the sounding-out level of First sounds and in Letter sounds (`content/sounds/a.ogg` to `z.ogg`, and the pair sounds `sh.ogg`, `ch.ogg` and `wh.ogg`) are human recordings from the open-source game [Feed the Monster](https://github.com/curiouslearning/FeedTheMonsterJS) by Curious Learning. Its [README](https://github.com/curiouslearning/FeedTheMonsterJS/blob/0402066372c3968c1775cb66a91465890d98693e/README.md) says "including the audio and graphical content which is licensed under CC-BY". Thank you! They are the files in `lang/english/audios`, at commit `0402066372c3968c1775cb66a91465890d98693e` (Q is the `qu.mp3` recording; the pairs are `sh.mp3`, `ch.mp3` and `wh.mp3`). We changed them by converting them to mono Ogg Opus and adjusting their volume: one small change for every letter, and a further rise for the few that were recorded very quietly (f, s, z, h, c and t, and the pairs sh, ch and wh). The tool that does it is `tools/voices/sounds.mjs`.
+The sounds of the letters in the sounding-out levels of First sounds and in Letter sounds (`content/sounds/a.ogg` to `z.ogg`, and the pair sounds `sh.ogg`, `ch.ogg` and `wh.ogg`) are human recordings from the open-source game [Feed the Monster](https://github.com/curiouslearning/FeedTheMonsterJS) by Curious Learning. Its [README](https://github.com/curiouslearning/FeedTheMonsterJS/blob/0402066372c3968c1775cb66a91465890d98693e/README.md) says "including the audio and graphical content which is licensed under CC-BY". Thank you! They are the files in `lang/english/audios`, at commit `0402066372c3968c1775cb66a91465890d98693e` (Q is the `qu.mp3` recording; the pairs are `sh.mp3`, `ch.mp3` and `wh.mp3`). We changed them by converting them to mono Ogg Opus and adjusting their volume: one small change for every letter, and a further rise for the few that were recorded very quietly (f, s, z, h, c and t, and the pairs sh, ch and wh). The tool that does it is `tools/voices/sounds.mjs`.
 
 ## Word pictures
 
-The pictures on the cards of the Type it and First sounds lessons are [Twemoji](https://github.com/jdecked/twemoji) graphics, maintained by Jason Sofonia and Justine De Caires (originally by Twitter), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Thank you! They are used unchanged, one file for each word, in `content/pictures/`. The fish in the How many now? lesson is one too:
+The pictures on the cards of the Type it, First sounds, Bigger or smaller?, Two-letter sounds and What rhymes? lessons are [Twemoji](https://github.com/jdecked/twemoji) graphics, maintained by Jason Sofonia and Justine De Caires (originally by Twitter), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Thank you! They are used unchanged, one file for each word, in `content/pictures/`. The fish in the How many now? lesson is one too, and so are the volcano and the other pictures that only some lessons use:
 
 | Word | Twemoji file |
 | --- | --- |
@@ -81,6 +81,37 @@ The pictures on the cards of the Type it and First sounds lessons are [Twemoji](
 | `rabbit.svg` | `assets/svg/1f430.svg` |
 | `lion.svg` | `assets/svg/1f981.svg` |
 | `leaf.svg` | `assets/svg/1f343.svg` |
+| `rock.svg` | `assets/svg/1faa8.svg` |
+| `bone.svg` | `assets/svg/1f9b4.svg` |
+| `shell.svg` | `assets/svg/1f41a.svg` |
+| `volcano.svg` | `assets/svg/1f30b.svg` |
+| `sheep.svg` | `assets/svg/1f411.svg` |
+| `ship.svg` | `assets/svg/1f6a2.svg` |
+| `shoe.svg` | `assets/svg/1f45f.svg` |
+| `chair.svg` | `assets/svg/1fa91.svg` |
+| `cheese.svg` | `assets/svg/1f9c0.svg` |
+| `cherry.svg` | `assets/svg/1f352.svg` |
+| `chick.svg` | `assets/svg/1f424.svg` |
+| `whale.svg` | `assets/svg/1f433.svg` |
+| `wheel.svg` | `assets/svg/1f6de.svg` |
+| `frog.svg` | `assets/svg/1f438.svg` |
+| `log.svg` | `assets/svg/1fab5.svg` |
+| `spoon.svg` | `assets/svg/1f944.svg` |
+| `bee.svg` | `assets/svg/1f41d.svg` |
+| `tree.svg` | `assets/svg/1f333.svg` |
+| `star.svg` | `assets/svg/2b50.svg` |
+| `car.svg` | `assets/svg/1f697.svg` |
+| `truck.svg` | `assets/svg/1f69a.svg` |
+| `bell.svg` | `assets/svg/1f514.svg` |
+| `rose.svg` | `assets/svg/1f339.svg` |
+| `boat.svg` | `assets/svg/26f5.svg` |
+| `coat.svg` | `assets/svg/1f9e5.svg` |
+| `bear.svg` | `assets/svg/1f43b.svg` |
+| `pear.svg` | `assets/svg/1f350.svg` |
+| `house.svg` | `assets/svg/1f3e0.svg` |
+| `snake.svg` | `assets/svg/1f40d.svg` |
+| `cake.svg` | `assets/svg/1f382.svg` |
+| `clock.svg` | `assets/svg/23f0.svg` |
 
 ## Sea reptiles
 

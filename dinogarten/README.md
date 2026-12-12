@@ -2,7 +2,7 @@
 
 A free, offline dinosaur learning game for kindergarteners. You are a little T. rex. Walk around, meet other dinosaurs, and learn letters and numbers from them.
 
-**Status:** early. You can walk around a fern meadow, down a beach and into a deep underwater world, and meet sixteen other kinds of animal, including a towering Brachiosaurus, a flock of Microraptors, a cranky old Spinosaurus in his rocky inlet, a toothy Mosasaurus and a gentle Plesiosaurus on the sea floor, and two flying reptiles overhead, under a skyline of volcanoes. Walk up to any land dinosaur and it introduces itself out loud. Some of them then give a lesson: finding letters and numbers, counting eggs, finding keys on the real keyboard, typing short words, counting fish that are eaten or caught, finding the next letter of the alphabet, finding the letter a pictured word starts with, finding the letter that makes a sound, and an ABC hunt out in the world with the Microraptors. Every lesson has five levels that get harder, and the whole game has five levels. Each player has a name, a colour and a saved place in the game. More lessons and installers are still to come. The cast, and who teaches what, is in [DINOSAURS.md](DINOSAURS.md).
+**Status:** early, but you can play it from start to finish. You can walk around a fern meadow, down a beach and into a deep underwater world, and meet sixteen other kinds of animal, including a towering Brachiosaurus, a flock of Microraptors, a cranky old Spinosaurus in his rocky inlet, a toothy Mosasaurus and a gentle Plesiosaurus on the sea floor, and two flying reptiles overhead, under a skyline of volcanoes. Walk up to any animal, on land, in the sea or in the sky, and it introduces itself out loud, then gives a lesson. Every one of the sixteen teaches something: finding letters and numbers, counting eggs, adding and taking away fish, finding the next letter of the alphabet, the sounds of letters and of two letters together, first sounds and sounding out, rhyming, comparing sizes and amounts, patterns, colours and shapes, finding keys on the real keyboard, typing short words and your own name, and an ABC hunt out in the world with the Microraptors. Every lesson has five levels that get harder, and the whole game has five levels: visit all sixteen animals to finish a level, and a volcano erupts to show the next one. Finish level 5 and you win, with a big party. Each player has a name, a colour and a saved place in the game. Installers are still to come. The cast, and who teaches what, is in [DINOSAURS.md](DINOSAURS.md).
 
 ## Run it
 
@@ -17,7 +17,7 @@ The game opens by asking who is playing. A grown-up adds each player once: type 
 
 Click where you want the T. rex to go, or use the arrow keys. The letter keys are kept free for lessons that ask for typing.
 
-Walk up to a dinosaur and stop beside it. The camera swings round to show the two of them face to face, and the dinosaur says hello, says its name slowly, and says what it eats. If it has a lesson, that comes next, from the turn the player had got to. The next time you meet the same dinosaur, it just says hello again and gets on with the lesson. A dinosaur whose lesson is finished says so and names the nearest one that is not. Walk away at any time to end the meeting.
+Walk up to an animal and stop beside it (a swimmer swims up to you under water, and a flier comes down and hovers in front of you). The camera swings round to show the two of them face to face, and the dinosaur says hello, says its name slowly, and says what it eats. If it has a lesson, that comes next, from the turn the player had got to. The next time you meet the same dinosaur, it just says hello again and gets on with the lesson. An animal whose lesson is finished says so and names the nearest one that is not. Walk away at any time to end the meeting.
 
 Other commands: `pnpm build` makes a production build in `out/`, `pnpm start` runs that build, and `pnpm typecheck` checks the TypeScript.
 
@@ -74,7 +74,7 @@ Delete the file to start everyone afresh, or copy it to keep a backup. It is out
 { "players": [ { "id": "abc", "name": "Pip", "colour": "green", "level": 1, "turns": { "triceratops": 2 }, "won": false } ] }
 ```
 
-The game has 5 levels. At each level the player visits every animal that gives a lesson and finishes it. `turns` says how many turns of each animal's lesson are done at the current level, and it is saved at every right answer, so leaving in the middle (or quitting) and coming back carries on at the next turn. When the last animal is finished, the level goes up and `turns` is emptied. Finishing level 5 sets `won`, and a win screen stays up until the player starts over or changes player. Meeting an animal that is finished makes it say so and name the nearest one that is not (that one pulses on the scoreboard on the right). Animals with no lesson only introduce themselves. Older saves, which had `stars`, load at level 1.
+The game has 5 levels. At each level the player visits all sixteen animals and finishes each one's lesson. `turns` says how many turns of each animal's lesson are done at the current level, and it is saved at every right answer, so leaving in the middle (or quitting) and coming back carries on at the next turn. When the last animal is finished, the level goes up and `turns` is emptied. Finishing level 5 sets `won`, and a win screen stays up until the player starts over or changes player. Meeting an animal that is finished makes it say so and name the nearest one that is not (that one pulses on the scoreboard on the right, which shows a picture of every animal, with a tick on each one that is finished). Finishing a level sets off a volcano whose smoke spells out the next level, and finishing level 5 sets off a party across the whole world. Older saves, which had `stars`, load at level 1.
 
 ## Lessons
 
@@ -129,6 +129,12 @@ interface LessonKind<Level, Question extends { yes: string }> {
 | `first-sound` | `words` or `blend` | finds the first letter of a pictured word, or hears sounds and picks the picture of the word |
 | `letter-sound` | `letters` | hears a letter's sound and finds the letter |
 | `abc-hunt` | `letters` | not a card: a hunt in the world (`world/Hunt.ts`); the flock leads, and each hidden letter is found by clicking it |
+| `bigger` | `compare: "size"` or `"count"`, `tiles`, `asks`, and for `count` also `max` and `gap: [least, most]` | taps the bigger, smaller, biggest or smallest of the pictures (`size`), or the group with more or fewer (`count`) |
+| `pattern` | `by: "colour"`, `"shape"` or `"both"`, `patterns` (such as `"AB"`, `"AAB"`, `"ABC"`), `tiles` | sees a row of armour plates in a pattern with the last place empty, and taps the plate that comes next |
+| `bubbles` | `colours`, `shapes`, `bubbles` | pops the bubble that is asked for among floating bubbles, each with a coloured shape inside; the colours, shapes or both can be named |
+| `pair-sound` | `pairs: ["sh" \| "ch" \| "wh"]`, or `words` and `others` | hears the sound that two letters make and picks the pair, or (with `words`) picks the picture that starts with that sound |
+| `rhyme` | `families`, `extra?`, `choices: 2 \| 3`, `sameStart?` | sees and hears a word, hears each choice, and taps the picture that rhymes |
+| `type-name` | `glowAfter`, `show: "full" \| "faint" \| "hidden"` | types their own name on the real keyboard, a slot for each letter; the levels take help away |
 
 The pictures on cards are `content/pictures/<word>.svg` (see [CREDITS.md](CREDITS.md)). The letter sounds are recordings in `content/sounds/`.
 
