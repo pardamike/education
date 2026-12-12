@@ -162,7 +162,7 @@ export function App() {
           onCheer={() => worldRef.current?.cheer()}
           onTurn={(done) => saveTurn(meeting.id, done)}
           onSayNext={sayNext}
-          onHunt={(letters) => worldRef.current?.startHunt({ id: meeting.id, letters, levels: meeting.lesson?.levels.length ?? LEVELS })}
+          onHunt={(letters) => worldRef.current?.startHunt({ id: meeting.id, letters })}
         />
       )}
       {playing && hunt && <HuntStrip hunt={hunt} onStop={() => worldRef.current?.stopHunt()} />}

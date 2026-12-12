@@ -152,12 +152,13 @@ function Rhyme({ dinosaur, question, locked, onRight }: QuestionProps<Question>)
   const pointedOut = !found && tried.length >= choices.length - 1
   return (
     <div className="choices rhyme">
+      {/* The word being asked about is a round bubble well to the left, not a tile: it cannot be tapped. */}
+      <div className="rhyme-word" data-word={word}>
+        <img className="rhyme-word-picture" src={pictureOf(word)} alt="" draggable={false} />
+      </div>
       <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void askAll()}>
         🔊
       </button>
-      <div className="word-card" data-word={word}>
-        <img className="word-picture" src={pictureOf(word)} alt="" draggable={false} />
-      </div>
       {choices.map((choice, place) => {
         const isRight = choice === right
         const state = isRight ? (found ? 'found' : pointedOut ? 'pointed-out' : '') : tried.includes(choice) ? 'tried' : ''

@@ -11,6 +11,21 @@ const TURN = THREE.MathUtils.degToRad(35)
 const FRAME = 0.3
 const RAISE = THREE.MathUtils.degToRad(24)
 
+/**
+ * How a few animals are framed, because the usual head-and-shoulders picture does not suit their shape.
+ * `toward` is how far from the head to the middle of the body the picture is centred (0 is the head, 1 the
+ * middle). `zoom` is how much of the longest side shows each way from there. `raise` looks down more, so
+ * wings are seen spread out. Long necks get the head and neck, the sea animal gets its face, and the
+ * fliers are shown whole from above with both wings inside the circle.
+ */
+const FRAMING: Record<string, { toward: number; zoom: number; raise?: number }> = {
+  apatosaurus: { toward: 0.12, zoom: 0.17 },
+  brachiosaurus: { toward: 0.12, zoom: 0.17 },
+  plesiosaurus: { toward: 0.02, zoom: 0.12 },
+  pterodactyl: { toward: 1, zoom: 0.5, raise: 55 },
+  quetzalcoatlus: { toward: 1, zoom: 0.5, raise: 55 }
+}
+
 export interface PortraitSubject {
   id: string
   /** The animal. Its own forward is +Z. */
@@ -61,8 +76,10 @@ export function drawPortraits(
     const forward = new THREE.Vector3(0, 0, 1).transformDirection(root.matrixWorld)
     forward.y = 0
     if (forward.lengthSq() < 0.001) forward.set(0, 0, 1)
-    forward.normalize().applyAxisAngle(up, TURN).multiplyScalar(Math.cos(RAISE))
-    const toCamera = forward.setY(Math.sin(RAISE))
+    const framing = FRAMING[id] ?? { toward: 0.7, zoom: FRAME }
+    const raise = framing.raise === undefined ? RAISE : THREE.MathUtils.degToRad(framing.raise)
+    forward.normalize().applyAxisAngle(up, TURN).multiplyScalar(Math.cos(raise))
+    const toCamera = forward.setY(Math.sin(raise))
 
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 2000)
     const size = box.getSize(new THREE.Vector3()).length() + 1
@@ -70,11 +87,11 @@ export function drawPortraits(
     camera.lookAt(centre)
     camera.updateMatrixWorld(true)
 
-    // Head and shoulders: centred between the head and the middle of the body, and as wide as a third of
-    // the animal's longest side, so a long neck or tail is cut off rather than shrinking the face.
+    // Head and shoulders unless the animal has its own framing: centred between the head and the middle of
+    // the body, and as wide as a third of the animal's longest side, so a long neck or tail is cut off.
     const biggest = Math.max(...box.getSize(new THREE.Vector3()).toArray())
-    const middle = head.clone().lerp(centre, 0.7)
-    const half = biggest * FRAME
+    const middle = head.clone().lerp(centre, framing.toward)
+    const half = biggest * framing.zoom
     const inView = middle.clone().applyMatrix4(camera.matrixWorldInverse)
     const middleX = inView.x
     const middleY = inView.y

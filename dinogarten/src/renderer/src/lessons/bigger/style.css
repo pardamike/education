@@ -7,23 +7,34 @@
   padding: 0;
 }
 
+/* A ten-frame is five pictures wide, so its tile is a wide one: that lets every picture be big. */
+.bigger-tile.wide {
+  width: 32vh;
+  height: 17vh;
+}
+
 .bigger-single {
   display: block;
 }
 
-/* A group is laid out like the dots on a die (3 by 3) or a ten-frame (5 by 2), so it can be counted. */
+/* A group is laid out like the dots on a die (3 by 3) or a ten-frame (5 by 2), so it can be counted.
+   The grid fills the whole inside of the tile (22vh less its border is 19.8vh across). */
 .bigger-group {
   display: grid;
 }
 
 .bigger-group.dice {
-  grid-template-columns: repeat(3, 5.8vh);
-  grid-auto-rows: 5.8vh;
+  grid-template-columns: repeat(3, 6.5vh);
+  grid-auto-rows: 6.5vh;
 }
 
+/* The inside of the wide tile is 29.8vh by 14.8vh. */
 .bigger-group.frame {
-  grid-template-columns: repeat(5, 3.5vh);
-  grid-auto-rows: 3.5vh;
+  box-sizing: border-box;
+  width: 28.4vh;
+  height: 13.6vh;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   border: 0.25vh solid #c9c9d6;
 }
 

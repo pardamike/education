@@ -20,8 +20,6 @@ export interface HuntRequest {
   id: string
   /** The letters to find, in order, like "ABCDE". Only the ones not found yet: a hunt left early starts again from the rest. */
   letters: string
-  /** How many levels the lesson has, to know how many stars can be earned. */
-  levels: number
 }
 
 /** What the letter strip on screen needs to know. */

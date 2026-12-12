@@ -141,7 +141,7 @@ export class World {
   /** Called when an ABC hunt starts and after each letter found, with the strip to show, and with null when it ends. */
   onHunt: (hunt: HuntView | null) => void = () => {}
   /** Called when a hunt was finished: the dinosaur's folder name, and how many levels its lesson has. */
-  onHuntDone: (dinosaur: string, levels: number) => void = () => {}
+  onHuntDone: (dinosaur: string) => void = () => {}
   /** Called each time a letter is found in a hunt: the dinosaur's folder name, and the letter. */
   onHuntFound: (dinosaur: string, letter: string) => void = () => {}
   /** The ABC hunt going on, until the flock is back home. */
@@ -572,7 +572,7 @@ export class World {
         cheer: () => this.cheer(),
         changed: (view) => this.onHunt(view),
         found: (letter) => this.onHuntFound(request.id, letter),
-        done: () => this.onHuntDone(request.id, request.levels)
+        done: () => this.onHuntDone(request.id)
       },
       flock.map((neighbour) => ({
         dino: neighbour.dino as Dino,
