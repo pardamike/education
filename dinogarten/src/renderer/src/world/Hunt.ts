@@ -93,7 +93,7 @@ const LEAD_LIMIT = 7
 /** How tightly the flock bunches while it hunts, compared with how it stands at home. */
 const HUNT_BUNCH = 0.6
 /**
- * The longest run to a hiding place, measured the way the flock really goes, round trees and rocks. About three
+ * The longest run to a hiding place, measured the way the flock really goes, round trees and rocks. Under three
  * seconds, and the T. rex, who is slower than the flock, arrives about two seconds after it.
  */
 const LONGEST_RUN = 13
@@ -305,8 +305,6 @@ interface Stop {
   side: number
   player: { x: number; z: number }
   flock: { x: number; z: number }
-  /** How far the flock runs to get there, going round things. */
-  run: number
 }
 
 type Stage = 'run' | 'seek' | 'found' | 'thanks' | 'home'
@@ -696,7 +694,7 @@ export class Hunt {
         { recent: RECENT_PLACES, mustShow: false, shortest: 0 },
         { recent: 1, mustShow: false, shortest: 0 }
       ]) {
-        const stop = this.search({ ...rules, longest, apart: 7 }, runs)
+        const stop = this.search({ ...rules, longest }, runs)
         if (!stop) continue
         this.used.push(stop.hideout)
         if (this.used.length > RECENT_PLACES) this.used.shift()
@@ -705,19 +703,20 @@ export class Hunt {
     }
     // Nothing at all: let every place be used again, and try once more with nothing barred.
     this.used.length = 0
-    return this.search({ recent: 0, mustShow: false, shortest: 0, longest: Infinity, apart: 7 }, runs)
+    return this.search({ recent: 0, mustShow: false, shortest: 0, longest: Infinity }, runs)
   }
 
   /** The first hiding place that suits all of these rules, nearest the best distance first, or null. `runs` remembers each place's measured run. */
-  private search(rules: { recent: number; mustShow: boolean; shortest: number; longest: number; apart: number }, runs: Map<Obstacle, number>): Stop | null {
+  private search(rules: { recent: number; mustShow: boolean; shortest: number; longest: number }, runs: Map<Obstacle, number>): Stop | null {
     const { host } = this
     const from = host.player.root.position
-    const barred = this.used.slice(-rules.recent)
+    // The last few places used. (`slice(-0)` would be all of them, hence the check.)
+    const barred = rules.recent > 0 ? this.used.slice(-rules.recent) : []
     const pool = host.hideouts.filter(
       (hideout) =>
         !barred.includes(hideout) &&
         groundHeight(hideout.x, hideout.z) === 0 &&
-        host.others.every((other) => Math.hypot(other.x - hideout.x, other.z - hideout.z) > rules.apart)
+        host.others.every((other) => Math.hypot(other.x - hideout.x, other.z - hideout.z) > 7)
     )
     // The best are not far, so that nobody waits long, but with some luck in it so each hunt differs.
     const ranked = pool
@@ -750,7 +749,7 @@ export class Hunt {
             const run = runs.get(hideout) ?? this.runLength(flock)
             runs.set(hideout, run)
             if (run > rules.longest || run < rules.shortest) continue places
-            return { hideout, side: s, player, flock, run }
+            return { hideout, side: s, player, flock }
           }
         }
       }
