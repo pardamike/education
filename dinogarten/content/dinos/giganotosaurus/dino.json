@@ -2,6 +2,16 @@
   "name": "Giganotosaurus",
   "sayIt": "jy-GAN-toe-SORE-us",
   "eats": "meat",
+  "lesson": {
+    "type": "bigger",
+    "levels": [
+      { "compare": "size", "tiles": 2, "asks": ["bigger"] },
+      { "compare": "size", "tiles": 2, "asks": ["smaller"] },
+      { "compare": "size", "tiles": 3, "asks": ["biggest", "smallest"] },
+      { "compare": "count", "tiles": 2, "max": 5, "gap": [2, 4], "asks": ["more"] },
+      { "compare": "count", "tiles": 2, "max": 10, "gap": [1, 2], "asks": ["more", "fewer"] }
+    ]
+  },
   "voice": {
     "name": "am_fenrir",
     "speed": 0.9
