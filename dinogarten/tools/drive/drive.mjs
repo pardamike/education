@@ -108,6 +108,15 @@ try {
       case "click":
         await page.click(value, { timeout: 15000 });
         break;
+      case "tap":
+        // Clicks through the page itself. Use it for a tile that glows or bobs: Playwright's own click
+        // waits for the element to hold still, which an animated one never does.
+        await page.evaluate((selector) => {
+          const target = document.querySelector(selector);
+          if (!target) throw new Error(`nothing matches ${selector}`);
+          target.click();
+        }, value);
+        break;
       case "type":
         await page.keyboard.type(value);
         break;

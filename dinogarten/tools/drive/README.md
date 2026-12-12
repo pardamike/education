@@ -21,7 +21,8 @@ picks that player; with no `--player` the game starts empty and shows the name p
 ## Steps (run in order; each prints `ok <step>` or fails loudly)
 
 `shot:<name>` `wait:<ms>` `waitfor:<selector>` `click:<selector>` `type:<text>` `press:<key>`
-`walk:<x>,<z>` `arrive` (wait until the walk ends) `meet:<id>` (land animals only for now)
+`tap:<selector>` (a click made by the page itself, for tiles that glow or bob and never hold still)
+`walk:<x>,<z>` `arrive` (wait until the walk ends) `meet:<id>` (any animal: land, sea or sky)
 `eval:<js>` (prints JSON) `text:<selector>` `count:<selector>` `size:<W>x<H>` (content area)
 `played` (audio file names played so far). Page and console errors print as they happen.
 
