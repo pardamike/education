@@ -26,9 +26,9 @@ const VISIT_SPEED = 4.6
 /** When it comes down to see the player, it circles at least this far out and this far above his feet. Bigger fliers keep further off. */
 const VISIT_RADIUS = 4.5
 const VISIT_HEIGHT = 2.2
-/** To be met it hovers this high above the player's feet, about at his head, and this far in front of him (more for a big flier). */
+/** To be met it hovers this high above the player's feet, about at his head, and this far in front of him (a little more for a big flier, so its wings clear him). */
 const HOVER_HEIGHT = 1.5
-const HOVER_DISTANCE = 2.4
+const HOVER_DISTANCE = 1.8
 
 /** Bones whose names start like this carry the wings and the head. Everything else is the body. */
 const WING_BONES = ['arm_', 'hand', 'finger']
@@ -220,7 +220,7 @@ export class Flier implements Creature {
           hoverSpot = new THREE.Vector3(
             playerPosition.x,
             Math.max(playerPosition.y, waterLevel(0)) + HOVER_HEIGHT + Math.sin(this.time * 2.1) * 0.12,
-            playerPosition.z - HOVER_DISTANCE - this.radius * 0.5
+            playerPosition.z - HOVER_DISTANCE - this.radius * 0.3
           )
           target.copy(hoverSpot)
         }

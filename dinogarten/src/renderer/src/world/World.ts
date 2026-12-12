@@ -82,6 +82,10 @@ const SWIMMING_SPEED = 0.85
 const DEEP_COLOR = new THREE.Color('#2a7fae')
 const SKY = new THREE.Color(SKY_COLOR)
 const SUN_OFFSET = new THREE.Vector3(-10, 24, 14)
+/** The camera never comes closer than this to the pair in a meeting, however small they are on screen. */
+const MIN_MEETING_DISTANCE = 4.2
+/** The lessons played on the keyboard. */
+const KEYBOARD_LESSONS = ['type-it', 'type-name', 'find-key']
 /** A waiting dinosaur turns to watch the player inside this distance. */
 const NOTICE_DISTANCE = 9
 
@@ -166,6 +170,9 @@ export class World {
   private readonly faceInDino = new THREE.Vector3()
   /** Which side of the pair the camera sits on: 1, -1, or 0 before it has been chosen. */
   private meetingSide = 0
+  /** False until the first framing of a meeting, which is taken as it is; after that the framing eases so it never jitters. */
+  private meetingFitted = false
+  private readonly fitCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 900)
   private readonly cameraSpot = new THREE.Vector3()
   private readonly cameraLook = new THREE.Vector3()
 
@@ -671,6 +678,7 @@ export class World {
         : dino.position.clone().setY(dino.position.y + neighbour.dino.height)
     this.faceInDino.copy(dino.worldToLocal(face))
     this.meetingSide = 0
+    this.meetingFitted = false
     const { name, sayIt, eats, lesson } = neighbour.definition
     this.onMeeting({ id: neighbour.id, name, sayIt, eats, visit: ++this.visits, ...(lesson ? { lesson } : {}) })
   }
@@ -942,7 +950,7 @@ export class World {
     const spot = this.cameraSpot.copy(this.cameraFocus).add(this.cameraOffset)
     const look = this.cameraLook.set(this.cameraFocus.x, this.cameraFocus.y + this.cameraLookHeight, this.cameraFocus.z)
 
-    if (this.meeting && this.player) this.frameMeeting(this.meeting, this.player)
+    if (this.meeting && this.player) this.frameMeeting(this.meeting, this.player, deltaSeconds)
     this.meetingView += ((this.meeting ? 1 : 0) - this.meetingView) * Math.min(1, 2.6 * deltaSeconds)
     if (this.meetingView > 0.001) {
       // Slow at both ends of the move, so the camera eases away and settles gently.
@@ -961,7 +969,7 @@ export class World {
   }
 
   /** Works out where the camera should sit to see the player and the dinosaur's face together. */
-  private frameMeeting(neighbour: Neighbour, player: Dino): void {
+  private frameMeeting(neighbour: Neighbour, player: Dino, deltaSeconds: number): void {
     const dino = neighbour.dino.root
     dino.updateWorldMatrix(false, false)
     const face = dino.localToWorld(this.faceInDino.clone())
@@ -985,18 +993,94 @@ export class World {
     // and the player is seen over his shoulder. Further back the further apart the two heads are,
     // and further still for a head high overhead, which has to fit between the name card at the
     // top of the screen and the lesson at the bottom.
-    // A flier with a big wingspan needs room for its wings, or its head ends up behind the name card.
-    const wingRoom = neighbour.definition.flies ? neighbour.dino.radius * 2.6 : 0
-    const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2, wingRoom)
-    this.meetingSpot
-      .copy(middle)
+    const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2)
+    const offset = new THREE.Vector3()
       .addScaledVector(sideways, this.meetingSide * distance * 0.88)
       .addScaledVector(toDino, -distance * 0.42)
-    this.meetingSpot.y = middle.y + 0.8 + span * 0.12
+    offset.y = 0.8 + span * 0.12
+    const look = middle.clone()
     // Aiming a little low puts the pair in the upper part of the screen, clear of the lesson below.
-    this.meetingLook.copy(middle)
-    // A flier's wings reach high, so it needs the room above; the pair is not lifted for it.
-    if (!neighbour.definition.flies) this.meetingLook.y -= distance * 0.06
+    if (!neighbour.definition.flies) look.y -= distance * 0.06
+
+    // Now check what the screen really shows. The name card covers the top of the screen, the lesson
+    // the bottom and the scoreboard the right edge, so both faces must land in the clear band between.
+    // Each pass moves the aim so the two faces sit in the middle of that band, and backs the camera
+    // off if they are too far apart to fit.
+    const margin = THREE.MathUtils.clamp(neighbour.dino.height * 0.06, 0.35, 1)
+    const heads = [
+      face.clone().add(new THREE.Vector3(0, margin, 0)),
+      face.clone().add(new THREE.Vector3(0, -margin, 0)),
+      eyes.clone().add(new THREE.Vector3(0, margin * 0.6, 0)),
+      eyes.clone().add(new THREE.Vector3(0, -margin * 0.6, 0))
+    ]
+    const probe = this.fitCamera
+    probe.fov = this.camera.fov
+    probe.aspect = this.camera.aspect
+    probe.updateProjectionMatrix()
+    // The typing lessons put a word box and a whole keyboard on the lower half of the screen, so the faces
+    // get a thinner strip. A flier's head hovers well above the player's, and that does not fit in the
+    // strip, so for a flier the pair moves into the free space down the left side, where the faces can
+    // sit anywhere from the top of the screen to just above the word box.
+    const typing = KEYBOARD_LESSONS.includes(neighbour.definition.lesson?.type ?? '')
+    const toTheSide = typing && !!neighbour.definition.flies
+    const topEdge = toTheSide ? 0.05 : 0.3
+    const bottomEdge = typing ? 0.42 : 0.67
+    const leftEdge = toTheSide ? 0.03 : 0.06
+    const rightEdge = toTheSide ? 0.36 : 0.82
+    const screen = new THREE.Vector3()
+    for (let pass = 0; pass < 10; pass++) {
+      probe.position.copy(middle).add(offset)
+      probe.lookAt(look)
+      probe.updateMatrixWorld(true)
+      let minX = 1
+      let maxX = 0
+      let minY = 1
+      let maxY = 0
+      for (const point of heads) {
+        screen.copy(point).project(probe)
+        const x = (screen.x + 1) / 2
+        const y = (1 - screen.y) / 2
+        minX = Math.min(minX, x)
+        maxX = Math.max(maxX, x)
+        minY = Math.min(minY, y)
+        maxY = Math.max(maxY, y)
+      }
+      const fitsY = minY >= topEdge && maxY <= bottomEdge
+      const fitsX = minX >= leftEdge && maxX <= rightEdge
+      const tooBig = Math.max((maxY - minY) / (bottomEdge - topEdge), (maxX - minX) / (rightEdge - leftEdge))
+      if (fitsY && fitsX && pass > 0 && tooBig >= 0.8) break
+      // Too spread out for the band: back off along the same line. Too tiny in it: come closer, but
+      // never nearer than a friendly distance, so nobody is drawn small for no reason.
+      let scale = 1
+      if (tooBig > 0.97) scale = Math.min(1.5, tooBig / 0.97)
+      else if (tooBig < 0.8) scale = Math.max(0.8, tooBig / 0.9)
+      const reach = Math.hypot(offset.x, offset.z)
+      if (scale < 1) scale = Math.max(scale, MIN_MEETING_DISTANCE / reach)
+      if (scale < 1 || tooBig > 0.97) {
+        offset.x *= scale
+        offset.z *= scale
+        offset.y *= scale
+      }
+      // Slide the aim so the faces sit in the middle of the clear band.
+      const depth = probe.position.distanceTo(middle)
+      const seenHeight = 2 * depth * Math.tan(THREE.MathUtils.degToRad(probe.fov / 2))
+      const upShift = ((topEdge + bottomEdge) / 2 - (minY + maxY) / 2) * seenHeight
+      const rightShift = (((leftEdge + rightEdge) / 2 - (minX + maxX) / 2) * seenHeight * probe.aspect)
+      const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0)
+      const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1)
+      // Aiming lower lifts the scene on the screen, and aiming right slides it left.
+      look.addScaledVector(up, upShift).addScaledVector(right, -rightShift)
+    }
+    const wantedSpot = middle.clone().add(offset)
+    if (!this.meetingFitted) {
+      this.meetingSpot.copy(wantedSpot)
+      this.meetingLook.copy(look)
+      this.meetingFitted = true
+    } else {
+      const ease = 1 - Math.exp(-3 * deltaSeconds)
+      this.meetingSpot.lerp(wantedSpot, ease)
+      this.meetingLook.lerp(look, ease)
+    }
   }
 }
 
