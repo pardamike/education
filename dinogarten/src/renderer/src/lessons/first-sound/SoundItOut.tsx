@@ -4,6 +4,7 @@ import { answerWrong, useAsk } from '../feedback'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import type { QuestionProps } from '../types'
+import './style.css'
 
 // "Sounding out": the dinosaur says "Listen to the sounds", then the sounds of the word's letters
 // are played one at a time, each letter lighting up on the card while it plays. The player picks the
@@ -69,7 +70,7 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
     <div className="choices blend">
       <div className="blend-top">
         <SpeakerButton label="Hear the sounds again" disabled={locked} onClick={() => spell()} />
-        <div className="blend-card" data-word={word}>
+        <div className="card-shell blend-card" data-word={word}>
           {[...word].map((letter, place) => (
             <button
               key={place}

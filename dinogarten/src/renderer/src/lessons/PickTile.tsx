@@ -4,6 +4,7 @@ import { pictureOf } from './pictures'
 import { SpeakerButton } from './SpeakerButton'
 import { Tiles } from './Tiles'
 import type { PickQuestion } from './questions'
+import './PickTile.css'
 
 // One "pick the right tile" question, for finding a letter, finding a number, finding what comes next
 // and finding a first letter. The dinosaur asks, and the tiles are shown. A wrong tile fades away with
@@ -35,7 +36,7 @@ export function PickTile({
       <SpeakerButton disabled={locked} onClick={hearIt} />
       {question.prompt && <div className="prompt">{question.prompt}</div>}
       {picture && (
-        <div className="word-card" data-word={question.picture}>
+        <div className="card-shell word-card" data-word={question.picture}>
           <img className="word-picture" src={picture} alt="" draggable={false} />
         </div>
       )}

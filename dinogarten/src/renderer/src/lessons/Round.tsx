@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLeave } from '../leave'
 import { hush, say } from '../voice'
 import { lessonKind } from './index'
 import { TURNS, type Lesson, type LessonContext } from './types'
+import './Round.css'
 
 // A card lesson: its turns come one after the other, with three dots to show how far he has got. It
 // can start part of the way through, at the turn saved last time. The questions are made fresh each time.
@@ -9,6 +11,13 @@ import { TURNS, type Lesson, type LessonContext } from './types'
 
 /** How long to wait after the "yes!" before the next question, in milliseconds. */
 const PAUSE_MS = 600
+
+/** Holds what is asked now. When the next question replaces it, the old one fades out as the new one pops in. */
+function Slot({ children }: { children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null)
+  useLeave(root)
+  return <div ref={root}>{children}</div>
+}
 
 export function Round({
   dinosaur,
@@ -101,11 +110,15 @@ export function Round({
         ))}
       </div>
       {finished ? (
-        <div className="choices">
-          <span className="big-star">⭐</span>
-        </div>
+        <Slot key="done">
+          <div className="choices">
+            <span className="big-star">⭐</span>
+          </div>
+        </Slot>
       ) : (
-        <Question key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question.yes)} />
+        <Slot key={current}>
+          <Question dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question.yes)} />
+        </Slot>
       )}
     </div>
   )

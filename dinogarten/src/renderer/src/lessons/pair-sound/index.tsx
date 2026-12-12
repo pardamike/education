@@ -122,14 +122,14 @@ function PairSound({ dinosaur, question, locked, onRight }: QuestionProps<PairQu
   }
 
   return (
-    <div className="choices">
+    <div className="choices pair-sound">
       <SpeakerButton disabled={locked} onClick={listen} />
       {choices.map((choice, place) => {
         const isRight = choice === question.right
         return (
           <button
             key={choice}
-            className={`tile tile-${place % 3} ${pictures ? 'picture' : 'letters'} ${lit === choice ? 'lit' : ''} ${tries.stateOf(choice, isRight)}`}
+            className={`card-shell tile tile-${place % 3} ${pictures ? 'picture' : 'letters'} ${lit === choice ? 'lit' : ''} ${tries.stateOf(choice, isRight)}`}
             data-choice={choice}
             data-right={isRight ? 'true' : undefined}
             disabled={tries.isOut(choice, isRight)}

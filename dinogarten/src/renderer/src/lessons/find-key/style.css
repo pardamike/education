@@ -1,0 +1,20 @@
+/* ---- Find the key: a card for what to press, and a picture of the keyboard ---- */
+
+.key-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6vh;
+  min-width: 19vh;
+  box-sizing: border-box;
+  padding: 2vh 2vh 2.4vh;
+  color: var(--blue);
+  font-size: 12vh;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* The small letter beside the capital, the way it is printed in books. */
+.key-small {
+  font-size: 0.8em;
+}

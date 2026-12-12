@@ -15,7 +15,7 @@
   /* Every plate is the same size, as big as fits: a long row gets smaller plates so it stays about 85vh wide. */
   --plate: min(10vh, calc(85vh / var(--count) - 0.8vh));
   padding: 1vh 2vh;
-  border-radius: 3vh;
+  border-radius: var(--radius-small);
   background: rgb(255 255 255 / 0.55);
 }
 
@@ -36,9 +36,9 @@
 /* The empty place at the end: a dashed outline with a question mark. */
 .plate-gap {
   box-sizing: border-box;
-  border: 0.7vh dashed #f2994a;
+  border: 0.7vh dashed var(--orange);
   border-radius: 28%;
-  color: #f2994a;
+  color: var(--orange);
   font-size: calc(var(--plate) * 0.6);
   font-weight: 800;
   line-height: 1;
@@ -49,8 +49,7 @@
   gap: 3vh;
 }
 
+/* Room round the picture inside the tile. The tile keeps the 22vh of the shared `.tile`: a smaller size was once written here but never took effect. */
 .pattern-tile {
-  width: 18vh;
-  height: 18vh;
   padding: 1.6vh;
 }

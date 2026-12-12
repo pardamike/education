@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { HUNT, huntLetters, turnsNeeded } from './animals'
+import { useLeave } from './leave'
 import { Round } from './lessons/Round'
 import { TURNS } from './lessons/types'
 import { hush, say } from './voice'
 import type { PageLayout } from './world/CameraRig'
 import type { Meeting } from './world/World'
+import './MeetingCard.css'
 
 // What appears on screen when the little T. rex walks up to a dinosaur. The first time a player meets
 // a dinosaur, it says hello, says its name slowly, says what it eats, and then, if it has one, gives
@@ -122,6 +124,8 @@ export function MeetingCard({
   // a lesson is taller than another), and the window can be resized, so look every frame and tell the world
   // only when something changed.
   const root = useRef<HTMLDivElement>(null)
+  // When the player walks away or the lesson ends, the card and the lesson fade out instead of vanishing.
+  useLeave(root)
   useEffect(() => {
     let frame = 0
     let last = ''

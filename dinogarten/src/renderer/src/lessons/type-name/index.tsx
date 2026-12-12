@@ -71,7 +71,7 @@ function TypeName({ dinosaur, question, locked, onRight }: QuestionProps<NameQue
     <div className="choices" data-type={question.letters}>
       <SpeakerButton disabled={locked || done} onClick={() => say(dinosaur, question.ask)} />
       <div className="name-lesson">
-        <div className="name-card" data-name={question.letters} style={{ '--n': Math.max(letters.length, 6) } as React.CSSProperties}>
+        <div className="card-shell name-card" data-name={question.letters} style={{ '--n': Math.max(letters.length, 6) } as React.CSSProperties}>
           <div className="name-slots">
             {letters.map((letter, i) => {
               // Letters already typed always show; the rest show as the level says.

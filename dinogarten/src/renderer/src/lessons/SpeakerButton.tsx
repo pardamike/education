@@ -1,3 +1,5 @@
+import './SpeakerButton.css'
+
 // The 🔊 button that says the question again. It is drawn by the page's `.again` style.
 // A lesson uses it as: <SpeakerButton disabled={locked} onClick={() => say(dinosaur, question.ask)} />
 

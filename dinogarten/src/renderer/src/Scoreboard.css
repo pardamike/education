@@ -1,0 +1,123 @@
+/* ---- The scoreboard: a round picture of every animal that gives a lesson, down the right edge ---- */
+
+.scoreboard {
+  position: fixed;
+  top: 50%;
+  right: 1vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+  transform: translateY(-50%);
+  /* Only the pictures take taps. The rest lets clicks through to the world. */
+  pointer-events: none;
+  font-family: var(--font);
+  animation: var(--fade-in);
+}
+
+.score-level {
+  display: flex;
+  align-items: center;
+  gap: 0.6vh;
+  padding: 0.4vh 1.4vh;
+  border-radius: var(--radius-small);
+  background: var(--chip);
+  box-shadow: var(--shadow-small);
+  font-size: 4vh;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.score-volcano {
+  font-size: 3.4vh;
+}
+
+/* Sixteen animals make eight rows of two. At 6.2vh a row, the whole board is about 62vh tall. */
+.score-chips {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0.9vh;
+}
+
+.score-chip {
+  position: relative;
+  display: grid;
+  width: 6.2vh;
+  height: 6.2vh;
+  padding: 0;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  /* A soft sky tint, not white, so pale animals (the fliers) stand out from the chip. */
+  background: #bfe0ee;
+  box-shadow: var(--shadow-small);
+  font: inherit;
+  font-size: 3.4vh;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  /* Not tappable until it is half faded in (the board itself ignores taps, so it cannot do this for them). */
+  animation: tap-in 0.2s both;
+}
+
+.score-chip img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* Taps belong to the chip. */
+  pointer-events: none;
+}
+
+/* The Quetzalcoatlus is nearly white, so its chip is a deeper blue. */
+.score-chip[data-animal='quetzalcoatlus'] {
+  background: #8fc3dc;
+}
+
+/* Finished: the picture stays whole, with a small tick badge on the lower right of the rim, off the animal. */
+.score-chip.done {
+  box-shadow:
+    0 0 0 0.35vh #2fa84f,
+    0 0.6vh 0 0.35vh rgb(0 0 0 / 0.14);
+}
+
+.score-check {
+  position: absolute;
+  right: -0.7vh;
+  bottom: -0.9vh;
+  display: grid;
+  width: 2.6vh;
+  height: 2.6vh;
+  place-items: center;
+  border-radius: 50%;
+  background: #2fa84f;
+  box-shadow: 0 0 0 0.3vh #fff;
+  font-size: 1.7vh;
+  line-height: 1;
+  color: #fff;
+  pointer-events: none;
+}
+
+/* The one to visit next. */
+.score-chip.suggested {
+  background: #ffe27a;
+  box-shadow:
+    0 0 0 0.5vh #ffb81c,
+    0 0.6vh 0 0.5vh rgb(0 0 0 / 0.14);
+  animation:
+    score-pulse 1s ease-in-out infinite,
+    tap-in 0.2s both;
+}
+
+@keyframes tap-in {
+  from {
+    pointer-events: none;
+  }
+}
+
+@keyframes score-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}

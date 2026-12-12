@@ -6,6 +6,7 @@ import { SpeakerButton } from '../SpeakerButton'
 import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
 import { useTyping } from '../useTyping'
+import './style.css'
 
 // "Type it": the dinosaur asks for a short word or a number, shown on a card as a picture (for a
 // word) and faint letters to copy. The player types them in order on the real keyboard. Each right
@@ -65,7 +66,7 @@ function TypeIt({ dinosaur, question, locked, onRight }: QuestionProps<TypeQuest
   return (
     <div className="choices" data-type={text.toUpperCase()}>
       <SpeakerButton disabled={locked || done} onClick={() => say(dinosaur, question.ask)} />
-      <div className="type-card" data-word={text}>
+      <div className="card-shell type-card" data-word={text}>
         {picture && <img className="type-picture" src={picture} alt="" draggable={false} />}
         <div className="slots">
           {[...text].map((letter, i) => (

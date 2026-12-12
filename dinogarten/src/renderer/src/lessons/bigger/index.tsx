@@ -150,7 +150,7 @@ function Bigger({ dinosaur, question, locked, onRight }: QuestionProps<BiggerQue
         return (
           <button
             key={place}
-            className={`tile tile-${place % 3} bigger-tile ${question.layout === 'frame' ? 'wide' : ''} ${tries.stateOf(place, isRight)}`}
+            className={`card-shell tile tile-${place % 3} bigger-tile ${question.layout === 'frame' ? 'wide' : ''} ${tries.stateOf(place, isRight)}`}
             data-right={isRight ? 'true' : undefined}
             // A wrong tile stays tappable until the right one glows, so two wrong taps are possible even with two tiles.
             // That is not what `tries.isOut` says (it shuts each wrong tile once tried), so this lesson spells it out.

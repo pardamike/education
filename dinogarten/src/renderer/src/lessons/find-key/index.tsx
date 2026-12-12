@@ -6,6 +6,7 @@ import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
 import { useTries } from '../useTries'
 import { useFlash } from '../useTyping'
+import './style.css'
 
 // "Find the key": the dinosaur asks for one letter or number, shown on a big card, and the player
 // presses it on the real keyboard. A picture of the keyboard shows what was pressed. A wrong key
@@ -74,7 +75,7 @@ function FindKey({ dinosaur, question, locked, onRight }: QuestionProps<KeyQuest
   return (
     <div className="choices" data-type={key}>
       <SpeakerButton disabled={locked} onClick={() => say(dinosaur, question.ask)} />
-      <div className="key-card" data-target={key}>
+      <div className="card-shell key-card" data-target={key}>
         {key}
         {isLetter && <span className="key-small">{key.toLowerCase()}</span>}
       </div>

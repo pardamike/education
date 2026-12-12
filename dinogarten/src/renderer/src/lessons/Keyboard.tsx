@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { StarBurst } from './StarBurst'
+import './Keyboard.css'
 
 // A picture of a real keyboard: the number row and the three letter rows, staggered like the real
 // thing. It listens to the real keyboard too, so pressing a key and clicking it are the same.
