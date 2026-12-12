@@ -1,0 +1,11 @@
+{
+  "name": "dinogarten-drive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "drive": "node drive.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}

@@ -23,6 +23,10 @@ Other commands: `pnpm build` makes a production build in `out/`, `pnpm start` ru
 
 `pnpm dist` makes an installer in `release/` for the computer you run it on: `Dinogarten-mac.dmg` on a Mac, `Dinogarten-windows.exe` on Windows. The settings are in `electron-builder.yml` and the app icon is `build/icon.png`. To get both without owning both kinds of computer, run the "Installers" workflow from the repo's Actions tab on GitHub; the two files appear at the bottom of the finished run. The installers are not signed, so Mac and Windows warn about an unknown developer the first time the game is opened.
 
+## Privacy
+
+The game never uses the internet. Nothing is sent anywhere, and nothing is downloaded while you play. The game also blocks network requests itself, in `src/main/index.ts`, so a mistake could not quietly change that.
+
 ## Add a dinosaur
 
 Every folder in `content/dinos/` is a dinosaur. Add a folder and it appears in the world; no code changes.

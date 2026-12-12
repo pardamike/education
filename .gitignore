@@ -8,3 +8,7 @@ dinogarten/tools/voices/samples/
 
 # Installers built by pnpm dist
 dinogarten/release/
+
+# Throwaway save folders and screenshots from the test driver
+dinogarten/tools/drive/.data/
+dinogarten/tools/drive/.shots/

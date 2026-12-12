@@ -238,6 +238,7 @@ export class World {
     window.dinogarten = {
       world: this,
       walkTo: (x, z) => this.walkTo(x, z),
+      meet: (id) => this.meetForTest(id),
       state: () => ({
         loaded: this.player !== null,
         walking: this.target !== null,
@@ -247,6 +248,23 @@ export class World {
         hunt: this.hunt?.locked ? this.hunt.state() : null
       })
     }
+  }
+
+  /**
+   * Test hook: stands the player just beside a land animal so the ordinary meeting starts by itself.
+   * Swimmers and fliers are not handled yet: they have no reach and are not met by standing beside them.
+   * Returns false when there is no such animal or it cannot be met this way.
+   */
+  private meetForTest(id: string): boolean {
+    const neighbour = this.neighbours.find((n) => n.id === id)
+    if (!neighbour || !this.player || neighbour.reach <= 0) return false
+    if (this.meeting) this.endMeeting()
+    this.stopWalking()
+    const spot = neighbour.dino.root.position
+    this.player.root.position.set(spot.x, 0, spot.z + neighbour.reach * 0.85)
+    neighbour.greeted = false
+    this.secondsStanding = 0
+    return true
   }
 
   /** Loads the player and every dinosaur in content/dinos, then puts them in the world. */
@@ -802,6 +820,7 @@ declare global {
     dinogarten?: {
       world: World
       walkTo(x: number, z: number): void
+      meet(id: string): boolean
       state(): { loaded: boolean; walking: boolean; x: number; z: number; meeting: string | null; hunt: HuntState | null }
     }
   }
