@@ -144,7 +144,9 @@ The pictures on cards are `content/pictures/<word>.svg` (see [CREDITS.md](CREDIT
 2. Give the animal a `lesson` in its `dino.json`: the same `type` and five `levels`, in the shape `Level` describes.
 3. Make its spoken lines (see [Voices](#voices)): `tools/voices/lessons/<type>.mjs` lists the lines the kind needs, given the lesson's levels. Every question's `yes` and the lines its `Question` says must be clips of the animal.
 
-No shared file needs an edit. The animal then shows up on the scoreboard by itself.
+4. Mark the right answer in the page, so the play-through test (`pnpm smoke` in `tools/drive`) can play the game: `data-right` on the element to click or pop (`Tiles` already does it), and `data-type="CAT"` on the question's `.choices` for anything typed on the keyboard (a word, a number, a key, a name). A game that needs several actions first, like touching each egg (`data-egg`) before the tiles come out, says so in a comment, and gets a line in the `HOW` table at the top of `tools/drive/smoke.mjs`.
+
+No shared game file needs an edit. The animal then shows up on the scoreboard by itself.
 
 ## Voices
 

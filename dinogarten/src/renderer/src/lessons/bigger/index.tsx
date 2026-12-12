@@ -167,7 +167,7 @@ function Bigger({ dinosaur, question, locked, onRight }: QuestionProps<BiggerQue
           <button
             key={place}
             className={`tile tile-${place % 3} bigger-tile ${question.layout === 'frame' ? 'wide' : ''} ${state}`}
-            data-answer={isRight ? 'right' : 'wrong'}
+            data-right={isRight ? 'true' : undefined}
             // A wrong tile stays tappable until the right one glows, so two wrong taps are possible even with two tiles.
             disabled={found || (!isRight && wrongs >= 2)}
             onClick={() => void pick(place)}

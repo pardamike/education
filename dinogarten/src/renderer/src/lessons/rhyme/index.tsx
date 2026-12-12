@@ -167,7 +167,7 @@ function Rhyme({ dinosaur, question, locked, onRight }: QuestionProps<Question>)
             key={choice}
             className={`tile picture tile-${place % 3} ${lit === choice ? 'lit' : ''} ${state}`}
             data-choice={choice}
-            data-right={isRight ? 'yes' : 'no'}
+            data-right={isRight ? 'true' : undefined}
             disabled={!isRight && (tried.includes(choice) || found)}
             onClick={() => void pick(choice)}
           >

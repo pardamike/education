@@ -167,7 +167,7 @@ function BubblesQuestion({ dinosaur, question, locked, onRight }: QuestionProps<
                 className={`bubble ${state}`}
                 data-colour={thing.colour}
                 data-shape={thing.shape}
-                data-right={isRight ? 'yes' : 'no'}
+                data-right={isRight ? 'true' : undefined}
                 disabled={popped || tried.includes(i)}
                 aria-label={`${thing.colour} ${thing.shape}`}
                 onClick={() => pick(i)}

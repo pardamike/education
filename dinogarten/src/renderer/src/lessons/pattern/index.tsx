@@ -157,7 +157,7 @@ function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<Patt
                 key={key(plate)}
                 className={`tile pattern-tile tile-${place % 3} ${state}`}
                 data-choice={key(plate)}
-                data-right={isRight ? 'yes' : 'no'}
+                data-right={isRight ? 'true' : undefined}
                 disabled={locked || (!isRight && (tried.includes(place) || found))}
                 onClick={() => void pick(place)}
               >
