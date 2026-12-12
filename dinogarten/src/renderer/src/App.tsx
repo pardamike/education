@@ -1,22 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { isFinished, lessonAnimals, unfinishedIds } from './animals'
+import { finishedIds, lessonAnimals, unfinishedIds } from './animals'
+import { Egg } from './Egg'
+import { ErrorBoundary } from './ErrorBoundary'
 import { HuntStrip } from './HuntStrip'
-import { LEVELS } from './lessons/types'
 import { MeetingCard } from './MeetingCard'
-import { Egg, PlayerPicker } from './PlayerPicker'
-import { COLOURS, freshProgress, loadPlayers, savePlayers, type Player } from './players'
+import { PlayerPicker } from './PlayerPicker'
+import { COLOURS, type Player } from './players'
 import { Scoreboard } from './Scoreboard'
+import { usePlayers } from './usePlayers'
 import { say } from './voice'
 import { WinScreen } from './WinScreen'
 import type { HuntView } from './world/Hunt'
 import { World, type Meeting } from './world/World'
 
+// The wiring between the world (the 3D scene) and the screens on top of it. The rules for how a player
+// moves on (turns, levels, winning) are in usePlayers.ts; the dinosaurs' lessons are in lessons/.
+
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const worldRef = useRef<World | null>(null)
+  const { players, playing, pick, changePlayers, current, saveTurn, foundLetter, finishLevel, playAgain } = usePlayers()
   const [meeting, setMeeting] = useState<Meeting | null>(null)
-  /** The meeting whose card was put away for the level celebration (by its `visit`), though the animal is still there. */
+  /** The meeting whose card was put away (for the level celebration, or because its lesson failed), though the animal is still there. */
   const [closedVisit, setClosedVisit] = useState<number | null>(null)
   /** The letters of the ABC hunt going on, or null. */
   const [hunt, setHunt] = useState<HuntView | null>(null)
@@ -24,42 +30,22 @@ export function App() {
   const [questionUp, setQuestionUp] = useState(false)
   /** True while the volcano show or the win party plays. */
   const [showing, setShowing] = useState(false)
-  /** Everyone who has played on this computer. Null until the save file has been read. */
-  const [players, setPlayers] = useState<Player[] | null>(null)
-  /** Who is playing now. Nobody, while the player picker is up. */
-  const [playingId, setPlayingId] = useState<string | null>(null)
   /** The animal the player has been told to visit next, pulsing on the scoreboard. */
   const [suggested, setSuggested] = useState<string | null>(null)
   /** Each animal's picture for the scoreboard, drawn by the world once it has loaded. Null until then. */
   const [portraits, setPortraits] = useState<Record<string, string> | null>(null)
-  const playing = players?.find((player) => player.id === playingId) ?? null
+  /**
+   * The player as they were when the level was finished, while the show plays. The new level is saved before
+   * the show starts, but the screen keeps the old level and its ticks until the show is over.
+   */
+  const [held, setHeld] = useState<Player | null>(null)
+  const shown = held && held.id === playing?.id ? held : playing
 
-  // The saving and the speaking happen long after the render that started them, so they read the latest from here.
-  const playersRef = useRef<Player[] | null>(null)
-  const playingIdRef = useRef<string | null>(null)
+  // The speaking happens long after the render that started it, so it reads the latest from here.
   const meetingRef = useRef<Meeting | null>(null)
-  playingIdRef.current = playingId
   meetingRef.current = meeting
   /** True while a level celebration is going on, so it never starts twice. */
   const celebrating = useRef(false)
-
-  const changePlayers = (changed: Player[]): void => {
-    playersRef.current = changed
-    setPlayers(changed)
-    savePlayers(changed)
-  }
-
-  /** Changes the player who is playing, saves at once, and gives back the new version. */
-  const edit = (change: (player: Player) => Player): Player | null => {
-    const all = playersRef.current
-    const current = all?.find((player) => player.id === playingIdRef.current)
-    if (!all || !current) return null
-    const changed = change(current)
-    changePlayers(all.map((player) => (player === current ? changed : player)))
-    return changed
-  }
-
-  const current = (): Player | null => playersRef.current?.find((player) => player.id === playingIdRef.current) ?? null
 
   useEffect(() => {
     const world = new World(canvasRef.current!)
@@ -81,27 +67,15 @@ export function App() {
     return () => world.dispose()
   }, [])
 
-  useEffect(() => {
-    void loadPlayers().then((loaded) => {
-      playersRef.current = loaded
-      setPlayers(loaded)
-    })
-  }, [])
-
   // The world waits while the picker or the win screen is up, and the little T. rex wears the colours of whoever is playing.
-  const colour = playing?.colour
-  const won = playing?.won ?? false
+  const colour = shown?.colour
+  const won = shown?.won ?? false
   useEffect(() => {
     if (colour && !won) worldRef.current?.play(COLOURS[colour])
     else worldRef.current?.pause()
-  }, [playingId, colour, won])
+  }, [shown?.id, colour, won])
 
-  /** One more turn of an animal's lesson is done. */
-  const saveTurn = (animal: string, done: number): void => {
-    edit((player) => ({ ...player, turns: { ...player.turns, [animal]: Math.max(player.turns[animal] ?? 0, done) } }))
-  }
-
-  /** The level is finished: the celebration plays while the animal says what is happening, and then the level goes up. */
+  /** The level is finished: it is saved at once, then the celebration plays while the animal says what is happening. */
   const celebrate = async (speaker: string): Promise<void> => {
     const world = worldRef.current
     const player = current()
@@ -109,18 +83,19 @@ export function App() {
     celebrating.current = true
     try {
       // The card goes away first, so putting it away cannot cut off the line that follows.
-      flushSync(() => setClosedVisit(meetingRef.current?.visit ?? null))
+      flushSync(() => {
+        setClosedVisit(meetingRef.current?.visit ?? null)
+        setHeld(player)
+      })
       setSuggested(null)
-      if (player.level < LEVELS) {
-        const next = player.level + 1
-        await Promise.all([world.celebrateLevel(next), say(speaker, `level-${next}`)])
-        edit((now) => ({ ...now, level: next, turns: {} }))
-      } else {
-        await Promise.all([world.celebrateWin(), say(speaker, 'won')])
-        edit((now) => ({ ...now, won: true }))
-      }
+      const next = finishLevel(player.id)
+      if (next === null) return
+      await Promise.all(
+        next === 'won' ? [world.celebrateWin(), say(speaker, 'won')] : [world.celebrateLevel(next), say(speaker, `level-${next}`)]
+      )
     } finally {
       celebrating.current = false
+      setHeld(null)
     }
   }
 
@@ -139,58 +114,66 @@ export function App() {
     if (await say(speaker, 'everyone')) await celebrate(speaker)
   }
 
-  // The hunt reports long after the render that started it, so the world is handed the latest of these each time.
+  /** A lesson threw while it was drawn: its card is put away, and the player can walk on and meet the others. */
+  const lessonFailed = (failed: Meeting, error: unknown): void => {
+    console.error(`The lesson of ${failed.id} failed, so its card was closed:`, error)
+    setClosedVisit(failed.visit)
+    setQuestionUp(false)
+  }
+
+  // The hunt reports long after the render that started it. These only read what is kept in refs, so once is enough.
   useEffect(() => {
     const world = worldRef.current
     if (!world) return
-    world.onHuntFound = (animal) => saveTurn(animal, (current()?.turns[animal] ?? 0) + 1)
+    world.onHuntFound = foundLetter
     world.onHuntDone = (animal) => void sayNext(animal)
-  })
+  }, [])
 
-  const playAgain = (): void => {
+  const startOver = (): void => {
     setSuggested(null)
-    edit((player) => ({ ...player, ...freshProgress() }))
+    playAgain()
   }
 
   return (
     <>
       <canvas ref={canvasRef} className="world" />
       {/* The key makes each meeting start afresh, even with the same dinosaur as last time. */}
-      {playing && meeting && meeting.visit !== closedVisit && (
-        <MeetingCard
-          key={meeting.visit}
-          meeting={meeting}
-          playerId={playing.id}
-          playerName={playing.name}
-          level={playing.level}
-          turns={playing.turns[meeting.id] ?? 0}
-          onCheer={() => worldRef.current?.cheer()}
-          onTurn={(done) => saveTurn(meeting.id, done)}
-          onSayNext={sayNext}
-          onQuestion={setQuestionUp}
-          onHunt={(letters) => worldRef.current?.startHunt({ id: meeting.id, letters })}
-        />
+      {shown && meeting && meeting.visit !== closedVisit && (
+        <ErrorBoundary key={meeting.visit} onError={(error) => lessonFailed(meeting, error)}>
+          <MeetingCard
+            meeting={meeting}
+            playerId={shown.id}
+            playerName={shown.name}
+            level={shown.level}
+            turns={shown.turns[meeting.id] ?? 0}
+            onCheer={() => worldRef.current?.cheer()}
+            onTurn={(done) => saveTurn(meeting.id, done)}
+            onSayNext={sayNext}
+            onQuestion={setQuestionUp}
+            onHunt={(letters) => worldRef.current?.startHunt({ id: meeting.id, letters })}
+          />
+        </ErrorBoundary>
       )}
-      {playing && hunt && <HuntStrip hunt={hunt} onStop={() => worldRef.current?.stopHunt()} />}
-      {playing && !won && !questionUp && (
+      {shown && hunt && <HuntStrip hunt={hunt} onStop={() => worldRef.current?.stopHunt()} />}
+      {shown && !won && !questionUp && (
         <Scoreboard
           animals={lessonAnimals}
-          finished={lessonAnimals.filter((animal) => isFinished(playing, animal)).map((animal) => animal.id)}
+          finished={finishedIds(shown)}
           suggested={suggested}
-          level={playing.level}
+          level={shown.level}
           portraits={portraits}
           canAsk={() => !meeting && !hunt && !celebrating.current}
         />
       )}
-      {playing && !meeting && !won && !showing && (
-        <button className="whoami" aria-label="Change player" onClick={() => setPlayingId(null)}>
-          <Egg colour={playing.colour} />
-          <span>{playing.name}</span>
-          <span>Level {playing.level}</span>
+      {shown && !meeting && !won && !showing && (
+        <button className="whoami" aria-label="Change player" onClick={() => pick(null)}>
+          <Egg colour={shown.colour} />
+          <span>{shown.name}</span>
+          <span>Level {shown.level}</span>
         </button>
       )}
-      {playing && won && <WinScreen colour={playing.colour} onPlayAgain={playAgain} onChangePlayer={() => setPlayingId(null)} />}
-      {players && !playing && <PlayerPicker players={players} onPick={setPlayingId} onChange={changePlayers} />}
+      {shown && won && <WinScreen colour={shown.colour} onPlayAgain={startOver} onChangePlayer={() => pick(null)} />}
+      {players && !playing && <PlayerPicker players={players} onPick={pick} onChange={changePlayers} />}
     </>
   )
 }

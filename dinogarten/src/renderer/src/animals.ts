@@ -1,3 +1,4 @@
+import { lessonKind } from './lessons'
 import { LEVELS, TURNS, type Lesson } from './lessons/types'
 import type { Player } from './players'
 
@@ -45,7 +46,35 @@ export function isFinished(player: Player, animal: LessonAnimal): boolean {
   return (player.turns[animal.id] ?? 0) >= turnsNeeded(animal.lesson, player.level)
 }
 
+/** The animals whose lessons are finished at the player's level, as folder names. */
+export function finishedIds(player: Player): string[] {
+  return lessonAnimals.filter((animal) => isFinished(player, animal)).map((animal) => animal.id)
+}
+
 /** The animals whose lessons are not finished yet, as folder names. */
 export function unfinishedIds(player: Player): string[] {
   return lessonAnimals.filter((animal) => !isFinished(player, animal)).map((animal) => animal.id)
+}
+
+/**
+ * Run once at start: makes the questions of every animal's every level, the way a meeting will, and says in
+ * the console which animal and level cannot. A typo in a dino.json then shows up at launch, not in the
+ * middle of a lesson.
+ */
+export function checkLessons(): void {
+  for (const animal of lessonAnimals) {
+    for (let level = 1; level <= animal.lesson.levels.length; level++) {
+      try {
+        if (animal.lesson.type === HUNT) {
+          if (!huntLetters(animal.lesson, level)) throw new Error('the hunt has no letters')
+          continue
+        }
+        const kind = lessonKind(animal.lesson.type)
+        if (!kind) throw new Error(`no folder in lessons/ has the type "${animal.lesson.type}"`)
+        if (kind.questions(animal.lesson.levels[level - 1], TURNS, { playerName: 'Pip' }).length === 0) throw new Error('it makes no questions')
+      } catch (error) {
+        console.error(`Lesson problem: ${animal.name} (${animal.id}), level ${level}:`, error instanceof Error ? error.message : error)
+      }
+    }
+  }
 }

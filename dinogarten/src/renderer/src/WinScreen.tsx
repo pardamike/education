@@ -1,4 +1,4 @@
-import { Egg } from './PlayerPicker'
+import { Egg } from './Egg'
 import type { ColourName } from './players'
 
 // Stays up over the world once a player has finished level 5. It needs no reading: a big trophy, a
