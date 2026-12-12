@@ -50,8 +50,6 @@ if (options.player && !options.keep) {
     id: "drive-" + options.player.toLowerCase(),
     name: options.player,
     colour: "green",
-    // Before wave 1: stars is what the game reads (one per finished turn). After: level, turns and won.
-    stars: { ...turns },
     level: Number(options.level ?? 1),
     turns,
     won: Boolean(options.won)
@@ -133,7 +131,7 @@ try {
         break;
       case "meet": {
         const found = await page.evaluate((id) => window.dinogarten.meet(id), value);
-        if (!found) throw new Error(`cannot meet ${value} (unknown, or not a land animal yet)`);
+        if (!found) throw new Error(`cannot meet ${value} (no such animal, no player yet, or a show is playing)`);
         await page.waitForFunction((id) => window.dinogarten.state().meeting === id, value, { timeout: 15000 });
         break;
       }

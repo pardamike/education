@@ -1,6 +1,5 @@
 // Lines for the "find-key" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ lesson, name, letters, NUMBERS }) {
   const lines = [];
   // Every key any level can ask for, as letters and digits.
   const keys = [...new Set(lesson.levels.flatMap((level) => level.keys.split("")))];

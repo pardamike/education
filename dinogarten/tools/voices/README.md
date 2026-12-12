@@ -38,7 +38,12 @@ voice and speed did not change, so it finishes in a fraction of a second.
 | `ask`, `yes-S`, ... | `letter-sound`: "What letter makes this sound?", then a "yes" for each letter any level can ask: "Yes! The letter S makes that sound." The sound itself is a recording from `content/sounds/` |
 | `follow`, `thanks`, `seek-B`, `found-B`, ... | `abc-hunt`: "Let's go on an ABC hunt! Follow us!" and "Thank you! We found them all!", then for each letter any level hides "The letter B is hiding near here! Can you find it?" and "You found the letter B!" |
 | `A`, `B`, ..., `0`, `1`, ..., `9` | `type-it`: the name of each letter used by any word ("A!") and of each digit ("Seven!"), said as the key is typed |
-
+| `ask-bigger`, `yes-bigger`, ... | `bigger`: a pair for each wording any level asks (`bigger`, `smaller`, `biggest`, `smallest`, `more`, `fewer`): "Which one is bigger?" and "Yes! That one is bigger!" |
+| `pop`, `ask-red-circle`, `ask-red`, `ask-circle`, ... | `bubbles`: "Pop! You got it!", then one ask for each question any level can make. "Can you pop the red circle?" when a level mixes colours and shapes, "Can you pop the red bubble?" for colours alone, "Can you pop the circle?" for shapes alone |
+| `ask`, `yes` | `pattern`: "Look at my pattern. What comes next?" and "Yes! That is what comes next!", the same for every question |
+| `ask`, `yes-sh`, `ask-picture`, `say-ship`, `yes-ship`, ... | `pair-sound`: "What letters make this sound?" and "Yes! S and H make that sound." for each pair any level asks. For a level of pictures: "Which one starts with this sound?", "The ship." as each picture lights up, and "Yes! Ship starts with that sound." for each right word. The sound itself is a recording from `content/sounds/` |
+| `word-cat`, `ask-cat`, `yes-cat-hat`, ... | `rhyme`: each word said by name ("Cat."), "What rhymes with cat?" for each word in a family, and "Yes! Cat, hat. They rhyme!" for each ordered pair within a family |
+| `ask`, `yes`, `A`, `B`, ..., `Z` | `type-name`: "Can you write your name?", "Yes! You wrote your name!", and each letter said as it is typed ("A!"). The player's name is never spoken |
 | `finished` | every animal: "You already finished my lesson!" |
 | `visit-<id>` | every animal, one for each other animal: "Go and visit the Triceratops!" (the Microraptors are a flock: "Go and visit the Microraptors!"). A name is said as its own `name` clip says it, so `pronunciations.json` applies inside these lines too |
 | `everyone` | every animal: "You visited everyone! Look at the volcano!" |

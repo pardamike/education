@@ -1,6 +1,5 @@
 // Lines for the "first-sound" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ lesson, name, capital }) {
   const lines = [];
   // Every word any level can ask about. The letter is said by name, as in "the letter S".
   const words = [...new Set(lesson.levels.flatMap((level) => level.words ?? []))];

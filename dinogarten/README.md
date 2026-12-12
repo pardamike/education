@@ -91,6 +91,7 @@ Each kind of lesson is one folder in `src/renderer/src/lessons/`, found automati
 ```
 lessons/
   find-letter/index.tsx     one folder per kind: index.tsx is the kind (and may bring style.css and more files)
+  first-sound/SoundItOut.tsx   an example of a kind with more than index.tsx
   ...
   index.ts                  the registry: finds every <type>/index.tsx
   Round.tsx                 plays a run of turns for any kind (dots, "yes!", saving, "done")
@@ -158,7 +159,7 @@ pnpm install    # once. It is big: about 450 MB of tools, plus a 92 MB model on 
 pnpm make
 ```
 
-Each dinosaur's `dino.json` picks its voice and how fast it talks, under `voice`. How to change a line, or fix how a name is said, is in [tools/voices/README.md](tools/voices/README.md).
+Each dinosaur's `dino.json` picks its voice and how fast it talks, under `voice`. The lines each kind of lesson needs are listed in `tools/voices/lessons/<type>.mjs`, and `pnpm check` listens to the clips to catch misheard ones. How to change a line, add a kind, or fix how a name is said, is in [tools/voices/README.md](tools/voices/README.md).
 
 ## How it is built
 

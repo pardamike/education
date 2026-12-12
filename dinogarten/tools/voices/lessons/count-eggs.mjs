@@ -1,6 +1,5 @@
 // Lines for the "count-eggs" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ numbers, NUMBERS, capital }) {
   const lines = [];
   // One clip for each number said while counting: 1.ogg says "One!", 2.ogg says "Two!", and so on.
   for (let n = 1; n <= numbers[numbers.length - 1]; n++) lines.push([String(n), `${capital(NUMBERS[n])}!`, 1]);

@@ -1,5 +1,4 @@
 // Lines for the "bubbles" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
 export default function lines({ lesson }) {
   const lines = [["pop", "Pop! You got it!", 1]];
   const seen = new Set();

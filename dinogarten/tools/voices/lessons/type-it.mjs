@@ -1,6 +1,5 @@
 // Lines for the "type-it" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ lesson, name, letters, numbers, NUMBERS, capital }) {
   const lines = [];
   // The words and the numbers any level can ask for. The letters and digits are spelled out by name.
   const words = [...new Set(lesson.levels.flatMap((level) => level.words ?? []))];

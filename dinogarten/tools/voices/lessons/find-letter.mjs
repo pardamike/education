@@ -1,6 +1,5 @@
 // Lines for the "find-letter" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ name, ipa, letters }) {
   const lines = [];
   for (const L of letters) {
     // The letter the dinosaur's name starts with also says so.

@@ -1,7 +1,6 @@
 // Lines for the "pair-sound" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
 // The sound itself is never spoken: the recordings sh, ch and wh in content/sounds/ carry it.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ lesson, name, letters, capital }) {
   const lines = [];
   const pairs = [...new Set(lesson.levels.flatMap((level) => level.pairs ?? []))];
   if (pairs.length > 0) lines.push(["ask", "What letters make this sound?", 1]);
