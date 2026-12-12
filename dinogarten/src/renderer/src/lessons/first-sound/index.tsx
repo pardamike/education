@@ -1,5 +1,5 @@
 import { PickTile } from '../PickTile'
-import { pickSome, shuffled } from '../random'
+import { pickSome, pickVaried } from '../random'
 import type { PickQuestion } from '../questions'
 import { twoOthers } from '../sameSound'
 import { defineLesson, type QuestionProps } from '../types'
@@ -41,13 +41,7 @@ export default defineLesson<Level, Question>({
     const first = (word: string): string => word[0]!.toUpperCase()
     const letters = [...new Set(level.words.map(first))]
     // Words with a new first letter come first, and the rest only fill in if the level has too few letters.
-    const chosen: string[] = []
-    for (const word of shuffled(level.words)) {
-      if (chosen.length < count && !chosen.some((other) => first(other) === first(word))) chosen.push(word)
-    }
-    for (const word of shuffled(level.words)) {
-      if (chosen.length < count && !chosen.includes(word)) chosen.push(word)
-    }
+    const chosen = pickVaried(level.words, count, first)
     return chosen.map((word): PickQuestion => {
       const letter = first(word)
       return {

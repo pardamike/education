@@ -22,7 +22,6 @@ export default defineLesson<Level, PickQuestion>({
     // Capital and small together, because the small one is what he will meet in books.
     const shown = (letter: string): string => letter + letter.toLowerCase()
     return pickSome(letters, count).map((letter) => ({
-      kind: 'pick',
       right: shown(letter),
       others: twoOthers(letters, letter).map(shown),
       ask: 'ask',
