@@ -14,6 +14,10 @@ import { drawPortraits } from './portraits'
 import { Ripples } from './ripples'
 import { buildScenery, SKY_COLOR, type Obstacle } from './scenery'
 import { SeeThrough } from './seeThrough'
+import { PixelRatioGovernor } from './pixelRatio'
+import { SunShadow } from './sunShadow'
+import { viewClear } from './plants'
+import { warmUp } from './warmUp'
 import { installTestHooks } from './testHooks'
 
 /** One dinosaur you can meet. This is the shape of content/dinos/<id>/dino.json. */
@@ -83,7 +87,16 @@ const SWIMMING_SPEED = 0.85
 /** The colour of the water when the camera is under it. */
 const DEEP_COLOR = new THREE.Color('#2a7fae')
 const SKY = new THREE.Color(SKY_COLOR)
-const SUN_OFFSET = new THREE.Vector3(-10, 24, 14)
+/**
+ * What the camera sees: nothing is nearer than half a unit, and the fog has swallowed everything by 430.
+ * Tight planes keep the depth buffer's steps small, so patches of ground lying a hair apart do not flicker.
+ */
+const CAMERA_NEAR = 0.4
+const CAMERA_FAR = 500
+/** How many texels wide the sun's shadow map is. */
+const SHADOW_MAP_SIZE = 3072
+/** While the picker or the win screen is up the world only needs drawing this often, in milliseconds. */
+const IDLE_FRAME_MS = 125
 /** A waiting dinosaur turns to watch the player inside this distance. */
 const NOTICE_DISTANCE = 9
 
@@ -108,8 +121,12 @@ export interface Neighbour {
 
 export class World {
   private readonly renderer: THREE.WebGLRenderer
+  /** Sets how sharp the picture is, and eases it off if the machine cannot keep up. */
+  private readonly pixelRatio: PixelRatioGovernor
+  /** Keeps the sun's shadow square over what the camera shows. */
+  private readonly sunShadow: SunShadow
   private readonly scene = new THREE.Scene()
-  private readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900)
+  private readonly camera = new THREE.PerspectiveCamera(50, 1, CAMERA_NEAR, CAMERA_FAR)
   private readonly sun = new THREE.DirectionalLight('#fff3d6', 2.4)
   private readonly skyLight = new THREE.HemisphereLight('#ffffff', '#9ccf7a', 1.5)
   private readonly fog = new THREE.Fog(SKY_COLOR, 90, 430)
@@ -176,24 +193,22 @@ export class World {
   private readonly lastProgressAt = new THREE.Vector3()
   private secondsWithoutProgress = 0
   private lastFrameMs = 0
+  /** True when the next frame must run and draw even though nobody is playing (the first one, after a resize, on resuming). */
+  private drawNext = true
+  /** True until every shader has been compiled, which happens in the first frame after the world has loaded. */
+  private needsWarmUp = true
   private disposed = false
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    this.pixelRatio = new PixelRatioGovernor(this.renderer, window.devicePixelRatio)
     this.renderer.shadowMap.enabled = true
 
     this.scene.background = this.background
     this.scene.fog = this.fog
 
     this.scene.add(this.skyLight)
-    this.sun.castShadow = true
-    this.sun.shadow.mapSize.set(2048, 2048)
-    this.sun.shadow.camera.left = this.sun.shadow.camera.bottom = -26
-    this.sun.shadow.camera.right = this.sun.shadow.camera.top = 26
-    this.sun.shadow.camera.near = 1
-    this.sun.shadow.camera.far = 90
-    this.sun.shadow.normalBias = 0.04
+    this.sunShadow = new SunShadow(this.sun, SHADOW_MAP_SIZE)
     this.scene.add(this.sun, this.sun.target)
 
     const onTheGround = Object.values(definitions).filter((definition) => !definition.flies)
@@ -392,6 +407,7 @@ export class World {
     this.playerColours = colours
     this.wearColours()
     this.paused = false
+    this.drawNext = true
     // Whoever he is standing beside says hello again, in case somebody new has taken over.
     for (const neighbour of this.neighbours) neighbour.greeted = false
     this.secondsStanding = 0
@@ -643,10 +659,21 @@ export class World {
     this.renderer.setSize(width, height, false)
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
+    // Resizing blanks the canvas, so draw it again at once even if nobody is playing.
+    this.drawNext = true
   }
 
   private readonly frame = (timeMs: number): void => {
-    const deltaSeconds = Math.min((timeMs - this.lastFrameMs) / 1000, 0.05)
+    // With the picker or the win screen up nobody is playing, so the world behind only needs a look now and
+    // then. The frames in between do nothing at all, which saves the whole drawing cost.
+    const idle = this.paused && !this.show
+    if (idle && !this.drawNext && timeMs - this.lastFrameMs < IDLE_FRAME_MS) return
+    this.drawNext = false
+    if (idle) this.pixelRatio.rest()
+    // The change of sharpness, if one is due, happens now, before this frame is drawn, so it never shows as a blank.
+    else this.pixelRatio.tick(timeMs)
+    // A long step is fine while idle: the animals just move on by the time that really passed.
+    const deltaSeconds = Math.min((timeMs - this.lastFrameMs) / 1000, idle ? 0.2 : 0.05)
     this.lastFrameMs = timeMs
     this.timeSeconds = timeMs / 1000
     this.updateHunt(deltaSeconds)
@@ -668,8 +695,15 @@ export class World {
     if (this.player) {
       this.seeThrough.update(this.camera.position, this.player.root.position, deltaSeconds, this.meeting?.dino.root, this.meeting?.dino.root.position)
     }
+    this.clearTheView(deltaSeconds)
     this.tintForDepth(level, deltaSeconds)
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(timeMs / 160) * 0.15)
+    if (this.needsWarmUp && this.player) {
+      this.needsWarmUp = false
+      // Compiles every shader now, while the picker is up, instead of in the middle of the first dive or eruption.
+      const hidden = this.ripples.map(({ rings }) => rings.group)
+      warmUp(this.scene, hidden, (draw) => this.seeThrough.withAllDotted(draw), () => this.renderer.render(this.scene, this.camera))
+    }
     this.renderer.render(this.scene, this.camera)
   }
 
@@ -891,7 +925,27 @@ export class World {
 
   private placeCamera(amount: number, deltaSeconds: number): void {
     this.cameraRig.place(amount, deltaSeconds, this.player, this.meeting, this.show)
-    this.sun.position.copy(this.cameraRig.focus).add(SUN_OFFSET)
-    this.sun.target.position.copy(this.cameraRig.focus)
+    this.sunShadow.follow(this.camera, this.player?.root.position ?? this.cameraRig.focus)
+  }
+
+  /**
+   * In a meeting or a show the camera sits low and close, and plants near it can cross the animals.
+   * Hands the shaders of the plants where the camera and the two faces are, and eases the clearing in and out.
+   */
+  private clearTheView(deltaSeconds: number): void {
+    const wanted = this.meeting || this.show ? 1 : 0
+    viewClear.strength.value += (wanted - viewClear.strength.value) * (1 - Math.exp(-5 * deltaSeconds))
+    if (viewClear.strength.value < 0.001) {
+      viewClear.strength.value = 0
+      return
+    }
+    viewClear.camera.value.copy(this.camera.position)
+    const player = this.player?.root.position
+    if (!player) return
+    viewClear.aimA.value.set(player.x, player.y + 1, player.z)
+    const other = this.meeting?.dino
+    if (other) viewClear.aimB.value.set(other.root.position.x, other.root.position.y + other.height * 0.6, other.root.position.z)
+    // A show has nobody to meet. While the clearing fades out the second face is left where it was.
+    else if (wanted === 1) viewClear.aimB.value.copy(viewClear.aimA.value)
   }
 }

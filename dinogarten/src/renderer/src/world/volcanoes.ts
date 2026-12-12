@@ -43,24 +43,53 @@ const rock = new THREE.MeshLambertMaterial({ color: '#8d786c', flatShading: true
 const scorchedRock = new THREE.MeshLambertMaterial({ color: '#6a5852', flatShading: true })
 const snow = new THREE.MeshLambertMaterial({ color: '#f4f6fa', flatShading: true })
 const coldCrater = new THREE.MeshLambertMaterial({ color: '#4d4340' })
-const hotCrater = new THREE.MeshBasicMaterial({ color: '#ff8a3c', fog: false })
+/**
+ * What hot things do in the fog. In clear air lava glows through the haze, so it only gets half the fog the
+ * rock beside it does (it would otherwise look cut out and pasted on a hazy mountain, or vanish). Under water it
+ * gets the whole of it, since nothing glows through that much sea.
+ */
+const LAVA_FOG = /* glsl */ `
+  #ifdef USE_FOG
+    float fogFactor = smoothstep( fogNear, fogFar, vFogDepth ) * mix( 1.0, 0.5, smoothstep( 62.0, 430.0, fogFar ) );
+    gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+  #endif
+`
+
+/** Lets a basic material with fog switched on use the lava's share of it. */
+function glowsThroughFog<T extends THREE.Material>(material: T): T {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', LAVA_FOG)
+  }
+  material.customProgramCacheKey = () => 'lava-fog'
+  return material
+}
+
+const hotCrater = glowsThroughFog(new THREE.MeshBasicMaterial({ color: '#ff8a3c' }))
 
 /** Bright bands slide down the ribbon so the lava looks like it is flowing. */
 const lavaFlowMaterial = new THREE.ShaderMaterial({
-  uniforms: {
-    time: { value: 0 },
-    hot: { value: new THREE.Color('#ffe066') },
-    warm: { value: new THREE.Color('#ff6a1f') },
-    crust: { value: new THREE.Color('#c23a12') }
-  },
+  fog: true,
+  uniforms: THREE.UniformsUtils.merge([
+    THREE.UniformsLib['fog'],
+    {
+      time: { value: 0 },
+      hot: { value: new THREE.Color('#ffe066') },
+      warm: { value: new THREE.Color('#ff6a1f') },
+      crust: { value: new THREE.Color('#c23a12') }
+    }
+  ]),
   vertexShader: /* glsl */ `
+    #include <fog_pars_vertex>
     varying vec2 vUv;
     void main() {
       vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
     }
   `,
   fragmentShader: /* glsl */ `
+    #include <fog_pars_fragment>
     uniform float time;
     uniform vec3 hot;
     uniform vec3 warm;
@@ -72,6 +101,7 @@ const lavaFlowMaterial = new THREE.ShaderMaterial({
       vec3 color = mix(crust, mix(warm, hot, bands), middle);
       gl_FragColor = vec4(color, 1.0);
       #include <colorspace_fragment>
+      ${LAVA_FOG}
     }
   `,
   side: THREE.DoubleSide
@@ -208,7 +238,7 @@ class Volcano {
       this.group.add(lavaRiver(height, baseRadius, craterRadius, angle, randomBetween(0.5, 0.85)))
     }
 
-    this.lava = new Puffs(blobGeometry, new THREE.MeshBasicMaterial({ fog: false }), 70, {
+    this.lava = new Puffs(blobGeometry, glowsThroughFog(new THREE.MeshBasicMaterial()), 70, {
       gravity: GRAVITY,
       drift: new THREE.Vector3(),
       sizeAt: (life) => 1 - life * 0.5,

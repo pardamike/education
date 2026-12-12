@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { buildCoast, isCoast, WORLD_RADIUS } from './coast'
-import { fernFrond, scatter, swayingMaterial, type Placement } from './plants'
+import { clearsTheView, fernFrond, scatter, swayingMaterial, type Placement } from './plants'
 import { buildSeabed } from './seabed'
 import { buildVolcanoes } from './volcanoes'
 
@@ -116,8 +116,18 @@ function rock(random: () => number): THREE.Mesh {
   return mesh
 }
 
-function flatDisc(radius: number, color: string, height: number): THREE.Mesh {
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), paint(color))
+/**
+ * A flat disc lying on the ground. Discs overlap, and a hair of height is not enough to keep two apart
+ * for the depth buffer once they are far off, so each one is also pulled a step nearer the camera than the one
+ * before (`layer`), which keeps the order the same at any distance.
+ */
+function flatDisc(radius: number, color: string, height: number, layer: number): THREE.Mesh {
+  const material = paint(color).clone()
+  material.polygonOffset = true
+  material.polygonOffsetFactor = -1
+  material.polygonOffsetUnits = -2 * (layer + 1)
+  // Enough sides that the rim of a pond does not show its corners.
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, Math.max(48, Math.ceil(radius * 28))), material)
   disc.rotation.x = -Math.PI / 2
   disc.position.y = height
   disc.receiveShadow = true
@@ -170,7 +180,7 @@ export function buildScenery(keepClear: Obstacle[]): {
     const angle = random() * Math.PI * 2
     const distance = Math.sqrt(random()) * (WORLD_RADIUS + 10)
     const radius = 2 + random() * 5
-    const patch = flatDisc(radius, random() < 0.7 ? '#9bd974' : '#e9d9a1', 0.01 + i * 0.0005)
+    const patch = flatDisc(radius, random() < 0.7 ? '#9bd974' : '#e9d9a1', 0.01 + i * 0.0005, i)
     patch.position.x = Math.cos(angle) * distance
     patch.position.z = Math.sin(angle) * distance
     // Keep patches clear of the sand at the back of the beach.
@@ -179,8 +189,8 @@ export function buildScenery(keepClear: Obstacle[]): {
   }
 
   const pond: Obstacle = { x: -11, z: -9, r: 4.6 }
-  const shore = flatDisc(pond.r + 0.9, '#f0e0ac', 0.03)
-  const water = flatDisc(pond.r, '#68c4f2', 0.04)
+  const shore = flatDisc(pond.r + 0.9, '#f0e0ac', 0.03, 30)
+  const water = flatDisc(pond.r, '#68c4f2', 0.04, 31)
   shore.position.x = water.position.x = pond.x
   shore.position.z = water.position.z = pond.z
   group.add(shore, water)
@@ -306,7 +316,8 @@ export function buildScenery(keepClear: Obstacle[]): {
       shade: '#4f8f45'
     }))
   )
-  group.add(scatter(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 6), paint('#ffffff'), joints))
+  // The joints shrink away with their stalks when a stalk is in the way of the camera.
+  group.add(scatter(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 6), clearsTheView(paint('#ffffff').clone(), 'joints'), joints))
 
   const flowerColors = ['#ff8fb1', '#ffd447', '#ffffff', '#c59bff']
   for (let i = 0; i < 90; i++) {
@@ -318,6 +329,7 @@ export function buildScenery(keepClear: Obstacle[]): {
     const flower = part(blobGeometry, flowerColors[i % flowerColors.length]!, false)
     flower.scale.setScalar(0.14)
     flower.position.set(x, 0.14, z)
+    flower.receiveShadow = true
     group.add(flower)
   }
 

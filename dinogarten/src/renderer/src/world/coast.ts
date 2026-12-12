@@ -33,11 +33,19 @@ const smooth = (t: number): number => {
   return clamped * clamped * (3 - 2 * clamped)
 }
 
+/**
+ * How far the drop to the deep floor is pushed out or pulled in at a given x. Without it the edge of the
+ * shelf runs as one ruler-straight line right across the sea.
+ */
+function shelfShift(x: number): number {
+  return 3 * Math.sin(x * 0.065 + 0.6) + 1.4 * Math.sin(x * 0.17 + 2)
+}
+
 /** Height of the sea floor `out` units north of the shoreline, before any dunes. Zero or negative `out` is dry land. */
-function seaFloor(out: number): number {
+function seaFloor(out: number, x: number): number {
   if (out <= 0) return 0
   const shallows = -SEA.wadeDepth * smooth(out / SEA.wadeLength)
-  const drop = smooth((out - SEA.dropStart) / (SEA.dropEnd - SEA.dropStart))
+  const drop = smooth((out - SEA.dropStart - shelfShift(x)) / (SEA.dropEnd - SEA.dropStart))
   return shallows - (SEA.floorDepth - SEA.wadeDepth) * drop
 }
 
@@ -49,9 +57,10 @@ export function groundHeight(x: number, z: number): number {
   const out = shoreline(x) - z
   if (out <= 0) return 0
   const inPool = Math.exp(-(((x - POOL.x) / POOL.width) ** 2) - ((z - POOL.z) / POOL.length) ** 2)
-  // Out on the deep floor the sand rolls in long, low dunes.
+  // Out on the deep floor the sand rolls in long, low dunes. They start well before the edge of the shelf,
+  // so the edge is not a clean line against the flat sand.
   const dunes = 1.3 * Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09) + 0.6 * Math.sin(x * 0.23 + z * 0.17)
-  return seaFloor(out) - POOL.depth * inPool * Math.min(1, out / 2.5) + dunes * smooth((out - SEA.dropEnd + 8) / 10)
+  return seaFloor(out, x) - POOL.depth * inPool * Math.min(1, out / 2.5) + dunes * smooth((out - SEA.dropEnd + 14) / 14)
 }
 
 /** Height of the sea's surface. It rises and falls a touch, so the water's edge laps up and down the beach. */
@@ -128,9 +137,12 @@ function groundColor(out: number, target: THREE.Color): THREE.Color {
 /** One sheet of ground following the shoreline: the beach and, beyond it, the sloping sea floor. */
 function buildBeachAndSeaFloor(): THREE.Mesh {
   const columns: number[] = [-600, -300, -150, -90]
-  for (let x = -60; x <= 60; x += 1) columns.push(x)
+  // Finer round the inlet, where the water's edge bends sharply and would show as a polygon.
+  for (let x = -60; x <= 60; x += Math.abs(x - INLET.x) < 13 ? 0.5 : 1) columns.push(x)
   columns.push(90, 150, 300, 600)
-  const rows = [-11, -7, -3, 0, 1, 2, 3, 4.5, 6, 8, 10, 14, 18, 22]
+  const rows = [-11, -7, -3]
+  for (let out = 0; out <= 12; out += 0.5) rows.push(out)
+  rows.push(14, 16, 18, 20, 22)
   for (let out = 24; out <= 104; out += 2) rows.push(out)
   rows.push(116, 140, 200, 350, 600)
 
@@ -304,7 +316,8 @@ function shorelineRibbon(random: () => number, broken: boolean): THREE.BufferGeo
     const length = broken ? 5 + random() * 11 : 320
     const wobble = random() * Math.PI * 2
     const first = positions.length / 3
-    const steps = Math.ceil(length)
+    // Two steps a unit, so the ribbon follows the bend of the inlet smoothly.
+    const steps = Math.ceil(length * 2)
     for (let step = 0; step <= steps; step++) {
       const along = step / steps
       const px = x + along * length

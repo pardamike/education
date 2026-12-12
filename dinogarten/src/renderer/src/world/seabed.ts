@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { groundHeight, SEA, shoreline, waterLevel } from './coast'
-import { bladeShape, scatter, swayingMaterial, type Placement } from './plants'
+import { bladeShape, clearsTheView, scatter, swayingMaterial, type Placement } from './plants'
 import { Puffs } from './puffs'
 import type { Obstacle } from './scenery'
 
@@ -147,6 +147,40 @@ function fishShape(): THREE.BufferGeometry {
   return mergeGeometries([body, tail])
 }
 
+/**
+ * A bubble: nearly clear in the middle, with a bright rim and a small glint, the way a real one looks.
+ * It ignores the fog, which would turn a plain pale ball into a grey dot.
+ */
+function bubbleMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec3 bubbleNormal;
+      void main() {
+        mat4 model = modelViewMatrix;
+        #ifdef USE_INSTANCING
+          model = modelViewMatrix * instanceMatrix;
+        #endif
+        // Bubbles are scaled evenly, so the normal only needs turning, and the fragment shader tidies its length.
+        bubbleNormal = mat3(model) * normal;
+        gl_Position = projectionMatrix * model * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec3 bubbleNormal;
+      void main() {
+        vec3 n = normalize(bubbleNormal);
+        float rim = pow(1.0 - abs(n.z), 2.2);
+        float glint = smoothstep(0.93, 0.99, dot(n, normalize(vec3(-0.45, 0.65, 0.6))));
+        vec3 color = mix(vec3(0.72, 0.9, 1.0), vec3(1.0), max(rim, glint));
+        gl_FragColor = vec4(color, clamp(0.1 + 0.6 * rim + 0.7 * glint, 0.0, 0.9));
+        #include <colorspace_fragment>
+      }
+    `
+  })
+}
+
 export function buildSeabed(
   random: () => number,
   keepClear: Obstacle[]
@@ -249,8 +283,10 @@ export function buildSeabed(
       }
     }
   }
-  group.add(scatter(new THREE.CylinderGeometry(0.035, 0.055, 1, 5).translate(0, 0.5, 0), solid, stalks))
-  group.add(scatter(new THREE.SphereGeometry(1, 12, 9), solid, cups))
+  // The stalks and cups go with the crowns when a lily is in the way of the camera.
+  const lilyParts = clearsTheView(new THREE.MeshLambertMaterial(), 'lily')
+  group.add(scatter(new THREE.CylinderGeometry(0.035, 0.055, 1, 5).translate(0, 0.5, 0), lilyParts, stalks))
+  group.add(scatter(new THREE.SphereGeometry(1, 12, 9), lilyParts, cups))
   group.add(scatter(bladeShape(0.12, 4), swaying, crowns))
 
   // Rudist reefs: clusters of cone-shaped clams standing on their points. They built the reefs of this era.
@@ -327,7 +363,9 @@ export function buildSeabed(
       rotation: [-Math.PI / 2 + (random() - 0.5) * 0.4, random() * Math.PI * 2, 0]
     })
   }
-  group.add(scatter(coiledShell(), painted, emptyShells))
+  // These shrink away while the player stands in one (see `viewClear`), as the seagrass does.
+  const shellMaterial = clearsTheView(new THREE.MeshLambertMaterial({ vertexColors: true }), 'shells')
+  group.add(scatter(coiledShell(), shellMaterial, emptyShells))
 
   const urchins: Placement[] = []
   for (let i = 0; i < 30; i++) {
@@ -392,7 +430,7 @@ export function buildSeabed(
   // Bubbles: streams rising from vents in the sea floor, plus any the player blows.
   const bubbles = new Puffs(
     new THREE.SphereGeometry(1, 12, 9),
-    new THREE.MeshBasicMaterial({ color: '#e8f7ff', transparent: true, opacity: 0.55 }),
+    bubbleMaterial(),
     140,
     { gravity: 0, drift: new THREE.Vector3(), sizeAt: (life) => 0.7 + 0.6 * life }
   )
@@ -423,7 +461,9 @@ export function buildSeabed(
       ] as const) {
         animals.forEach((animal, i) => {
           const swing = Math.sin(timeSeconds * 0.12 + animal.phase)
-          const heading = Math.cos(timeSeconds * 0.12 + animal.phase) * animal.direction >= 0 ? 0 : Math.PI
+          // It faces the way it is going and comes about slowly, over a few seconds, instead of flipping at the turn.
+          const going = Math.cos(timeSeconds * 0.12 + animal.phase) * animal.direction
+          const heading = Math.PI * (1 - (Math.tanh(going * 6) + 1) / 2)
           placer.position.set(
             animal.x + swing * reach * animal.direction,
             animal.y + Math.sin(timeSeconds * 0.8 + animal.phase) * 0.35,
