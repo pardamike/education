@@ -1,6 +1,7 @@
 /* An egg in one of the player colours, on the picker, the corner button and the win screen. The nest of the counting lesson wears the same look. */
 
-.egg {
+.egg,
+.nest-egg {
   display: inline-block;
   box-sizing: border-box;
   width: var(--egg, 12vh);

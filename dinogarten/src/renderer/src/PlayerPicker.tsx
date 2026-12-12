@@ -115,7 +115,7 @@ export function PlayerPicker({
               <button className="play" data-player={player.name} onClick={() => onPick(player.id)}>
                 <Egg colour={player.colour} />
                 <span className="player-name">{player.name}</span>
-                <span className="player-stars">{player.won ? '🏆' : `Level ${player.level}`}</span>
+                <span className="player-level">{player.won ? '🏆' : `Level ${player.level}`}</span>
               </button>
               <button className="remove" aria-label={`Remove ${player.name}`} onClick={() => setRemoving(player.id)}>
                 ✕
@@ -127,7 +127,7 @@ export function PlayerPicker({
           <button className="play add" aria-label="New player" onClick={() => setAdding(true)}>
             <span className="plus">＋</span>
             <span className="player-name">New player</span>
-            <span className="player-stars"> </span>
+            <span className="player-level"> </span>
           </button>
         </div>
       </div>

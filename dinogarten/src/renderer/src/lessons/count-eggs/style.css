@@ -15,7 +15,7 @@
     padding 0.4s;
 }
 
-.nest .egg {
+.nest-egg {
   font-family: inherit;
   font-size: calc(var(--egg, 12vh) * 0.62);
   font-weight: 800;
@@ -30,16 +30,16 @@
 }
 
 /* Two-digit numbers need a little less room. */
-.nest .egg.long {
+.nest-egg.long {
   font-size: calc(var(--egg) * 0.5);
 }
 
-.nest .egg:hover:not(:disabled) {
+.nest-egg:hover:not(:disabled) {
   transform: translateY(-0.8vh) scale(1.06);
 }
 
 /* An egg that has been counted wears its number. */
-.nest .egg.counted {
+.nest-egg.counted {
   --shell: #ffdf6b;
   --speckle: transparent;
   cursor: default;
