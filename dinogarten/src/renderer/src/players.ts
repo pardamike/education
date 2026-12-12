@@ -55,7 +55,14 @@ declare global {
  * Saves from before the levels have `stars` instead of `level`, `turns` and `won`: the stars are dropped and everyone starts at level 1.
  */
 export async function loadPlayers(): Promise<Player[]> {
-  const saved = (await window.saves?.read()) as { players?: Array<Partial<Omit<Player, 'turns'>> & { turns?: unknown }> } | null | undefined
+  let saved: { players?: Array<Partial<Omit<Player, 'turns'>> & { turns?: unknown }> } | null | undefined
+  try {
+    saved = (await window.saves?.read()) as typeof saved
+  } catch (error) {
+    // Better to start with nobody than a blank screen. The main process has already set an unreadable file aside.
+    console.error('Could not read the players', error)
+    return []
+  }
   if (!Array.isArray(saved?.players)) return []
   return saved.players
     .filter((player) => typeof player?.name === 'string')
@@ -70,5 +77,6 @@ export async function loadPlayers(): Promise<Player[]> {
 }
 
 export function savePlayers(players: Player[]): void {
-  void window.saves?.write({ players })
+  // A failed save is reported and the game carries on; the next save tries again.
+  window.saves?.write({ players }).catch((error) => console.error('Could not save the players', error))
 }

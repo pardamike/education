@@ -68,7 +68,7 @@ Everyone who plays on a computer, and how far each has got, is kept in one small
 - macOS: `~/Library/Application Support/dinogarten/players.json`
 - Windows: `%APPDATA%\dinogarten\players.json`
 
-Delete the file to start everyone afresh, or copy it to keep a backup. It is outside this folder, so players' names never end up in git.
+Delete the file to start everyone afresh, or copy it to keep a backup. The game also keeps the version before the latest save as `players.json.bak`, and a file it cannot read is set aside as `players.broken-<time>.json` (the game then starts as if nobody had played). It is outside this folder, so players' names never end up in git.
 
 ```json
 { "players": [ { "id": "abc", "name": "Pip", "colour": "green", "level": 1, "turns": { "triceratops": 2 }, "won": false } ] }

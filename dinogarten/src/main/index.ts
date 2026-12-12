@@ -1,28 +1,68 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, ipcMain, session } from 'electron'
 
-// The players and their stars are kept in one small file in the app's own data folder:
+// The players and their progress are kept in one small file in the app's own data folder:
 //   macOS    ~/Library/Application Support/dinogarten/players.json
 //   Windows  %APPDATA%\dinogarten\players.json
 // Deleting that file starts everyone afresh; copying it is a backup.
+// Beside it, players.json.bak is the version before the latest save, and a file that could not be read
+// is kept as players.broken-<time>.json.
 const savesFile = (): string => join(app.getPath('userData'), 'players.json')
 
-ipcMain.handle('saves:read', async (): Promise<unknown> => {
+// Moves an unreadable save file out of the way, so the next save cannot overwrite it and it can still be recovered by hand.
+async function setAside(): Promise<void> {
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+  const kept = join(app.getPath('userData'), `players.broken-${stamp}.json`)
   try {
-    return JSON.parse(await readFile(savesFile(), 'utf8'))
-  } catch {
+    await rename(savesFile(), kept)
+    console.error(`Kept the unreadable save file as ${kept}`)
+  } catch (error) {
+    console.error('Could not set the unreadable save file aside', error)
+  }
+}
+
+ipcMain.handle('saves:read', async (): Promise<unknown> => {
+  let text: string
+  try {
+    text = await readFile(savesFile(), 'utf8')
+  } catch (error) {
     // No file yet: nobody has played.
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    console.error('Could not read the save file', error)
+    await setAside()
+    return null
+  }
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    console.error('The save file is not valid JSON', error)
+    await setAside()
     return null
   }
 })
 
-ipcMain.handle('saves:write', async (_event, saves: unknown): Promise<void> => {
+async function writeSaves(saves: unknown): Promise<void> {
+  const file = savesFile()
   // Written beside the real file and then swapped in, so a crash mid-write cannot leave half a file.
-  const draft = `${savesFile()}.new`
+  const draft = `${file}.new`
   await mkdir(dirname(draft), { recursive: true })
   await writeFile(draft, JSON.stringify(saves, null, 2))
-  await rename(draft, savesFile())
+  // The current file is kept as a backup before it is replaced. No current file yet is fine.
+  await copyFile(file, `${file}.bak`).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  await rename(draft, file)
+}
+
+// Saves run one after another, in the order they were asked for, so two can never touch the same files at once.
+let lastWrite: Promise<void> = Promise.resolve()
+
+ipcMain.handle('saves:write', (_event, saves: unknown): Promise<void> => {
+  const mine = lastWrite.then(() => writeSaves(saves))
+  // A failed save must not stop the ones after it, but the page that asked still hears about it.
+  lastWrite = mine.catch(() => undefined)
+  return mine
 })
 
 // Automated test runs set this: no window is ever shown and the app never takes focus or appears in the Dock,
