@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../../voice'
+import { useState } from 'react'
+import { say } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
 import { pickSome, shuffled } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
+import { useTries } from '../useTries'
 import './style.css'
 
 // "Pop the bubble": bubbles drift up from the bottom of the screen, each with a coloured shape inside.
@@ -23,7 +26,6 @@ interface Thing {
 }
 
 interface BubbleQuestion {
-  kind: 'bubbles'
   right: Thing
   /** The wrong bubbles. */
   others: Thing[]
@@ -78,7 +80,6 @@ function bubbleQuestions(level: Level, count: number): BubbleQuestion[] {
   return pickSome(everything, count).map((right) => {
     const wrong = everything.filter((thing) => !same(thing, right) && (!byColour || byShape || thing.colour !== right.colour))
     return {
-      kind: 'bubbles',
       right,
       others: pickSome(wrong, level.bubbles - 1),
       byColour,
@@ -113,50 +114,30 @@ function BubblesQuestion({ dinosaur, question, locked, onRight }: QuestionProps<
       }
     }))
   })
-  const [tried, setTried] = useState<number[]>([])
-  const [popped, setPopped] = useState(false)
-  /** False once he has walked away: a line that finished just then must not start another. */
-  const here = useRef(true)
-  const wrongCount = bubbles.length - 1
   // With every wrong bubble tried, only the right one is left, and it glows.
-  const pointedOut = !popped && tried.length >= wrongCount
-
-  useEffect(() => {
-    here.current = true
-    void say(dinosaur, question.ask)
-    return () => {
-      here.current = false
-      hush()
-    }
-  }, [dinosaur, question.ask])
+  const tries = useTries<number>(bubbles.length - 1)
+  const here = useAsk(dinosaur, question.ask)
+  const ask = (): Promise<boolean> => say(dinosaur, question.ask)
 
   const pick = (index: number): void => {
-    if (popped || locked) return
+    if (tries.found || locked) return
     if (same(bubbles[index]!.thing, question.right)) {
-      setPopped(true)
+      tries.markFound()
       onRight()
       return
     }
-    const now = [...tried, index]
-    setTried(now)
-    if (now.length >= wrongCount) {
-      void say(dinosaur, 'show')
-    } else {
-      void say(dinosaur, 'again').then((heard) => {
-        if (heard && here.current) void say(dinosaur, question.ask)
-      })
-    }
+    const last = tries.tryWrong(index) >= bubbles.length - 1
+    void answerWrong({ dinosaur, last, here, reask: ask })
   }
 
   return (
     <div className="choices">
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void say(dinosaur, question.ask)}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={ask} />
       <div className="bubble-field">
         {bubbles.map(({ thing, place }, i) => {
           const isRight = same(thing, question.right)
-          const state = isRight ? (popped ? 'popping' : pointedOut ? 'pointed-out' : '') : tried.includes(i) ? 'tried' : popped ? 'left-alone' : ''
+          // The right bubble pops; once it has, the wrong ones that were not tried are left alone.
+          const state = tries.stateOf(i, isRight, 'popping') || (tries.found ? 'left-alone' : '')
           return (
             <div
               key={i}
@@ -168,12 +149,12 @@ function BubblesQuestion({ dinosaur, question, locked, onRight }: QuestionProps<
                 data-colour={thing.colour}
                 data-shape={thing.shape}
                 data-right={isRight ? 'true' : undefined}
-                disabled={popped || tried.includes(i)}
+                disabled={tries.found || tries.tried.includes(i)}
                 aria-label={`${thing.colour} ${thing.shape}`}
                 onClick={() => pick(i)}
               >
                 <Shape {...thing} />
-                {isRight && popped && (
+                {isRight && tries.found && (
                   <>
                     {Array.from({ length: 8 }, (_, bit) => (
                       <span key={bit} className="bubble-bit" style={{ '--angle': `${bit * 45}deg` } as React.CSSProperties} />

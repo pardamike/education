@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../../voice'
+import { say } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
 import { pictureOf } from '../pictures'
 import { between, pickSome, shuffled } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
+import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
+import { useTries } from '../useTries'
 import './style.css'
 
 // "Which is bigger?": the Giganotosaurus is a giant, so he teaches comparing. The tiles are always
@@ -33,7 +36,6 @@ interface Item {
 }
 
 interface BiggerQuestion {
-  kind: 'bigger'
   picture: string
   items: Item[]
   /** Which tile is the right one. */
@@ -62,14 +64,8 @@ const DICE: Record<number, number[]> = {
   5: [0, 2, 4, 6, 8]
 }
 
-/** Where the stars fly to when the right tile is found: [across, up], in tile widths. */
-const STARS: Array<[number, number]> = [
-  [-0.9, -0.9],
-  [-0.4, -1.3],
-  [0.1, -1.1],
-  [0.6, -1.35],
-  [1, -0.85]
-]
+/** How many wrong taps there are before the right tile glows and the dinosaur says `show`. */
+const WRONGS_BEFORE_SHOW = 2
 
 const wantsLeast = (ask: Ask): boolean => ask === 'smaller' || ask === 'smallest' || ask === 'fewer'
 
@@ -82,7 +78,7 @@ function finish(
 ): BiggerQuestion {
   const values = items.map(measure)
   const target = wantsLeast(ask) ? Math.min(...values) : Math.max(...values)
-  return { kind: 'bigger', picture, items, right: values.indexOf(target), layout, ask: `ask-${ask}`, yes: `yes-${ask}` }
+  return { picture, items, right: values.indexOf(target), layout, ask: `ask-${ask}`, yes: `yes-${ask}` }
 }
 
 function sizeQuestion(level: Level, picture: string, ask: Ask): BiggerQuestion {
@@ -101,6 +97,15 @@ function countQuestion(level: Level, picture: string, ask: Ask): BiggerQuestion 
   }
   const items = shuffled(pickSome(pairs, 1)[0]!).map((count) => ({ count }))
   return finish(picture, items, ask, max > 5 ? 'frame' : 'dice', (item) => item.count!)
+}
+
+/** The questions for one level. Each has its own picture and a wording picked from the level's list. */
+function biggerQuestions(level: Level, count: number): BiggerQuestion[] {
+  const pool = level.compare === 'size' ? FOR_SIZES : FOR_GROUPS
+  return pickSome(pool, count).map((picture) => {
+    const ask = pickSome(level.asks, 1)[0]!
+    return level.compare === 'size' ? sizeQuestion(level, picture, ask) : countQuestion(level, picture, ask)
+  })
 }
 
 /** The inside of one tile: a picture of a size, or a tidy group. */
@@ -122,64 +127,38 @@ function Contents({ picture, item, layout }: { picture: string; item: Item; layo
 }
 
 function Bigger({ dinosaur, question, locked, onRight }: QuestionProps<BiggerQuestion>) {
-  const [tried, setTried] = useState<number[]>([])
-  const [found, setFound] = useState(false)
-  /** Wrong taps so far. After two, the right tile glows. */
-  const wrongs = tried.length
-  const pointedOut = !found && wrongs >= 2
-  /** False once he has walked away: a line that finished just then must not start another. */
-  const here = useRef(true)
+  const tries = useTries<number>(WRONGS_BEFORE_SHOW)
+  const here = useAsk(dinosaur, question.ask)
+  const ask = (): Promise<boolean> => say(dinosaur, question.ask)
 
-  useEffect(() => {
-    here.current = true
-    void say(dinosaur, question.ask)
-    return () => {
-      here.current = false
-      hush()
-    }
-  }, [dinosaur, question.ask])
-
-  const pick = async (place: number): Promise<void> => {
-    if (found) return
+  const pick = (place: number): void => {
+    if (tries.found) return
     if (place === question.right) {
-      setFound(true)
+      tries.markFound()
       onRight()
       return
     }
-    setTried([...tried, place])
-    if (wrongs + 1 >= 2) {
-      void say(dinosaur, 'show')
-    } else if ((await say(dinosaur, 'again')) && here.current) {
-      // Heard to the end: ask again. Cut short, he has walked off or tapped something else.
-      void say(dinosaur, question.ask)
-    }
+    const last = tries.tryWrong(place) >= WRONGS_BEFORE_SHOW
+    void answerWrong({ dinosaur, last, here, reask: ask })
   }
 
   return (
     <div className="choices">
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void say(dinosaur, question.ask)}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={ask} />
       {question.items.map((item, place) => {
         const isRight = place === question.right
-        const state = isRight ? (found ? 'found' : pointedOut ? 'pointed-out' : '') : tried.includes(place) ? 'tried' : ''
         return (
           <button
             key={place}
-            className={`tile tile-${place % 3} bigger-tile ${question.layout === 'frame' ? 'wide' : ''} ${state}`}
+            className={`tile tile-${place % 3} bigger-tile ${question.layout === 'frame' ? 'wide' : ''} ${tries.stateOf(place, isRight)}`}
             data-right={isRight ? 'true' : undefined}
             // A wrong tile stays tappable until the right one glows, so two wrong taps are possible even with two tiles.
-            disabled={found || (!isRight && wrongs >= 2)}
-            onClick={() => void pick(place)}
+            // That is not what `tries.isOut` says (it shuts each wrong tile once tried), so this lesson spells it out.
+            disabled={tries.found || (!isRight && tries.tried.length >= WRONGS_BEFORE_SHOW)}
+            onClick={() => pick(place)}
           >
             <Contents picture={question.picture} item={item} layout={question.layout} />
-            {isRight &&
-              found &&
-              STARS.map(([across, up], i) => (
-                <span key={i} className="star" style={{ '--across': across, '--up': up, animationDelay: `${i * 70}ms` } as React.CSSProperties}>
-                  ⭐
-                </span>
-              ))}
+            {isRight && tries.found && <StarBurst kind="tile" />}
           </button>
         )
       })}
@@ -187,15 +166,4 @@ function Bigger({ dinosaur, question, locked, onRight }: QuestionProps<BiggerQue
   )
 }
 
-export default defineLesson<Level, BiggerQuestion>({
-  type: 'bigger',
-  questions(level, count) {
-    const pool = level.compare === 'size' ? FOR_SIZES : FOR_GROUPS
-    // Each question has its own picture and a wording picked from the level's list.
-    return pickSome(pool, count).map((picture) => {
-      const ask = pickSome(level.asks, 1)[0]!
-      return level.compare === 'size' ? sizeQuestion(level, picture, ask) : countQuestion(level, picture, ask)
-    })
-  },
-  Question: Bigger
-})
+export default defineLesson<Level, BiggerQuestion>({ type: 'bigger', questions: biggerQuestions, Question: Bigger })

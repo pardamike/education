@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../../voice'
+import { say } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
 import { pickSome, shuffled } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
+import { useTries } from '../useTries'
 import './style.css'
 
 // "What comes next?" with armour plates: a row of plates follows a pattern with the last place empty,
@@ -38,7 +40,6 @@ interface Level {
 }
 
 interface PatternQuestion {
-  kind: 'pattern'
   /** The plates shown, in order. The empty place after them is the one to fill. */
   row: Plate[]
   /** The tiles to choose from, and which of them is right. */
@@ -63,27 +64,24 @@ function platesFor(by: Level['by'], count: number): Plate[] {
   }))
 }
 
-export default defineLesson<Level, PatternQuestion>({
-  type: 'pattern',
-  questions(level, count) {
-    return Array.from({ length: count }, () => {
-      const pattern = pickSome(level.patterns, 1)[0]!
-      const letters = [...new Set(pattern)]
-      // One extra plate beyond the pattern's own, kept for a tile that cannot be right.
-      const plates = platesFor(level.by, letters.length + 1)
-      const plateOf = (letter: string): Plate => plates[letters.indexOf(letter)]!
-      // Two whole turns of the pattern are always shown, then a few more, so the answer is not always the first plate.
-      const shown = pattern.length * 2 + Math.floor(Math.random() * pattern.length)
-      const at = (place: number): string => pattern[place % pattern.length]!
-      const row = Array.from({ length: shown }, (_, place) => plateOf(at(place)))
-      const answer = plateOf(at(shown))
-      const wrong = [...letters.map(plateOf), plates[letters.length]!].filter((plate) => key(plate) !== key(answer))
-      const tiles = shuffled([answer, ...wrong.slice(0, level.tiles - 1)])
-      return { kind: 'pattern' as const, row, tiles, right: tiles.indexOf(answer), ask: 'ask', yes: 'yes' }
-    })
-  },
-  Question: PatternGame
-})
+/** The questions for one level. */
+function patternQuestions(level: Level, count: number): PatternQuestion[] {
+  return Array.from({ length: count }, () => {
+    const pattern = pickSome(level.patterns, 1)[0]!
+    const letters = [...new Set(pattern)]
+    // One extra plate beyond the pattern's own, kept for a tile that cannot be right.
+    const plates = platesFor(level.by, letters.length + 1)
+    const plateOf = (letter: string): Plate => plates[letters.indexOf(letter)]!
+    // Two whole turns of the pattern are always shown, then a few more, so the answer is not always the first plate.
+    const shown = pattern.length * 2 + Math.floor(Math.random() * pattern.length)
+    const at = (place: number): string => pattern[place % pattern.length]!
+    const row = Array.from({ length: shown }, (_, place) => plateOf(at(place)))
+    const answer = plateOf(at(shown))
+    const wrong = [...letters.map(plateOf), plates[letters.length]!].filter((plate) => key(plate) !== key(answer))
+    const tiles = shuffled([answer, ...wrong.slice(0, level.tiles - 1)])
+    return { row, tiles, right: tiles.indexOf(answer), ask: 'ask', yes: 'yes' }
+  })
+}
 
 /** A plate drawn as chunky rounded SVG, like the bony plates on the Ankylosaurus's back. */
 function PlateShape({ plate }: { plate: Plate }) {
@@ -103,42 +101,27 @@ function PlateShape({ plate }: { plate: Plate }) {
 }
 
 function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<PatternQuestion>) {
-  /** False once he has walked away: a line that finished just then must not start another. */
-  const here = useRef(true)
-  const [tried, setTried] = useState<number[]>([])
-  const [found, setFound] = useState(false)
   const wrongCount = question.tiles.length - 1
   // Once every wrong tile is tried, only the right one is left, and it glows.
-  const pointedOut = !found && tried.length >= wrongCount
+  const tries = useTries<number>(wrongCount)
+  const here = useAsk(dinosaur, question.ask)
+  const ask = (): Promise<boolean> => say(dinosaur, question.ask)
 
-  useEffect(() => {
-    here.current = true
-    void say(dinosaur, question.ask)
-    return () => {
-      here.current = false
-      hush()
-    }
-  }, [dinosaur, question.ask])
-
-  const pick = async (place: number): Promise<void> => {
-    if (found || locked) return
+  const pick = (place: number): void => {
+    if (tries.found || locked) return
     if (place === question.right) {
-      setFound(true)
+      tries.markFound()
       onRight()
       return
     }
-    const now = [...tried, place]
-    setTried(now)
     // Two wrong in a row (with three tiles) leaves only the right one: "show". Before that, "again" and the ask.
-    if (now.length >= Math.min(2, wrongCount)) void say(dinosaur, 'show')
-    else if ((await say(dinosaur, 'again')) && here.current) void say(dinosaur, question.ask)
+    const last = tries.tryWrong(place) >= Math.min(2, wrongCount)
+    void answerWrong({ dinosaur, last, here, reask: ask })
   }
 
   return (
     <div className="choices pattern">
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void say(dinosaur, question.ask)}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={ask} />
       <div className="pattern-body">
         <div className="pattern-row" style={{ '--count': question.row.length + 1 } as React.CSSProperties}>
           {question.row.map((plate, place) => (
@@ -151,15 +134,14 @@ function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<Patt
         <div className="pattern-tiles">
           {question.tiles.map((plate, place) => {
             const isRight = place === question.right
-            const state = isRight ? (found ? 'found' : pointedOut ? 'pointed-out' : '') : tried.includes(place) ? 'tried' : ''
             return (
               <button
                 key={key(plate)}
-                className={`tile pattern-tile tile-${place % 3} ${state}`}
+                className={`tile pattern-tile tile-${place % 3} ${tries.stateOf(place, isRight)}`}
                 data-choice={key(plate)}
                 data-right={isRight ? 'true' : undefined}
-                disabled={locked || (!isRight && (tried.includes(place) || found))}
-                onClick={() => void pick(place)}
+                disabled={locked || tries.isOut(place, isRight)}
+                onClick={() => pick(place)}
               >
                 <PlateShape plate={plate} />
               </button>
@@ -170,3 +152,5 @@ function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<Patt
     </div>
   )
 }
+
+export default defineLesson<Level, PatternQuestion>({ type: 'pattern', questions: patternQuestions, Question: PatternGame })
