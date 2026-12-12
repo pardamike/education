@@ -159,5 +159,203 @@
     "voice": "af_river",
     "speed": 0.95,
     "hash": "4d4a7f12097e"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "c18ab2f89754"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "218c93631256"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "de778377170b"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "d4ee3895df0c"
+  },
+  "pop": {
+    "text": "Pop! You got it!",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "d7187785d2e0"
+  },
+  "ask-red": {
+    "text": "Can you pop the red bubble?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "ce56eec887ee"
+  },
+  "ask-blue": {
+    "text": "Can you pop the blue bubble?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "ff2e4683927d"
+  },
+  "ask-yellow": {
+    "text": "Can you pop the yellow bubble?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "50835da2654a"
+  },
+  "ask-green": {
+    "text": "Can you pop the green bubble?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "1ee71ad3957b"
+  },
+  "ask-orange": {
+    "text": "Can you pop the orange bubble?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "6e6bd1b81890"
+  },
+  "ask-purple": {
+    "text": "Can you pop the purple bubble?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "dd83f1a7fc13"
+  },
+  "ask-circle": {
+    "text": "Can you pop the circle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "f44a96b72b8d"
+  },
+  "ask-square": {
+    "text": "Can you pop the square?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "f6eb348322b6"
+  },
+  "ask-triangle": {
+    "text": "Can you pop the triangle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "694b0692bd37"
+  },
+  "ask-star": {
+    "text": "Can you pop the star?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "974513d0d028"
+  },
+  "ask-heart": {
+    "text": "Can you pop the heart?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "9235776e004f"
+  },
+  "ask-rectangle": {
+    "text": "Can you pop the rectangle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "b540c25b479a"
+  },
+  "ask-red-circle": {
+    "text": "Can you pop the red circle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "2781f5885a6b"
+  },
+  "ask-red-square": {
+    "text": "Can you pop the red square?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "3a39caff03e8"
+  },
+  "ask-red-triangle": {
+    "text": "Can you pop the red triangle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "4aa993f6e1eb"
+  },
+  "ask-red-star": {
+    "text": "Can you pop the red star?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "ae87bdc7be64"
+  },
+  "ask-blue-circle": {
+    "text": "Can you pop the blue circle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "ca608c2ddbb3"
+  },
+  "ask-blue-square": {
+    "text": "Can you pop the blue square?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "84e14267ffe5"
+  },
+  "ask-blue-triangle": {
+    "text": "Can you pop the blue triangle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "9a7168c4f53b"
+  },
+  "ask-blue-star": {
+    "text": "Can you pop the blue star?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "e634d3d53c96"
+  },
+  "ask-yellow-circle": {
+    "text": "Can you pop the yellow circle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "820197d09ceb"
+  },
+  "ask-yellow-square": {
+    "text": "Can you pop the yellow square?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "d7a9384f6bcd"
+  },
+  "ask-yellow-triangle": {
+    "text": "Can you pop the yellow triangle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "128973b16f04"
+  },
+  "ask-yellow-star": {
+    "text": "Can you pop the yellow star?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "11141d861fce"
+  },
+  "ask-green-circle": {
+    "text": "Can you pop the green circle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "cd6c638d4a2d"
+  },
+  "ask-green-square": {
+    "text": "Can you pop the green square?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "e730bf42d06b"
+  },
+  "ask-green-triangle": {
+    "text": "Can you pop the green triangle?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "f65e7f1027c0"
+  },
+  "ask-green-star": {
+    "text": "Can you pop the green star?",
+    "voice": "af_river",
+    "speed": 0.95,
+    "hash": "03c4dc440491"
   }
 }
