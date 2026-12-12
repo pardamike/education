@@ -1,5 +1,4 @@
 // Lines for the "bigger" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
 const WORDS = {
   bigger: ["Which one is bigger?", "Yes! That one is bigger!"],
   smaller: ["Which one is smaller?", "Yes! That one is smaller!"],

@@ -80,7 +80,7 @@ try {
         break;
       case "meet": {
         const found = await page.evaluate((id) => window.dinogarten.meet(id), value);
-        if (!found) throw new Error(`cannot meet ${value} (unknown, or not a land animal yet)`);
+        if (!found) throw new Error(`cannot meet ${value} (no such animal, no player yet, or a show is playing)`);
         await page.waitForFunction((id) => window.dinogarten.state().meeting === id, value, { timeout: 15000 });
         break;
       }

@@ -28,10 +28,8 @@ function load(path) {
 
 const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
 
-// 1 means identical letters, 0 means nothing in common (edit distance based).
-function similarity(a, b) {
-  a = letters(a);
-  b = letters(b);
+// Edit-distance similarity of two strings: 1 means identical, 0 means nothing in common.
+function distance(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 0; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++)
@@ -39,6 +37,8 @@ function similarity(a, b) {
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return 1 - d[a.length][b.length] / Math.max(a.length, b.length, 1);
 }
+
+const similarity = (a, b) => distance(letters(a), letters(b));
 
 // Whisper writes numbers as digits ("7", not "seven") and is rough on single letters, so before
 // comparing, number words become digits and everything but letters and digits is dropped.
@@ -50,16 +50,7 @@ const loose = (s) =>
     .map((word) => (WORDS.includes(word) ? String(WORDS.indexOf(word)) : word))
     .join("");
 
-function looseSimilarity(a, b) {
-  a = loose(a);
-  b = loose(b);
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 0; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++)
-    for (let j = 1; j <= b.length; j++)
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return 1 - d[a.length][b.length] / Math.max(a.length, b.length, 1);
-}
+const looseSimilarity = (a, b) => distance(loose(a), loose(b));
 
 const wanted = process.argv.slice(2);
 const ids = readdirSync(dinosDir).filter((id) => existsSync(join(dinosDir, id, "dino.json")) && (!wanted.length || wanted.includes(id)));

@@ -1,6 +1,5 @@
 // Lines for the "find-number" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ numbers, NUMBERS }) {
   const lines = [];
   for (const n of numbers) {
     lines.push(

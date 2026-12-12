@@ -1,6 +1,5 @@
 // Lines for the "how-many" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ lesson, NUMBERS, range, capital }) {
   const lines = [];
   // Every sum any level can make: what he had, what he ate or caught, and what he has in the end.
   const had = new Set(), ate = new Set(), more = new Set(), now = new Set();

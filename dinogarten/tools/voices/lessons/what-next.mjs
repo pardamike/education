@@ -1,6 +1,5 @@
 // Lines for the "what-next" lesson. See "Add a new kind of lesson" in README.md.
-// Returns [clipName, text, speedMultiplier, ipaForTheName] for each clip.
-export default function lines({ lesson, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+export default function lines({ lesson, name, letters }) {
   const lines = [];
   // Every letter any level can ask for, with the letters before it (up to three) said by name.
   const alphabet = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];

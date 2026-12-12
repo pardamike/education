@@ -42,8 +42,6 @@ export function seed(dataDir, { player, level = 1, turns = {}, won = false }) {
     id: "drive-" + player.toLowerCase(),
     name: player,
     colour: "green",
-    // Before wave 1: stars is what the game reads (one per finished turn). After: level, turns and won.
-    stars: { ...turns },
     level,
     turns,
     won
