@@ -47,6 +47,8 @@ export interface HuntHost {
   cameraLookHeight: number
   player: Dino
   navigator: Navigator
+  /** The flock's own spots at home. They are out of the walking map while it hunts, and put back at the end, so nobody should end up standing in one. */
+  home: Obstacle[]
   /** The trees and rocks that can hide a letter. */
   hideouts: Obstacle[]
   /** Where the other dinosaurs stand: nothing hides beside one of them. */
@@ -90,8 +92,14 @@ const CHASE_SPEED = 7.5
 const LEAD_LIMIT = 7
 /** How tightly the flock bunches while it hunts, compared with how it stands at home. */
 const HUNT_BUNCH = 0.6
-/** The longest run to a hiding place, measured the way the flock really goes, round trees and rocks. About five seconds. */
-const LONGEST_RUN = 22
+/** The longest run to a hiding place, measured the way the flock really goes, round trees and rocks. About three seconds, and the T. rex is only a second behind. */
+const LONGEST_RUN = 15
+/** The best hiding place is about this far from the player: near enough to see the flock stop, far enough for a run. */
+const BEST_RUN = 8
+/** Not shorter than this, or the flock has hardly set off before it stops, and the child never sees it lead. */
+const SHORTEST_RUN = 5
+/** How many of the last hiding places a new one must differ from. The near ones would run out long before the last letter. */
+const RECENT_PLACES = 3
 /** How high a Microraptor bounces on the spot while it waits. It stands 0.7 tall. It never hops while it runs. */
 const WAIT_HOP = 0.5
 
@@ -317,7 +325,8 @@ export class Hunt {
   private stop: Stop | null = null
   private letter: HidingLetter | null = null
   private readonly retiring: HidingLetter[] = []
-  private readonly used = new Set<Obstacle>()
+  /** The last few hiding places, so that no letter hides where one of the last few hid. */
+  private readonly used: Obstacle[] = []
   private readonly glow = drawGlow()
   private legSeconds = 0
   private spoke = false
@@ -515,8 +524,8 @@ export class Hunt {
       const gap = Math.hypot(player.x - this.lead.x, player.z - this.lead.z)
       const leaving = gap > this.lastGap
       this.lastGap = gap
-      if (walking && gap < 3) this.host.stopPlayer()
-      else if ((walking || (gap > 4.5 && leaving)) && this.legSeconds > 0.4 && this.time - this.lastCommand > 0.25) {
+      if (walking && gap < 2.0) this.host.stopPlayer()
+      else if ((walking || (gap > 2.9 && leaving)) && this.legSeconds > 0.15 && this.time - this.lastCommand > 0.25) {
         this.lastCommand = this.time
         this.host.walkPlayerTo(this.lead.x, this.lead.z)
       }
@@ -674,22 +683,22 @@ export class Hunt {
     const { host } = this
     const from = host.player.root.position
     let pool = host.hideouts.filter(
-      (hideout) => !this.used.has(hideout) && groundHeight(hideout.x, hideout.z) === 0 && host.others.every((other) => Math.hypot(other.x - hideout.x, other.z - hideout.z) > 7)
+      (hideout) => !this.used.includes(hideout) && groundHeight(hideout.x, hideout.z) === 0 && host.others.every((other) => Math.hypot(other.x - hideout.x, other.z - hideout.z) > 7)
     )
     if (pool.length === 0) {
-      this.used.clear()
+      this.used.length = 0
       pool = host.hideouts
     }
-    // The best are about 13 away, a few seconds' run, but with some luck in it so each hunt differs.
+    // The best are not far, so that nobody waits long, but with some luck in it so each hunt differs.
     const ranked = pool
-      .map((hideout) => ({ hideout, score: Math.abs(Math.hypot(hideout.x - from.x, hideout.z - from.z) - 13) + Math.random() * 7 }))
+      .map((hideout) => ({ hideout, score: Math.abs(Math.hypot(hideout.x - from.x, hideout.z - from.z) - BEST_RUN) + Math.random() * 5 }))
       .sort((a, b) => a.score - b.score)
     const camera = host.camera.clone()
     const seen = new THREE.Vector3()
     // A hiding place that looks near can be a long way round (a row of trees in between), so the run is
     // measured, once for each place. Longer runs are only taken when nothing nearer will do.
     const runs = new Map<Obstacle, number>()
-    for (const longest of [LONGEST_RUN, LONGEST_RUN * 2, Infinity]) {
+    for (const [shortest, longest] of [[SHORTEST_RUN, LONGEST_RUN], [0, LONGEST_RUN * 1.5], [0, LONGEST_RUN * 3], [0, Infinity]] as const) {
       for (const mustShow of [true, false]) {
         places: for (const { hideout } of ranked) {
           const side = Math.random() < 0.5 ? 1 : -1
@@ -702,6 +711,7 @@ export class Hunt {
                 if (!host.navigator.canStand(player.x, player.z) || !host.navigator.canStand(flock.x, flock.z)) continue
                 if (groundHeight(player.x, player.z) !== 0) continue
                 if (host.others.some((other) => Math.hypot(other.x - player.x, other.z - player.z) < 5)) continue
+                if (host.home.some((spot) => Math.hypot(spot.x - player.x, spot.z - player.z) < spot.r + 1.5)) continue
                 if (mustShow) {
                   // With the camera where it will be, is the letter in the open part of the screen?
                   camera.position.set(player.x, 0, player.z).add(host.cameraOffset)
@@ -712,8 +722,9 @@ export class Hunt {
                 }
                 const run = runs.get(hideout) ?? this.runLength(flock)
                 runs.set(hideout, run)
-                if (run > longest) continue places
-                this.used.add(hideout)
+                if (run > longest || run < shortest) continue places
+                this.used.push(hideout)
+                if (this.used.length > RECENT_PLACES) this.used.shift()
                 return { hideout, side: s, player, flock }
               }
             }
