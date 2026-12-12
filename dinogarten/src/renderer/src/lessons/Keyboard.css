@@ -7,9 +7,9 @@
   flex-direction: column;
   gap: var(--key-gap);
   padding: 1.2vh;
-  border-radius: 3vh;
+  border-radius: var(--radius-small);
   background: rgb(255 255 255 / 0.55);
-  box-shadow: 0 1vh 0 rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-large);
   animation: var(--pop);
   animation-delay: 0.1s;
 }

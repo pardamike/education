@@ -1,14 +1,14 @@
 /* ---- The win screen: a trophy, a play button and the player's egg ---- */
 
 .play-again {
-  width: 18vh;
-  height: 18vh;
-  padding: 0 0 0 1.4vh;
+  width: 16vh;
+  height: 16vh;
+  padding: 0 0 0 1.2vh;
   border: none;
   border-radius: 50%;
   background: var(--green);
   box-shadow: 0 1.2vh 0 var(--green-dark);
-  font-size: 9vh;
+  font-size: 8vh;
   color: #fff;
   transition: transform 0.12s;
   animation: var(--pop);
@@ -29,47 +29,52 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2vh;
+  /* From the top, so the buttons end above the little T. rex, who stands in the middle of the world. */
+  justify-content: flex-start;
+  box-sizing: border-box;
+  padding-top: 4vh;
+  gap: 1.5vh;
   background: rgb(40 90 140 / 0.35);
   font-family: var(--font);
   color: #fff;
+  animation: var(--fade-in);
 }
 
 .win-trophy {
-  font-size: 30vh;
+  font-size: 21vh;
   line-height: 1;
   animation: bounce 0.9s 0.1s both;
 }
 
 .win-title {
-  font-size: 11vh;
+  font-size: 9vh;
   font-weight: 900;
-  text-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.2);
+  line-height: 1;
+  text-shadow: var(--text-shadow);
 }
 
 .win-buttons {
   display: flex;
   align-items: center;
   gap: 6vh;
-  margin-top: 2vh;
+  margin-top: 1.5vh;
 }
 
 .win-players {
   display: grid;
-  width: 18vh;
-  height: 18vh;
+  width: 16vh;
+  height: 16vh;
   place-items: center;
   border: none;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.18);
+  box-shadow: var(--shadow-large);
   cursor: pointer;
   transition: transform 0.12s;
 }
 
 .win-players .egg {
-  --egg: 11vh;
+  --egg: 9.5vh;
 }
 
 .win-players:hover {

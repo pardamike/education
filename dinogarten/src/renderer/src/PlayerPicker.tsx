@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Egg } from './Egg'
+import { useLeave } from './leave'
 import { COLOURS, freshProgress, type ColourName, type Player } from './players'
 import './PlayerPicker.css'
 
@@ -20,6 +21,9 @@ export function PlayerPicker({
   /** Called with the whole new list when a player is added or removed. */
   onChange: (players: Player[]) => void
 }) {
+  // The picker fades out when a player is chosen.
+  const root = useRef<HTMLDivElement>(null)
+  useLeave(root)
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
   // A new player is offered the first colour nobody has taken yet.
@@ -37,7 +41,7 @@ export function PlayerPicker({
 
   if (adding || players.length === 0) {
     return (
-      <div className="picker">
+      <div ref={root} className="picker">
         <h1>Dinogarten</h1>
         <form
           className="new-player"
@@ -86,7 +90,7 @@ export function PlayerPicker({
   }
 
   return (
-    <div className="picker">
+    <div ref={root} className="picker">
       <h1>Dinogarten</h1>
       <h2>Who is playing?</h2>
       <div className="players">

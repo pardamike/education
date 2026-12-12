@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { finishedIds, lessonAnimals, unfinishedIds } from './animals'
-import { Egg } from './Egg'
 import { ErrorBoundary } from './ErrorBoundary'
 import { HuntStrip } from './HuntStrip'
 import { MeetingCard } from './MeetingCard'
@@ -10,10 +9,10 @@ import { COLOURS, type Player } from './players'
 import { Scoreboard } from './Scoreboard'
 import { usePlayers } from './usePlayers'
 import { say } from './voice'
+import { WhoAmI } from './WhoAmI'
 import { WinScreen } from './WinScreen'
 import type { HuntView } from './world/Hunt'
 import { World, type Meeting } from './world/World'
-import './App.css'
 
 // The wiring between the world (the 3D scene) and the screens on top of it. The rules for how a player
 // moves on (turns, levels, winning) are in usePlayers.ts; the dinosaurs' lessons are in lessons/.
@@ -201,11 +200,7 @@ export function App() {
         />
       )}
       {shown && !meeting && !won && !showing && (
-        <button className="whoami" aria-label="Change player" onClick={() => pick(null)}>
-          <Egg colour={shown.colour} />
-          <span>{shown.name}</span>
-          <span>Level {shown.level}</span>
-        </button>
+        <WhoAmI player={shown} onPress={() => pick(null)} />
       )}
       {shown && won && <WinScreen colour={shown.colour} onPlayAgain={startOver} onChangePlayer={() => pick(null)} />}
       {players && !playing && <PlayerPicker players={players} onPick={pick} onChange={changePlayers} />}

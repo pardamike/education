@@ -45,7 +45,7 @@
   border: 0.8vh solid var(--blue);
   border-radius: 2.6vh;
   background: #fff;
-  box-shadow: 0 1vh 0 rgb(0 0 0 / 0.16);
+  box-shadow: var(--shadow-large);
   color: var(--blue);
   font-size: 6.6vh;
   font-weight: 800;

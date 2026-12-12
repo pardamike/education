@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { HUNT, huntLetters, turnsNeeded } from './animals'
+import { useLeave } from './leave'
 import { Round } from './lessons/Round'
 import { TURNS } from './lessons/types'
 import { hush, say } from './voice'
@@ -123,6 +124,8 @@ export function MeetingCard({
   // a lesson is taller than another), and the window can be resized, so look every frame and tell the world
   // only when something changed.
   const root = useRef<HTMLDivElement>(null)
+  // When the player walks away or the lesson ends, the card and the lesson fade out instead of vanishing.
+  useLeave(root)
   useEffect(() => {
     let frame = 0
     let last = ''

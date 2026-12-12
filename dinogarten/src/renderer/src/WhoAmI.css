@@ -9,15 +9,16 @@
   gap: 1.2vh;
   padding: 1vh 2.2vh 1.2vh 1.4vh;
   border: none;
-  border-radius: 4vh;
-  background: rgb(255 255 255 / 0.9);
-  box-shadow: 0 0.7vh 0 rgb(0 0 0 / 0.12);
+  border-radius: var(--radius);
+  background: var(--chip);
+  box-shadow: var(--shadow-small);
   cursor: pointer;
   font-family: var(--font);
   font-size: 3vh;
   font-weight: 800;
   color: var(--ink);
   transition: transform 0.12s;
+  animation: var(--fade-in);
 }
 
 .whoami .egg {

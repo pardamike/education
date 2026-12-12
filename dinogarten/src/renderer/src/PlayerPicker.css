@@ -8,11 +8,11 @@
   align-items: center;
   justify-content: center;
   gap: 2.5vh;
-  background: rgb(169 222 250 / 0.6);
-  backdrop-filter: blur(1vh);
+  /* A plain tint instead of a blur of the world, which is far dearer to draw. A paler middle lifts the cards off it. */
+  background: radial-gradient(ellipse at 50% 45%, rgb(190 229 251 / 0.86), rgb(140 200 243 / 0.88) 85%);
   font-family: var(--font);
   color: var(--ink);
-  animation: rise 0.3s both;
+  animation: var(--rise);
 }
 
 .picker h1 {
@@ -21,7 +21,7 @@
   font-weight: 800;
   line-height: 1;
   color: #fff;
-  text-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.14);
+  text-shadow: var(--text-shadow);
 }
 
 .picker h2 {
@@ -54,8 +54,8 @@
   width: 27vh;
   min-height: 34vh;
   border-radius: var(--radius);
-  background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.13);
+  background: var(--panel);
+  box-shadow: var(--shadow-large);
   animation: var(--pop);
 }
 
@@ -159,9 +159,9 @@
 .picker .go {
   padding: 1.2vh 2.6vh;
   border: none;
-  border-radius: 3vh;
+  border-radius: var(--radius-small);
   background: #e9edf2;
-  box-shadow: 0 0.6vh 0 rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-small);
   font-size: 2.6vh;
   font-weight: 800;
 }
@@ -190,8 +190,8 @@
   gap: 2.6vh;
   padding: 3.5vh 5vh 4vh;
   border-radius: var(--radius);
-  background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.13);
+  background: var(--panel);
+  box-shadow: var(--shadow-large);
 }
 
 .new-player input {
@@ -220,7 +220,7 @@
 .colour {
   padding: 1.2vh 1.2vh 1.6vh;
   border: 0.7vh solid transparent;
-  border-radius: 3vh;
+  border-radius: var(--radius-small);
   background: none;
   line-height: 0;
   transition: transform 0.12s;

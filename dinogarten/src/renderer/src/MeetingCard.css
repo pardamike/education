@@ -23,9 +23,9 @@
 
 .card {
   padding: 1.6vh 4vw 2vh;
-  border-radius: 4vh;
-  background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 1vh 0 rgb(0 0 0 / 0.12);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-large);
   text-align: center;
   animation: var(--pop);
 }
@@ -46,14 +46,14 @@
   font-size: 3.4vh;
   font-weight: 600;
   color: #80809a;
-  animation: rise 0.3s both;
+  animation: var(--rise);
 }
 
 .eats {
   margin-top: 0.6vh;
   font-size: 3.6vh;
   font-weight: 700;
-  animation: rise 0.3s both;
+  animation: var(--rise);
 }
 
 .food {

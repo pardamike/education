@@ -11,7 +11,7 @@
   border-radius: var(--radius);
   /* Pale water, so the blue fish stand out against it. */
   background: linear-gradient(to bottom, #f6fcff, #d6eefc);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-large);
   animation: var(--pop);
 }
 

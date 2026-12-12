@@ -10,13 +10,30 @@
   --yellow: #ffc933;
   --green: #5ecb6b;
   --green-dark: #3fae52;
-  /* The flat drop shadow under a card or a tile. */
-  --shadow-card: 0 1.3vh 0 rgb(0 0 0 / 0.16);
-  /* The round corner of a card, a tile and a panel. */
+  /* The flat drop shadows: the big one under a card, a tile or a panel, the small one under a chip or a button. */
+  --shadow-large: 0 1.2vh 0 rgb(0 0 0 / 0.16);
+  --shadow-small: 0 0.6vh 0 rgb(0 0 0 / 0.14);
+  --text-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.16);
+  /* The round corners: a card, a tile or a panel, and a chip or a button. */
   --radius: 4.5vh;
-  /* The bouncy curve things pop in with, and the pop itself. */
+  --radius-small: 3vh;
+  /* The white of a panel, and of a small chip over the world. */
+  --panel: rgb(255 255 255 / 0.94);
+  --chip: rgb(255 255 255 / 0.9);
+  /* How things come in: the bouncy pop, a short rise, a plain fade. */
   --bounce: cubic-bezier(0.2, 1.5, 0.4, 1);
   --pop: pop-in 0.45s var(--bounce) both;
+  --rise: rise 0.3s both;
+  --fade-in: fade-in 0.2s ease-out both;
+}
+
+/* With less movement asked for, things simply appear (and, in leave.ts, simply disappear). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pop: none;
+    --rise: none;
+    --fade-in: none;
+  }
 }
 
 /* The white rounded card with a coloured edge that a tile, a word, a key or a name sits on. It pops in.
@@ -25,7 +42,7 @@
   border: 1.1vh solid var(--edge, var(--blue));
   border-radius: var(--radius);
   background: #fff;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-large);
   animation: var(--pop);
 }
 
@@ -56,10 +73,12 @@ body,
   }
 }
 
+/* What is coming in cannot be pressed until it is half there, so nothing takes a tap while it is still too faint to see. */
 @keyframes pop-in {
   from {
     opacity: 0;
     transform: scale(0.6);
+    pointer-events: none;
   }
 }
 
@@ -67,6 +86,14 @@ body,
   from {
     opacity: 0;
     transform: translateY(1vh);
+    pointer-events: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -85,13 +112,13 @@ body,
 @keyframes glow {
   from {
     box-shadow:
-      var(--shadow-card),
+      var(--shadow-large),
       0 0 0 0 rgb(255 214 64 / 0.9);
   }
   to {
     transform: scale(1.07);
     box-shadow:
-      var(--shadow-card),
+      var(--shadow-large),
       0 0 0 2.4vh rgb(255 214 64 / 0.55);
   }
 }

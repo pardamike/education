@@ -10,9 +10,9 @@
   align-items: center;
   gap: 1.2vh;
   padding: 1.2vh 1.6vh;
-  border-radius: 4vh;
-  background: rgb(255 255 255 / 0.92);
-  box-shadow: 0 0.7vh 0 rgb(0 0 0 / 0.12);
+  border-radius: var(--radius);
+  background: var(--chip);
+  box-shadow: var(--shadow-small);
   font-family: var(--font);
   animation: var(--pop);
 }

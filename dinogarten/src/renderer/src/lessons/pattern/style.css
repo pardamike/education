@@ -15,7 +15,7 @@
   /* Every plate is the same size, as big as fits: a long row gets smaller plates so it stays about 85vh wide. */
   --plate: min(10vh, calc(85vh / var(--count) - 0.8vh));
   padding: 1vh 2vh;
-  border-radius: 3vh;
+  border-radius: var(--radius-small);
   background: rgb(255 255 255 / 0.55);
 }
 
@@ -47,4 +47,9 @@
 .pattern-tiles {
   display: flex;
   gap: 3vh;
+}
+
+/* Room round the picture inside the tile. The tile keeps the 22vh of the shared `.tile`: a smaller size was once written here but never took effect. */
+.pattern-tile {
+  padding: 1.6vh;
 }

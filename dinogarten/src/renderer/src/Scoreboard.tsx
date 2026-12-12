@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useLeave } from './leave'
 import './Scoreboard.css'
 
 // Down the right edge: which animals still have a lesson to finish at this level. A round picture of
@@ -30,12 +32,14 @@ export function Scoreboard({
   /** A tap that is not ignored: the player is taken to that animal (it says its name as he goes). */
   onVisit: (id: string) => void
 }) {
+  const root = useRef<HTMLDivElement>(null)
+  useLeave(root)
   const ask = (id: string): void => {
     if (canAsk && !canAsk()) return
     onVisit(id)
   }
   return (
-    <div className="scoreboard">
+    <div ref={root} className="scoreboard">
       <div className="score-level" aria-label={`Level ${level}`}>
         <span className="score-volcano">🌋</span>
         {level}
