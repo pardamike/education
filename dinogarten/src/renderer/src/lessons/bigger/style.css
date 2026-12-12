@@ -36,6 +36,9 @@
   grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(2, 1fr);
   border: 0.25vh solid #c9c9d6;
+  /* The tile's inside corners are round (4.5vh less its 1.1vh border), so the grid's are too, a little tighter, and clip what is in them. */
+  border-radius: 2.6vh;
+  overflow: hidden;
 }
 
 .bigger-cell {

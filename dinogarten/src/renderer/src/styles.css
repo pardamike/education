@@ -221,8 +221,11 @@ body,
   height: 2.6vh;
   border: 0.5vh solid #fff;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.5);
-  box-shadow: 0 0.4vh 0 rgb(0 0 0 / 0.15);
+  /* A darker middle and a dark outline, so the dots read over pale sand and water as well as over dark ground. */
+  background: rgb(50 60 90 / 0.4);
+  box-shadow:
+    0 0 0 0.3vh rgb(40 45 70 / 0.8),
+    0 0.5vh 0.8vh rgb(0 0 0 / 0.35);
   transition:
     background 0.3s,
     transform 0.3s;
@@ -525,7 +528,7 @@ body,
     0 calc(var(--egg, 12vh) * 0.07) 0 rgb(0 0 0 / 0.16);
 }
 
-/* The eggs sit in a bowl of mud and leaves. Its rim crosses them halfway up. */
+/* The eggs sit in a bowl of mud and leaves. Its rim crosses the first row halfway up, however many rows there are. */
 .nest {
   display: grid;
   grid-template-columns: repeat(var(--columns), var(--egg));
@@ -534,7 +537,7 @@ body,
   gap: 1.8vh;
   padding: 1.5vh 3.5vh 2.6vh;
   border-radius: 5vh 5vh 9vh 9vh;
-  background: linear-gradient(to bottom, transparent 46%, #b0834f 46%, #8d6438);
+  background: linear-gradient(to bottom, transparent calc(1.5vh + var(--egg) * 0.58), #b0834f calc(1.5vh + var(--egg) * 0.58), #8d6438);
   transition:
     gap 0.4s,
     padding 0.4s;
@@ -1177,28 +1180,25 @@ body,
   background: #8fc3dc;
 }
 
-/* Finished: the picture is dimmed but still easy to tell, with a big check over it. */
+/* Finished: the picture stays whole, with a small tick badge on the lower right of the rim, off the animal. */
 .score-chip.done {
-  background: #dcebf1;
-}
-
-.score-chip.done img {
-  opacity: 0.75;
-  filter: saturate(0.5);
+  box-shadow:
+    0 0 0 0.35vh #2fa84f,
+    0 0.5vh 0 0.35vh rgb(0 0 0 / 0.14);
 }
 
 .score-check {
   position: absolute;
-  right: -0.6vh;
-  bottom: -0.6vh;
+  right: -0.7vh;
+  bottom: -0.9vh;
   display: grid;
-  width: 3.8vh;
-  height: 3.8vh;
+  width: 2.6vh;
+  height: 2.6vh;
   place-items: center;
   border-radius: 50%;
   background: #2fa84f;
-  box-shadow: 0 0 0 0.35vh #fff;
-  font-size: 2.6vh;
+  box-shadow: 0 0 0 0.3vh #fff;
+  font-size: 1.7vh;
   line-height: 1;
   color: #fff;
   pointer-events: none;
