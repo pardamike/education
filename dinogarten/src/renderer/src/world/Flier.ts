@@ -234,24 +234,24 @@ export class Flier implements Creature {
     const hoverFacing = hoverSpot !== null && hoverDistance < 2.5
     const turn = THREE.MathUtils.clamp(difference, -turnRate * deltaSeconds, turnRate * deltaSeconds)
     this.heading += turn
-    this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * Math.min(1, 3 * deltaSeconds)
+    this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * (1 - Math.exp(-3 * deltaSeconds))
     if (hoverSpot) {
       // Slide to the spot (slowing as it nears) rather than fly at it, so it can hang in place, flapping.
       const toX = hoverSpot.x - position.x
       const toZ = hoverSpot.z - position.z
       const slideSpeed = Math.min(VISIT_SPEED, hoverDistance * 1.3)
-      this.speed += (slideSpeed - this.speed) * Math.min(1, 2 * deltaSeconds)
+      this.speed += (slideSpeed - this.speed) * (1 - Math.exp(-2 * deltaSeconds))
       const step = Math.min(this.speed * deltaSeconds, hoverDistance)
       if (hoverDistance > 0.001) {
         position.x += (toX / hoverDistance) * step
         position.z += (toZ / hoverDistance) * step
       }
     } else {
-      this.speed += (wantedSpeed - this.speed) * Math.min(1, 1.2 * deltaSeconds)
+      this.speed += (wantedSpeed - this.speed) * (1 - Math.exp(-1.2 * deltaSeconds))
       position.x += Math.sin(this.heading) * this.speed * deltaSeconds
       position.z += Math.cos(this.heading) * this.speed * deltaSeconds
     }
-    const climb = THREE.MathUtils.clamp(target.y - position.y, -3.5, 3.5) * Math.min(1, 0.9 * deltaSeconds)
+    const climb = THREE.MathUtils.clamp(target.y - position.y, -3.5, 3.5) * (1 - Math.exp(-0.9 * deltaSeconds))
     // Hovering at his head it may sit lower than it cruises, but still clear of the ground.
     position.y = Math.max(position.y + climb, floorUnder + this.height * (hoverSpot ? 0.6 : 1) + (hoverSpot ? 0.3 : 1))
     const climbRate = climb / Math.max(deltaSeconds, 0.001)
@@ -267,7 +267,7 @@ export class Flier implements Creature {
     // A few seconds of flapping, then a few of gliding. Climbing always takes flapping.
     if (this.time > this.flapUntil + 3.2) this.flapUntil = this.time + 2.6 + Math.random() * 2
     const wantsToFlap = this.time < this.flapUntil || climbRate > 0.6 || hoverSpot !== null ? 1 : 0
-    this.flapping += (wantsToFlap - this.flapping) * Math.min(1, 2.5 * deltaSeconds)
+    this.flapping += (wantsToFlap - this.flapping) * (1 - Math.exp(-2.5 * deltaSeconds))
     this.flap?.setEffectiveWeight(this.flapping)
     this.glide?.setEffectiveWeight(1 - this.flapping)
     this.mixer.update(deltaSeconds)

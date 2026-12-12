@@ -5,11 +5,12 @@ import type { Lesson } from '../lessons/types'
 import { Dino, type Creature, type DinoLook } from './Dino'
 import { Flier, type FlySpec } from './Flier'
 import { SeaReptile, type SeaReptileKind, type SwimSpec } from './SeaReptile'
-import { groundHeight, keepInWorld, waterLevel } from './coast'
+import { shortestTurn } from './angles'
+import { groundHeight, shoreline, waterLevel } from './coast'
 import { Hunt, turnToward, type HuntRequest, type HuntView } from './Hunt'
 import { CameraRig } from './CameraRig'
 import { Celebration } from './celebration'
-import { Navigator } from './navigation'
+import { inPlayArea, keepInPlayArea, Navigator } from './navigation'
 import { drawPortraits } from './portraits'
 import { Ripples } from './ripples'
 import { buildScenery, SKY_COLOR, type Obstacle } from './scenery'
@@ -78,6 +79,28 @@ const PLAYER_SPEED = 4.3
  */
 const PLAYER_RUN_RATE = 1.5
 const PLAYER_RADIUS = 0.7
+/**
+ * How the little T. rex gets going and stops, in units per second each second. He is up to speed in about
+ * a seventh of a second and stopped in a tenth, so he still answers a click at once.
+ */
+const SPEED_UP = 30
+const SPEED_DOWN = 40
+/** Walking to a spot, he slows as he nears it: his speed is this many times the distance left, so he glides in. */
+const ARRIVAL_EASE = 11
+/**
+ * How he turns, in radians per second: he swings toward where he wants to face, as fast as this at most, and
+ * takes a moment to get up to that rate (and to stop), so a turn never starts or ends with a snap.
+ */
+const TURN_RATE = 9.5
+const TURN_RAMP = 50
+/** How firmly he turns toward what he wants to face (per second): small turns settle quickly, big ones run at the rate above. */
+const TURN_PULL = 10
+/** A key held in a meeting must be held this long, in seconds, before he walks away. A tap does nothing. */
+const HOLD_TO_LEAVE = 0.5
+/** How far past an animal's own outline a click still counts as a click on it, in world units: small fingers miss. */
+const CLICK_FORGIVENESS = 0.6
+/** A click in the open sky sends him this far toward where it points. */
+const SKY_CLICK_WALK = 14
 /** In water deeper than this the player slows down, as if wading. */
 const WADING_DEPTH = 0.5
 const WADING_SPEED = 0.7
@@ -192,6 +215,15 @@ export class World {
   /** Used to notice when the player has stopped getting anywhere. */
   private readonly lastProgressAt = new THREE.Vector3()
   private secondsWithoutProgress = 0
+  /** How fast he is running right now, in units per second, and how fast he is turning (radians per second). */
+  private walkSpeed = 0
+  private turnSpeed = 0
+  /** When the arrow keys went down (in seconds of game time), or null while none is held. */
+  private arrowDownAt: number | null = null
+  /** Which way round an obstacle he has been sliding (1 or -1, 0 for none), so he keeps to one side instead of dithering. */
+  private slideSign = 0
+  /** The obstacle he is going round, until his own way is open again. */
+  private slideObstacle: Obstacle | null = null
   private lastFrameMs = 0
   /** True when the next frame must run and draw even though nobody is playing (the first one, after a resize, on resuming). */
   private drawNext = true
@@ -225,6 +257,9 @@ export class World {
     this.hideouts = scenery.hideouts
     this.blowBubble = scenery.blowBubble
     this.setWaterOpacity = scenery.setWaterOpacity
+    // The rocks of the shore and the boulders of the sea floor. The camera keeps out of them in a meeting.
+    // (Trees fade when they are in the way, and the pond and volcanoes are too big to be in the way.)
+    this.cameraRig.solids = scenery.obstacles.filter((o) => o.z < -28 && o.r <= 4.2)
 
     this.marker = new THREE.Mesh(
       new THREE.RingGeometry(0.45, 0.68, 32),
@@ -241,8 +276,22 @@ export class World {
     canvas.addEventListener('pointerdown', this.onPointer, { signal })
     canvas.addEventListener('pointermove', this.onPointer, { signal })
     window.addEventListener('keydown', this.onKeyDown, { signal })
-    window.addEventListener('keyup', (event) => this.keysDown.delete(event.code), { signal })
-    window.addEventListener('blur', () => this.keysDown.clear(), { signal })
+    window.addEventListener(
+      'keyup',
+      (event) => {
+        this.keysDown.delete(event.code)
+        if (!this.arrowIsDown()) this.arrowDownAt = null
+      },
+      { signal }
+    )
+    window.addEventListener(
+      'blur',
+      () => {
+        this.keysDown.clear()
+        this.arrowDownAt = null
+      },
+      { signal }
+    )
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(canvas)
@@ -268,6 +317,9 @@ export class World {
         this.swimming = 1
       },
       resetStanding: () => {
+        // He has just been put somewhere: he is not running or turning any more.
+        this.walkSpeed = 0
+        this.turnSpeed = 0
         this.secondsStanding = 0
       }
     })
@@ -432,7 +484,7 @@ export class World {
   walkTo(x: number, z: number, showMarker = true): void {
     if (this.show) return
     const target = new THREE.Vector3(x, 0, z)
-    keepInWorld(target)
+    keepInPlayArea(target)
     // A click on a tree, the pond or a dinosaur means "go there", so aim for the nearest edge.
     for (const obstacle of this.obstacles) {
       const reach = obstacle.r + PLAYER_RADIUS + 0.15
@@ -458,6 +510,142 @@ export class World {
     this.marker.visible = showMarker
   }
 
+  /**
+   * Sends the player to an animal (by its folder name), from anywhere in the world, to the spot where the
+   * ordinary meeting starts by itself: beside a land animal, out in its water for a swimmer, under its patch
+   * of sky for a flier. False if there is no such animal or he cannot walk just now. A flock counts as
+   * one animal: he goes to whichever of them is nearest.
+   */
+  walkToAnimal(id: string): boolean {
+    const player = this.player
+    if (!player || this.paused || this.show || this.hunt) return false
+    const family = this.neighbours.filter((neighbour) => neighbour.id === id)
+    if (family.length === 0) return false
+    // Already together: nothing to do.
+    if (this.meeting?.id === id) return true
+    const here = player.root.position
+    const distanceTo = (neighbour: Neighbour): number =>
+      Math.hypot(neighbour.dino.root.position.x - here.x, neighbour.dino.root.position.z - here.z)
+    const animal = family.reduce((best, next) => (distanceTo(next) < distanceTo(best) ? next : best))
+    // However it ended last time, it greets him afresh once he is there.
+    animal.greeted = false
+    animal.greetedAt = null
+    let spot: { x: number; z: number }
+    if (animal.roams) {
+      spot = animal.definition.swims ? this.spotInSeaFor(animal) : this.spotUnderSkyOf(animal)
+    } else {
+      const there = animal.dino.root.position
+      // Standing beside it already, and not on his way anywhere: just say hello again.
+      if (distanceTo(animal) <= animal.reach && !this.target && this.walkSpeed < 0.5) {
+        this.secondsStanding = 0
+        return true
+      }
+      spot = { x: there.x, z: there.z }
+    }
+    this.walkTo(spot.x, spot.z)
+    return true
+  }
+
+  /** Where to stop in the deep water for this swimmer to come to him: on its side of the sea, and clear of boulders. */
+  private spotInSeaFor(swimmer: Neighbour): { x: number; z: number } {
+    const home = swimmer.definition.swims!.around
+    // The swimmer whose home is nearer across is the one who comes, so he must stand on this one's side of the sea.
+    const rivals = this.neighbours.filter((n) => n.definition.swims && n.id !== swimmer.id).map((n) => n.definition.swims!.around[0])
+    const here = this.player!.root.position
+    const at = swimmer.dino.root.position
+    let best = { x: home[0], z: shoreline(home[0]) - 26 }
+    let bestCost = Infinity
+    for (let x = -30; x <= 30; x += 2) {
+      if (rivals.some((rival) => Math.abs(rival - x) < Math.abs(home[0] - x))) continue
+      // Far enough out for the floor to be deep, but no further than needed: it is a long swim.
+      for (const out of [24, 28, 32]) {
+        const z = shoreline(x) - out
+        if (!inPlayArea(x, z)) continue
+        // A boulder close by would crowd him, and the camera needs room round the pair.
+        if (this.obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + PLAYER_RADIUS + 4)) continue
+        const cost = Math.hypot(x - here.x, z - here.z) + 0.3 * Math.abs(x - at.x)
+        if (cost < bestCost) {
+          bestCost = cost
+          best = { x, z }
+        }
+      }
+    }
+    return best
+  }
+
+  /** Where to stand on land (or in the shallows) inside this flier's patch of sky, so it swoops down to him. */
+  private spotUnderSkyOf(flier: Neighbour): { x: number; z: number } {
+    const patch = flier.definition.flies!
+    const [centreX, centreZ] = patch.around
+    const here = this.player!.root.position
+    let best = { x: centreX, z: centreZ }
+    let bestCost = Infinity
+    // It visits anyone inside its patch; stay well inside that edge. Dry ground or a paddle, clear of obstacles.
+    const reachX = (patch.width + 4) * 0.8
+    const reachZ = (patch.length + 4) * 0.8
+    // Where two patches overlap the nearer flier would come instead, so keep out of every other one.
+    const rivals = this.neighbours.filter((n) => n.definition.flies && n.id !== flier.id).map((n) => n.definition.flies!)
+    const inRival = (x: number, z: number): boolean =>
+      rivals.some((r) => ((x - r.around[0]) / (r.width + 4)) ** 2 + ((z - r.around[1]) / (r.length + 4)) ** 2 < 1.2)
+    for (let gx = -reachX; gx <= reachX; gx += 2) {
+      for (let gz = -reachZ; gz <= reachZ; gz += 2) {
+        if ((gx / reachX) ** 2 + (gz / reachZ) ** 2 > 1) continue
+        const x = centreX + gx
+        const z = centreZ + gz
+        if (!inPlayArea(x, z) || groundHeight(x, z) < -0.8 || inRival(x, z)) continue
+        if (this.obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + PLAYER_RADIUS + 1.5)) continue
+        const cost = Math.hypot(x - here.x, z - here.z)
+        if (cost < bestCost) {
+          bestCost = cost
+          best = { x, z }
+        }
+      }
+    }
+    return best
+  }
+
+  /** A click in the open sky: head some way in the direction it points, as a click on the far ground would. */
+  private walkTowardSky(): void {
+    const player = this.player
+    if (!player) return
+    const way = this.raycaster.ray.direction
+    const length = Math.hypot(way.x, way.z)
+    if (length < 0.01) return
+    this.walkTo(player.root.position.x + (way.x / length) * SKY_CLICK_WALK, player.root.position.z + (way.z / length) * SKY_CLICK_WALK)
+  }
+
+  /** The animal the pointer is over, if any: its body counts, not just the ground at its feet. */
+  private animalUnderRay(): Neighbour | null {
+    const ray = this.raycaster.ray
+    let found: Neighbour | null = null
+    let foundAt = Infinity
+    const bottom = new THREE.Vector3()
+    const top = new THREE.Vector3()
+    for (const neighbour of this.neighbours) {
+      const { dino, roams } = neighbour
+      const middle = dino.root.position
+      // A land animal is a tall post from its feet to the top of its head; a swimmer or flier is a ball round its middle.
+      const halfLength = Math.max(dino.radius, 0.4)
+      if (roams) {
+        bottom.copy(middle)
+        top.copy(middle)
+      } else {
+        bottom.copy(middle)
+        top.copy(middle).setY(middle.y + dino.height)
+      }
+      const thick = (roams ? Math.max(halfLength, dino.height * 0.5) * 0.8 : Math.max(0.7, halfLength * 0.8)) + CLICK_FORGIVENESS
+      const near = nearestToRay(ray, bottom, top)
+      // Where a nearer animal's roomy outline and a far one's both reach the pointer, the one the pointer is
+      // closest to the middle of wins: aiming straight at a far animal must not be stolen by one in front of it.
+      const closeness = near.distance / thick
+      if (closeness <= 1 && closeness < foundAt) {
+        found = neighbour
+        foundAt = closeness
+      }
+    }
+    return found
+  }
+
   private stopWalking(): void {
     this.target = null
     this.route = []
@@ -481,11 +669,23 @@ export class World {
       -((event.clientY - bounds.top) / bounds.height) * 2 + 1
     )
     this.raycaster.setFromCamera(pointer, this.camera)
+    // A child aims at the animal, not at its feet: a click on its body, however tall or far, walks to it.
+    if (event.type === 'pointerdown') {
+      const animal = this.animalUnderRay()
+      if (animal) {
+        this.walkToAnimal(animal.id)
+        return
+      }
+    }
     // The sea floor is lower than the land, so aim at flat ground first, then again at the height found there.
     const spot = new THREE.Vector3()
     this.groundPlane.constant = 0
     for (let pass = 0; pass < 8; pass++) {
-      if (!this.raycaster.ray.intersectPlane(this.groundPlane, spot)) return
+      if (!this.raycaster.ray.intersectPlane(this.groundPlane, spot)) {
+        // The sky: nothing to stand on there, so head the way it points. (It never ends a lesson.)
+        if (event.type === 'pointerdown' && !this.meeting) this.walkTowardSky()
+        return
+      }
       this.groundPlane.constant = -groundHeight(spot.x, spot.z)
     }
     // During a meeting, a click on the dinosaur or right beside the player is not a request to walk off.
@@ -644,8 +844,16 @@ export class World {
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     // With the picker up, the keys are for typing a name.
     if (this.paused) return
-    if (event.code.startsWith('Arrow')) event.preventDefault()
+    if (event.code.startsWith('Arrow')) {
+      event.preventDefault()
+      // The clock for "held long enough to walk away from a lesson" starts when the first arrow goes down.
+      if (!this.arrowIsDown()) this.arrowDownAt = this.timeSeconds
+    }
     this.keysDown.add(event.code)
+  }
+
+  private arrowIsDown(): boolean {
+    return this.isDown('ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown')
   }
 
   private isDown(...codes: string[]): boolean {
@@ -707,15 +915,21 @@ export class World {
     this.renderer.render(this.scene, this.camera)
   }
 
-  /** Works out which way the player wants to go this frame: keys win over a clicked spot. */
-  private wantedStep(position: THREE.Vector3, maxStep: number): { x: number; z: number; length: number } | null {
+  /**
+   * Works out which way the player wants to go this frame, and how far there is left to go (Infinity when
+   * steering by keys): keys win over a clicked spot. In a meeting a key must be held a moment to count,
+   * so an arrow pressed by accident does not end the lesson; a click on the ground still leaves at once.
+   */
+  private wantedStep(position: THREE.Vector3): { x: number; z: number; remaining: number } | null {
     const keyX = Number(this.isDown('ArrowRight')) - Number(this.isDown('ArrowLeft'))
     const keyZ = Number(this.isDown('ArrowDown')) - Number(this.isDown('ArrowUp'))
+    const heldFor = this.arrowDownAt === null ? 0 : this.timeSeconds - this.arrowDownAt
+    const meant = !this.meeting || heldFor >= HOLD_TO_LEAVE
     // During a hunt the little T. rex follows the flock by himself, whatever keys are pressed.
-    if (!this.hunt?.locked && (keyX !== 0 || keyZ !== 0)) {
+    if (!this.hunt?.locked && (keyX !== 0 || keyZ !== 0) && meant) {
       this.stopWalking()
       const length = Math.hypot(keyX, keyZ)
-      return { x: keyX / length, z: keyZ / length, length: maxStep }
+      return { x: keyX / length, z: keyZ / length, remaining: Infinity }
     }
     if (!this.target) return null
 
@@ -727,11 +941,119 @@ export class World {
     const dx = next.x - position.x
     const dz = next.z - position.z
     const distance = Math.hypot(dx, dz)
-    if (this.route.length <= 1 && distance < 0.15) {
+    if (this.route.length <= 1 && distance < 0.08) {
       this.stopWalking()
       return null
     }
-    return { x: dx / distance, z: dz / distance, length: Math.min(maxStep, distance) }
+    // How far is left along the whole route: he eases off only when the very end is near, not at every corner.
+    let remaining = distance
+    for (let i = 1; i < this.route.length; i++) {
+      remaining += Math.hypot(this.route[i]!.x - this.route[i - 1]!.x, this.route[i]!.z - this.route[i - 1]!.z)
+    }
+    return { x: dx / distance, z: dz / distance, remaining }
+  }
+
+  /**
+   * Turns him toward `goal` (a heading, or null for nowhere in particular). The rate of turning builds up and dies
+   * away rather than starting and stopping at once, and it never swings him past where he means to face.
+   */
+  private turnPlayer(player: Dino, goal: number | null, deltaSeconds: number, pull: number): void {
+    const yaw = player.root.rotation.y
+    const error = goal === null ? 0 : shortestTurn(yaw, goal)
+    const wanted = THREE.MathUtils.clamp(error * pull, -TURN_RATE, TURN_RATE)
+    const change = TURN_RAMP * deltaSeconds
+    this.turnSpeed += THREE.MathUtils.clamp(wanted - this.turnSpeed, -change, change)
+    let turn = this.turnSpeed * deltaSeconds
+    if (goal !== null && turn * error > 0 && Math.abs(turn) > Math.abs(error)) {
+      turn = error
+      this.turnSpeed = 0
+    }
+    player.root.rotation.y = yaw + turn
+  }
+
+  /**
+   * The way he can really go when he wants to go this way: round whatever he is up against instead of into it.
+   * Once he starts round something he keeps going round it until his own way is open, so two things close
+   * together (a rock beside a pool) cannot make him shuffle on the spot. Null if there is no way at all.
+   */
+  private freeDirection(position: THREE.Vector3, wantX: number, wantZ: number): { x: number; z: number } | null {
+    /** The first thing within `reach` of the player's edge that this heading leads into, if any. */
+    const inTheWay = (x: number, z: number, reach: number, ignore: Obstacle | null = null): Obstacle | null => {
+      for (const obstacle of this.obstacles) {
+        if (obstacle === ignore) continue
+        const dx = obstacle.x - position.x
+        const dz = obstacle.z - position.z
+        const distance = Math.hypot(dx, dz)
+        if (distance < 0.001 || distance >= obstacle.r + PLAYER_RADIUS + reach) continue
+        if (x * dx + z * dz > 0) return obstacle
+      }
+      return null
+    }
+    /** The way along the edge of an obstacle: one side (1) or the other (-1). */
+    const along = (obstacle: Obstacle, sign: number): { x: number; z: number } => {
+      const dx = obstacle.x - position.x
+      const dz = obstacle.z - position.z
+      const distance = Math.hypot(dx, dz) || 1
+      return { x: (-dz / distance) * sign, z: (dx / distance) * sign }
+    }
+
+    // Already going round something: carry on while his own way is still blocked and he is still close to it.
+    const hugging = this.slideObstacle
+    if (hugging) {
+      const near = Math.hypot(hugging.x - position.x, hugging.z - position.z) < hugging.r + PLAYER_RADIUS + 1
+      if (near && inTheWay(wantX, wantZ, 0.35)) {
+        // Along its edge, leaning in a little if he has drifted off it, so he follows the curve instead of leaving it.
+        const edge = along(hugging, this.slideSign)
+        const away = Math.hypot(hugging.x - position.x, hugging.z - position.z)
+        const lean = THREE.MathUtils.clamp((away - hugging.r - PLAYER_RADIUS - 0.03) * 3, 0, 0.6)
+        const inX = (hugging.x - position.x) / (away || 1)
+        const inZ = (hugging.z - position.z) / (away || 1)
+        const length = Math.hypot(edge.x + inX * lean, edge.z + inZ * lean)
+        const way = { x: (edge.x + inX * lean) / length, z: (edge.z + inZ * lean) / length }
+        if (!inTheWay(way.x, way.z, 0.05, hugging)) return way
+      }
+      this.slideObstacle = null
+    }
+    if (!inTheWay(wantX, wantZ, 0.05)) {
+      this.slideSign = 0
+      return { x: wantX, z: wantZ }
+    }
+
+    // Blocked. Of the ways along the edge of what he is touching, take the open one that suits him best.
+    let best: { obstacle: Obstacle; sign: number; way: { x: number; z: number } } | null = null
+    let bestScore = -Infinity
+    for (const obstacle of this.obstacles) {
+      if (Math.hypot(obstacle.x - position.x, obstacle.z - position.z) >= obstacle.r + PLAYER_RADIUS + 0.05) continue
+      for (const sign of [1, -1]) {
+        const way = along(obstacle, sign)
+        if (inTheWay(way.x, way.z, 0.05)) continue
+        // Closest to where he wants to go; head-on, stay on the side he was on.
+        const score = way.x * wantX + way.z * wantZ + (sign === this.slideSign ? 0.01 : 0)
+        if (score > bestScore) {
+          bestScore = score
+          best = { obstacle, sign, way }
+        }
+      }
+    }
+    if (best) {
+      this.slideObstacle = best.obstacle
+      this.slideSign = best.sign
+      return best.way
+    }
+    // Boxed in on every side by edges: turn away from the wanted way a little at a time until the way is open.
+    const start = Math.atan2(wantX, wantZ)
+    const first = this.slideSign || 1
+    for (let step = 1; step <= 20; step++) {
+      for (const sign of [first, -first]) {
+        const angle = start + sign * step * 0.15
+        const candidateX = Math.sin(angle)
+        const candidateZ = Math.cos(angle)
+        if (inTheWay(candidateX, candidateZ, 0.05)) continue
+        this.slideSign = sign
+        return { x: candidateX, z: candidateZ }
+      }
+    }
+    return null
   }
 
   private movePlayer(deltaSeconds: number): void {
@@ -740,13 +1062,15 @@ export class World {
     const position = player.root.position
     const wading = -groundHeight(position.x, position.z) > WADING_DEPTH
     const pace = this.swimming > 0.5 ? SWIMMING_SPEED : wading ? WADING_SPEED : 1
-    const step = this.show ? null : this.wantedStep(position, PLAYER_SPEED * pace * deltaSeconds)
-    this.standingStill = step === null
+    const want = this.show ? null : this.wantedStep(position)
+    // Still running to a stop counts as moving: a flier does not come down, nor does a meeting start, until he is still.
+    const stopped = want === null && this.walkSpeed < 0.05
+    this.standingStill = stopped
 
     // Fully underwater he swims: lifted just off the sea floor, leaning forward, bobbing gently.
     const floor = groundHeight(position.x, position.z)
     const under = waterLevel(this.timeSeconds) - floor > SWIMMING_DEPTH
-    this.swimming += ((under ? 1 : 0) - this.swimming) * Math.min(1, 3 * deltaSeconds)
+    this.swimming += ((under ? 1 : 0) - this.swimming) * (1 - Math.exp(-3 * deltaSeconds))
     position.y = floor + this.swimming * (0.6 + Math.sin(this.timeSeconds * 2.2) * 0.12)
     player.root.rotation.x = this.swimming * 0.32
 
@@ -758,7 +1082,8 @@ export class World {
       this.blowBubble(new THREE.Vector3(position.x + Math.sin(yaw) * 1.4, position.y + 1.3, position.z + Math.cos(yaw) * 1.4))
     }
 
-    if (!step) {
+    if (stopped) {
+      this.walkSpeed = 0
       // Standing next to a dinosaur: turn to look at it, and after a moment the two of them meet.
       let beside: Neighbour | null = null
       let nearest = Infinity
@@ -773,46 +1098,53 @@ export class World {
       if (!beside) {
         beside = this.neighbours.find((neighbour) => neighbour.roams && neighbour.dino.settled) ?? null
       }
+      let looksAt: number | null = null
       if (beside) {
         // Look at its face, which for a long swimmer is well away from its middle.
-        let looksAt = beside.dino.root.position
+        let at = beside.dino.root.position
         if (beside.dino.face) {
           const face = beside.dino.root.localToWorld(beside.dino.face.clone())
           // Right under its chin there is no direction to look in, so fall back to its middle.
-          if (Math.hypot(face.x - position.x, face.z - position.z) > 1.5) looksAt = face
+          if (Math.hypot(face.x - position.x, face.z - position.z) > 1.5) at = face
         }
-        const dx = looksAt.x - position.x
-        const dz = looksAt.z - position.z
-        player.root.rotation.y = turnToward(player.root.rotation.y, Math.atan2(dx, dz), 6 * deltaSeconds)
+        looksAt = Math.atan2(at.x - position.x, at.z - position.z)
         this.secondsStanding += deltaSeconds
         if (!this.paused && !this.show && !this.meeting && !this.hunt && !beside.greeted && this.secondsStanding > 0.35) this.startMeeting(beside)
       }
+      this.turnPlayer(player, looksAt, deltaSeconds, 6)
       if (this.timeSeconds > this.cheeringUntil) player.play('idle')
       player.update(deltaSeconds)
       return
     }
-    // He is on the move, so any meeting is over.
+
+    // He is on the move (or running to a stop). Wanting to go anywhere ends any meeting.
     this.secondsStanding = 0
-    if (this.meeting) this.endMeeting()
+    if (want && this.meeting) this.endMeeting()
 
-    // If something is in the way, walk around its edge instead of pushing into it.
-    let { x, z } = step
-    for (const obstacle of this.obstacles) {
-      const dx = obstacle.x - position.x
-      const dz = obstacle.z - position.z
-      const distance = Math.hypot(dx, dz)
-      const touching = distance < obstacle.r + PLAYER_RADIUS + 0.05
-      const headingIn = x * dx + z * dz > 0
-      if (!touching || !headingIn || distance < 0.001) continue
-      const alongX = -dz / distance
-      const alongZ = dx / distance
-      const sign = x * alongX + z * alongZ >= 0 ? 1 : -1
-      x = alongX * sign
-      z = alongZ * sign
+    // The way he really goes: round whatever is in the way, not into it.
+    const way = want ? this.freeDirection(position, want.x, want.z) : null
+    const goal = way ? Math.atan2(way.x, way.z) : null
+    this.turnPlayer(player, goal, deltaSeconds, TURN_PULL)
+
+    // His speed builds up and dies away, so he never starts or stops in a single frame. Facing the wrong way
+    // he waits for the turn, and near the end of a walk he eases in.
+    const top = PLAYER_SPEED * pace
+    let wanted = 0
+    if (want && goal !== null) {
+      const off = Math.abs(shortestTurn(player.root.rotation.y, goal))
+      const facing = THREE.MathUtils.clamp(1.5 - off * 0.5, 0, 1)
+      wanted = Math.min(top * facing, ARRIVAL_EASE * want.remaining)
+      // Right beside the spot but not facing it: he is as near as he will get without circling it, so he stops here.
+      if (this.target && this.route.length <= 1 && want.remaining < 0.3 && off > 0.9) this.stopWalking()
     }
+    const change = wanted - this.walkSpeed
+    this.walkSpeed += THREE.MathUtils.clamp(change, -SPEED_DOWN * deltaSeconds, SPEED_UP * deltaSeconds)
 
-    position.x += x * step.length
-    position.z += z * step.length
+    // He runs the way he faces, so a turn is a curve, never a slide sideways.
+    const yaw = player.root.rotation.y
+    const step = this.walkSpeed * deltaSeconds
+    position.x += Math.sin(yaw) * step
+    position.z += Math.cos(yaw) * step
 
     for (const obstacle of this.obstacles) {
       const dx = position.x - obstacle.x
@@ -823,12 +1155,16 @@ export class World {
       position.x = obstacle.x + (dx / distance) * minimum
       position.z = obstacle.z + (dz / distance) * minimum
     }
-    keepInWorld(position)
+    keepInPlayArea(position)
 
-    player.root.rotation.y = turnToward(player.root.rotation.y, Math.atan2(x, z), 10 * deltaSeconds)
-    player.play('run', 0.2, PLAYER_RUN_RATE)
-    // Underwater his legs paddle slowly instead of sprinting.
-    player.setRate(PLAYER_RUN_RATE * (1 - 0.45 * this.swimming))
+    if (this.timeSeconds > this.cheeringUntil || want) {
+      player.play('run', 0.2, PLAYER_RUN_RATE)
+      // His legs keep time with his speed, and underwater they paddle slowly instead of sprinting.
+      const keepingTime = THREE.MathUtils.clamp(this.walkSpeed / (PLAYER_SPEED * pace), want ? 0.35 : 0.1, 1)
+      player.setRate(PLAYER_RUN_RATE * keepingTime * (1 - 0.45 * this.swimming))
+      // Nearly stopped: let the legs settle into standing while the last of the speed runs out.
+      if (!want && this.walkSpeed < 0.6 && this.timeSeconds > this.cheeringUntil) player.play('idle')
+    }
     player.update(deltaSeconds)
 
     // Give up if the player has been walking on the spot: something unexpected is in the way.
@@ -948,4 +1284,22 @@ export class World {
     // A show has nobody to meet. While the clearing fades out the second face is left where it was.
     else if (wanted === 1) viewClear.aimB.value.copy(viewClear.aimA.value)
   }
+}
+
+/**
+ * How close a ray comes to a straight line between two points (which may be the same point), and how far along
+ * the ray that closest point is. Used to tell whether a click landed on an animal's body.
+ */
+function nearestToRay(ray: THREE.Ray, from: THREE.Vector3, to: THREE.Vector3): { distance: number; along: number } {
+  const post = new THREE.Vector3().subVectors(to, from)
+  const start = new THREE.Vector3().subVectors(ray.origin, from)
+  const lean = ray.direction.dot(post)
+  const postLength = post.lengthSq()
+  const room = postLength - lean * lean
+  // Where along the post the two come closest (straight on to a ball: the one point).
+  const onPost = room > 1e-9 ? THREE.MathUtils.clamp((post.dot(start) - lean * ray.direction.dot(start)) / room, 0, 1) : 0
+  const along = Math.max(0, onPost * lean - ray.direction.dot(start))
+  const onRay = new THREE.Vector3().copy(ray.origin).addScaledVector(ray.direction, along)
+  const onLine = new THREE.Vector3().copy(from).addScaledVector(post, onPost)
+  return { distance: onRay.distanceTo(onLine), along }
 }

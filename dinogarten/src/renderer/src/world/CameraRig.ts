@@ -1,10 +1,25 @@
 import * as THREE from 'three'
 import type { Creature } from './Dino'
+import type { Obstacle } from './scenery'
 
 /** The camera never comes closer than this to the pair in a meeting, however small they are on screen. */
 const MIN_MEETING_DISTANCE = 4.2
 /** The lessons played on the keyboard. */
 const KEYBOARD_LESSONS = ['type-it', 'type-name', 'find-key']
+/**
+ * How the camera swings to and from a meeting. The goal for the swing moves at a steady pace (it takes
+ * this long to go all the way), and the camera follows that goal like a heavy, well-oiled door:
+ * it starts from rest, never overshoots, and can turn back half way without a jolt.
+ */
+const SWING_SECONDS = 1.2
+const SWING_STIFFNESS = 4.2
+/** Past this x the end walls of the beach and sea begin, so the camera never sits out there. */
+const WALL_X = 43.5
+/** The camera keeps at least this far from the edge of a rock or a boulder, in the flat view from above. */
+const CLEAR_OF_ROCK = 1.6
+/** The ways the camera may turn round the pair, nearest to its usual place first, in radians. */
+const SWING_ROUND = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]
+const UP = new THREE.Vector3(0, 1, 0)
 
 /** What the camera needs to know about the animal the player is standing with. */
 export interface MeetingSubject {
@@ -40,8 +55,22 @@ export class CameraRig {
   /** False until the first framing of a meeting, which is taken as it is; after that the framing eases so it never jitters. */
   private meetingFitted = false
   private readonly fitCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 900)
+  /** How far round the pair (radians) the camera has been turned to keep clear of rocks, chosen at the start of a meeting. */
+  private meetingTurn = 0
+  /** How far from the left and the top of the screen (as fractions) the name card reaches, so the faces can be kept clear of it. */
+  private cardLeft = 0.3
+  private cardBottom = 0.2
+  /** The swing's goal (moves at a steady pace between 0 and 1), and how far along the camera is and how fast it is going. */
+  private swingGoal = 0
+  private swingVelocity = 0
   private readonly cameraSpot = new THREE.Vector3()
   private readonly cameraLook = new THREE.Vector3()
+  private readonly turnFrom = new THREE.Vector3()
+  private readonly turnTo = new THREE.Vector3()
+  private readonly turnBy = new THREE.Quaternion()
+  private readonly noTurn = new THREE.Quaternion()
+  /** Rocks and boulders in the sea and on the shore. A meeting never puts the camera in one or behind one. */
+  solids: Obstacle[] = []
 
   constructor(private readonly camera: THREE.PerspectiveCamera) {}
 
@@ -49,7 +78,10 @@ export class CameraRig {
   beginMeeting(dino: THREE.Object3D, face: THREE.Vector3): void {
     this.faceInDino.copy(dino.worldToLocal(face))
     this.meetingSide = 0
+    this.meetingTurn = 0
     this.meetingFitted = false
+    this.cardLeft = 0.3
+    this.cardBottom = 0.2
   }
 
   /**
@@ -68,19 +100,55 @@ export class CameraRig {
     const look = this.cameraLook.set(this.focus.x, this.focus.y + this.lookHeight, this.focus.z)
 
     if (meeting && player) this.frameMeeting(meeting, player, deltaSeconds)
-    this.meetingView += ((meeting ? 1 : 0) - this.meetingView) * Math.min(1, 2.6 * deltaSeconds)
-    if (this.meetingView > 0.001) {
-      // Slow at both ends of the move, so the camera eases away and settles gently.
-      const blend = THREE.MathUtils.smootherstep(this.meetingView, 0, 1)
-      spot.lerp(this.meetingSpot, blend)
-      look.lerp(this.meetingLook, blend)
+    const swing = this.swing(meeting ? 1 : 0, deltaSeconds)
+    if (swing > 0.001) {
+      spot.lerp(this.meetingSpot, swing)
+      this.turnAim(spot, look, this.meetingLook, swing)
     }
     if (show && show.blend > 0.001) {
       spot.lerp(show.spot, show.blend)
-      look.lerp(show.look, show.blend)
+      this.turnAim(spot, look, show.look, show.blend)
     }
     this.camera.position.copy(spot)
     this.camera.lookAt(look)
+  }
+
+  /**
+   * How far the camera has swung from following the player (0) to framing a meeting (1). The goal moves at a
+   * steady pace and the camera follows it as a critically damped spring, worked out exactly for the time that
+   * passed, so a slow frame makes the same swing in the same time and nothing ever jumps.
+   */
+  private swing(wanted: number, deltaSeconds: number): number {
+    const reach = deltaSeconds / SWING_SECONDS
+    this.swingGoal += THREE.MathUtils.clamp(wanted - this.swingGoal, -reach, reach)
+    const away = this.meetingView - this.swingGoal
+    const push = this.swingVelocity + SWING_STIFFNESS * away
+    const fade = Math.exp(-SWING_STIFFNESS * deltaSeconds)
+    this.meetingView = THREE.MathUtils.clamp(this.swingGoal + (away + push * deltaSeconds) * fade, 0, 1)
+    this.swingVelocity = (this.swingVelocity - SWING_STIFFNESS * push * deltaSeconds) * fade
+    return this.meetingView
+  }
+
+  /**
+   * Turns the camera's aim from where it is now toward a new aim, as the camera sits at `spot`. The direction
+   * turns steadily through the angle between the two. Sliding the aim point in a straight line instead
+   * would whip round when the old aim is only a few steps away and the new one is far off.
+   */
+  private turnAim(spot: THREE.Vector3, look: THREE.Vector3, goal: THREE.Vector3, amount: number): void {
+    const from = this.turnFrom.copy(look).sub(spot)
+    const to = this.turnTo.copy(goal).sub(spot)
+    const fromLength = from.length()
+    const toLength = to.length()
+    if (fromLength < 1e-4 || toLength < 1e-4) {
+      look.lerp(goal, amount)
+      return
+    }
+    from.divideScalar(fromLength)
+    to.divideScalar(toLength)
+    this.turnBy.setFromUnitVectors(from, to)
+    this.turnBy.slerp(this.noTurn.identity(), 1 - amount)
+    from.applyQuaternion(this.turnBy)
+    look.copy(spot).addScaledVector(from, fromLength + (toLength - fromLength) * amount)
   }
 
   /** Works out where the camera should sit to see the player and the dinosaur's face together. */
@@ -104,23 +172,8 @@ export class CameraRig {
       this.meetingSide = sideways.dot(this.camera.position.clone().sub(middle)) >= 0 ? 1 : -1
     }
 
-    // Off to one side and a little behind the player: the dinosaur's face is toward the camera,
-    // and the player is seen over his shoulder. Further back the further apart the two heads are,
-    // and further still for a head high overhead, which has to fit between the name card at the
-    // top of the screen and the lesson at the bottom.
-    const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2)
-    const offset = new THREE.Vector3()
-      .addScaledVector(sideways, this.meetingSide * distance * 0.88)
-      .addScaledVector(toDino, -distance * 0.42)
-    offset.y = 0.8 + span * 0.12
-    const look = middle.clone()
-    // Aiming a little low puts the pair in the upper part of the screen, clear of the lesson below.
-    if (!neighbour.definition.flies) look.y -= distance * 0.06
-
     // Now check what the screen really shows. The name card covers the top of the screen, the lesson
     // the bottom and the scoreboard the right edge, so both faces must land in the clear band between.
-    // Each pass moves the aim so the two faces sit in the middle of that band, and backs the camera
-    // off if they are too far apart to fit.
     const margin = THREE.MathUtils.clamp(neighbour.dino.height * 0.06, 0.35, 1)
     const heads = [
       face.clone().add(new THREE.Vector3(0, margin, 0)),
@@ -128,10 +181,6 @@ export class CameraRig {
       eyes.clone().add(new THREE.Vector3(0, margin * 0.6, 0)),
       eyes.clone().add(new THREE.Vector3(0, -margin * 0.6, 0))
     ]
-    const probe = this.fitCamera
-    probe.fov = this.camera.fov
-    probe.aspect = this.camera.aspect
-    probe.updateProjectionMatrix()
     // The typing lessons put a word box and a whole keyboard on the lower half of the screen, so the faces
     // get a thinner strip. A flier's head hovers well above the player's, and that does not fit in the
     // strip, so for a flier the pair moves into the free space down the left side, where the faces can
@@ -139,68 +188,158 @@ export class CameraRig {
     // TODO(waiting for the lesson kinds to say which lessons are keyboard ones): replace this fixed list.
     const typing = KEYBOARD_LESSONS.includes(neighbour.definition.lesson?.type ?? '')
     const toTheSide = typing && !!neighbour.definition.flies
-    const topEdge = toTheSide ? 0.05 : 0.3
+    // The name card is as wide as the name, so the free space beside it is whatever is left over. Its measured
+    // edges are kept at their biggest, because the card grows into place as it pops in.
+    // TODO(waiting for the meeting card to hand over its edges): replace this page lookup.
+    const card = document.querySelector('.meeting .card')?.getBoundingClientRect()
+    if (card && card.width > 0) {
+      this.cardLeft = Math.min(this.cardLeft, card.left / window.innerWidth)
+      this.cardBottom = Math.max(this.cardBottom, card.bottom / window.innerHeight)
+    }
+    const beside = toTheSide && this.cardLeft - 0.02 - 0.03 >= 0.2
+    // A card too wide to leave room beside it puts the faces below it instead.
+    const topEdge = beside ? 0.05 : toTheSide ? Math.max(0.3, this.cardBottom + 0.02) : 0.3
     // Whatever the lesson on screen really is (a word and three pictures stand taller than three tiles), the faces
     // stay above its top edge, and never in a band thinner than a tenth of the screen.
     // TODO(waiting for the meeting card to hand over its top edge): replace this page lookup.
     const lessonTop = document.querySelector('.meeting .lesson')?.getBoundingClientRect().top
     const lessonEdge = lessonTop === undefined ? 1 : (lessonTop - window.innerHeight * 0.02) / window.innerHeight
     const bottomEdge = Math.max(topEdge + 0.1, Math.min(typing ? 0.42 : 0.67, lessonEdge))
-    const leftEdge = toTheSide ? 0.03 : 0.06
-    const rightEdge = toTheSide ? 0.36 : 0.82
+    const leftEdge = beside ? 0.03 : 0.06
+    const rightEdge = beside ? this.cardLeft - 0.02 : toTheSide ? 0.6 : 0.82
+
+    const probe = this.fitCamera
+    probe.fov = this.camera.fov
+    probe.aspect = this.camera.aspect
+    probe.updateProjectionMatrix()
     const screen = new THREE.Vector3()
-    for (let pass = 0; pass < 10; pass++) {
-      probe.position.copy(middle).add(offset)
-      probe.lookAt(look)
-      probe.updateMatrixWorld(true)
-      let minX = 1
-      let maxX = 0
-      let minY = 1
-      let maxY = 0
-      for (const point of heads) {
-        screen.copy(point).project(probe)
-        const x = (screen.x + 1) / 2
-        const y = (1 - screen.y) / 2
-        minX = Math.min(minX, x)
-        maxX = Math.max(maxX, x)
-        minY = Math.min(minY, y)
-        maxY = Math.max(maxY, y)
+
+    /** Where the camera would sit, and where it would aim, from this side of the pair and turned this far round. */
+    const frame = (side: number, turn: number): { spot: THREE.Vector3; look: THREE.Vector3 } => {
+      // Off to one side and a little behind the player: the dinosaur's face is toward the camera,
+      // and the player is seen over his shoulder. Further back the further apart the two heads are,
+      // and further still for a head high overhead, which has to fit between the name card at the
+      // top of the screen and the lesson at the bottom.
+      const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2)
+      const offset = new THREE.Vector3()
+        .addScaledVector(sideways, side * distance * 0.88)
+        .addScaledVector(toDino, -distance * 0.42)
+      offset.applyAxisAngle(UP, turn)
+      offset.y = 0.8 + span * 0.12
+      const look = middle.clone()
+      // Aiming a little low puts the pair in the upper part of the screen, clear of the lesson below.
+      if (!neighbour.definition.flies) look.y -= distance * 0.06
+
+      // Each pass moves the aim so the two faces sit in the middle of that band, and backs the camera
+      // off if they are too far apart to fit.
+      for (let pass = 0; pass < 10; pass++) {
+        probe.position.copy(middle).add(offset)
+        probe.lookAt(look)
+        probe.updateMatrixWorld(true)
+        let minX = 1
+        let maxX = 0
+        let minY = 1
+        let maxY = 0
+        for (const point of heads) {
+          screen.copy(point).project(probe)
+          const x = (screen.x + 1) / 2
+          const y = (1 - screen.y) / 2
+          minX = Math.min(minX, x)
+          maxX = Math.max(maxX, x)
+          minY = Math.min(minY, y)
+          maxY = Math.max(maxY, y)
+        }
+        const fitsY = minY >= topEdge && maxY <= bottomEdge
+        const fitsX = minX >= leftEdge && maxX <= rightEdge
+        const tooBig = Math.max((maxY - minY) / (bottomEdge - topEdge), (maxX - minX) / (rightEdge - leftEdge))
+        if (fitsY && fitsX && pass > 0 && tooBig >= 0.8) break
+        // Too spread out for the band: back off along the same line. Too tiny in it: come closer, but
+        // never nearer than a friendly distance, so nobody is drawn small for no reason.
+        let scale = 1
+        if (tooBig > 0.97) scale = Math.min(1.5, tooBig / 0.97)
+        else if (tooBig < 0.8) scale = Math.max(0.8, tooBig / 0.9)
+        const reach = Math.hypot(offset.x, offset.z)
+        if (scale < 1) scale = Math.max(scale, MIN_MEETING_DISTANCE / reach)
+        if (scale < 1 || tooBig > 0.97) {
+          offset.x *= scale
+          offset.z *= scale
+          offset.y *= scale
+        }
+        // Slide the aim so the faces sit in the middle of the clear band.
+        const depth = probe.position.distanceTo(middle)
+        const seenHeight = 2 * depth * Math.tan(THREE.MathUtils.degToRad(probe.fov / 2))
+        const upShift = ((topEdge + bottomEdge) / 2 - (minY + maxY) / 2) * seenHeight
+        const rightShift = ((leftEdge + rightEdge) / 2 - (minX + maxX) / 2) * seenHeight * probe.aspect
+        const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0)
+        const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1)
+        // Aiming lower lifts the scene on the screen, and aiming right slides it left.
+        look.addScaledVector(up, upShift).addScaledVector(right, -rightShift)
       }
-      const fitsY = minY >= topEdge && maxY <= bottomEdge
-      const fitsX = minX >= leftEdge && maxX <= rightEdge
-      const tooBig = Math.max((maxY - minY) / (bottomEdge - topEdge), (maxX - minX) / (rightEdge - leftEdge))
-      if (fitsY && fitsX && pass > 0 && tooBig >= 0.8) break
-      // Too spread out for the band: back off along the same line. Too tiny in it: come closer, but
-      // never nearer than a friendly distance, so nobody is drawn small for no reason.
-      let scale = 1
-      if (tooBig > 0.97) scale = Math.min(1.5, tooBig / 0.97)
-      else if (tooBig < 0.8) scale = Math.max(0.8, tooBig / 0.9)
-      const reach = Math.hypot(offset.x, offset.z)
-      if (scale < 1) scale = Math.max(scale, MIN_MEETING_DISTANCE / reach)
-      if (scale < 1 || tooBig > 0.97) {
-        offset.x *= scale
-        offset.z *= scale
-        offset.y *= scale
-      }
-      // Slide the aim so the faces sit in the middle of the clear band.
-      const depth = probe.position.distanceTo(middle)
-      const seenHeight = 2 * depth * Math.tan(THREE.MathUtils.degToRad(probe.fov / 2))
-      const upShift = ((topEdge + bottomEdge) / 2 - (minY + maxY) / 2) * seenHeight
-      const rightShift = (((leftEdge + rightEdge) / 2 - (minX + maxX) / 2) * seenHeight * probe.aspect)
-      const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0)
-      const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1)
-      // Aiming lower lifts the scene on the screen, and aiming right slides it left.
-      look.addScaledVector(up, upShift).addScaledVector(right, -rightShift)
+      return { spot: middle.clone().add(offset), look }
     }
-    const wantedSpot = middle.clone().add(offset)
+
+    // Keep the camera out of the rocks. Where it would sit inside one, or have one between it and the pair, it
+    // goes round to another place instead. This is settled when the meeting starts, and looked at again only
+    // if the camera's place later turns out to be bad, so it does not hop about.
+    const roomAt = (spot: THREE.Vector3): number => this.clearance(spot, [eyes, face], dino.position)
+    let chosen = frame(this.meetingSide, this.meetingTurn)
+    if (!this.meetingFitted || roomAt(chosen.spot) < 0) {
+      const sideNow = this.meetingSide
+      // The least change first: the usual side, then the other, then each a little further round.
+      const tries = SWING_ROUND.flatMap((turn) => [
+        { side: sideNow, turn, cost: Math.abs(turn) },
+        { side: -sideNow, turn: -turn, cost: Math.abs(turn) + 0.5 }
+      ]).sort((a, b) => a.cost - b.cost)
+      let best: { side: number; turn: number; framed: { spot: THREE.Vector3; look: THREE.Vector3 }; room: number } | null = null
+      for (const attempt of tries) {
+        const framed = frame(attempt.side, attempt.turn)
+        const room = roomAt(framed.spot)
+        if (!best || room > best.room) best = { ...attempt, framed, room }
+        if (room >= 0) {
+          best = { ...attempt, framed, room }
+          break
+        }
+      }
+      chosen = best!.framed
+      this.meetingSide = best!.side
+      this.meetingTurn = best!.turn
+    }
+
     if (!this.meetingFitted) {
-      this.meetingSpot.copy(wantedSpot)
-      this.meetingLook.copy(look)
+      this.meetingSpot.copy(chosen.spot)
+      this.meetingLook.copy(chosen.look)
       this.meetingFitted = true
     } else {
       const ease = 1 - Math.exp(-3 * deltaSeconds)
-      this.meetingSpot.lerp(wantedSpot, ease)
-      this.meetingLook.lerp(look, ease)
+      this.meetingSpot.lerp(chosen.spot, ease)
+      this.meetingLook.lerp(chosen.look, ease)
     }
+  }
+
+  /**
+   * How much room the camera has at this spot, in units: how far it is from the nearest rock, or from the end wall
+   * of the beach and sea. Below zero it is inside one, too close, or a rock stands between it and either end of
+   * the pair (how far into the rock the line goes).
+   * `animal` is where the animal stands, so a rock the pair stand right beside is not mistaken for one in the way.
+   */
+  private clearance(spot: THREE.Vector3, ends: THREE.Vector3[], animal: THREE.Vector3): number {
+    let room = Infinity
+    if (spot.z < -22) room = WALL_X - Math.abs(spot.x)
+    for (const rock of this.solids) {
+      room = Math.min(room, Math.hypot(spot.x - rock.x, spot.z - rock.z) - rock.r - CLEAR_OF_ROCK)
+      for (const end of ends) {
+        // The closest the line from the camera to this end comes to the rock's middle, seen from above.
+        const lx = end.x - spot.x
+        const lz = end.z - spot.z
+        const lengthSquared = lx * lx + lz * lz
+        if (lengthSquared < 0.01) continue
+        const along = THREE.MathUtils.clamp(((rock.x - spot.x) * lx + (rock.z - spot.z) * lz) / lengthSquared, 0, 1)
+        // A rock right at the end of the line is the one the pair stand beside, not one in the way.
+        if (along > 0.97 || Math.hypot(rock.x - animal.x, rock.z - animal.z) < rock.r * 0.5) continue
+        const closest = Math.hypot(spot.x + lx * along - rock.x, spot.z + lz * along - rock.z)
+        room = Math.min(room, closest - rock.r * 0.9)
+      }
+    }
+    return room
   }
 }

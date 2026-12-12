@@ -30,6 +30,7 @@ export function installTestHooks(host: TestHost): void {
   window.dinogarten = {
     world: host.world,
     walkTo: (x, z) => host.world.walkTo(x, z),
+    walkToAnimal: (id) => host.world.walkToAnimal(id),
     meet: (id) => meetForTest(host, id),
     celebrate: (level) => host.world.celebrateLevel(level),
     win: () => host.world.celebrateWin(),
@@ -104,6 +105,8 @@ declare global {
     dinogarten?: {
       world: World
       walkTo(x: number, z: number): void
+      /** Walks to an animal by its folder name, from anywhere; the meeting starts by itself on arrival. False if there is no such animal or he cannot walk now. */
+      walkToAnimal(id: string): boolean
       meet(id: string): boolean
       celebrate(level: number): Promise<void>
       win(): Promise<void>
