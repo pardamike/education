@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "drive": "node drive.mjs"
+    "drive": "node drive.mjs",
+    "smoke": "node smoke.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.55.0"

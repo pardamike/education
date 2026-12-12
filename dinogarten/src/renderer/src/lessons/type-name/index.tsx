@@ -142,7 +142,7 @@ function TypeName({
   if (!done && wrongs >= question.glowAfter) marks[letters[typed]!] = "glow";
 
   return (
-    <div className="choices">
+    <div className="choices" data-type={question.letters}>
       <button
         className="again"
         aria-label="Hear it again"

@@ -63,6 +63,7 @@ export function Tiles<Choice extends string | number>({
             key={choice}
             className={`tile tile-${place % 3} ${String(choice).length > 1 && !pictures ? 'long' : ''} ${pair(choice) ? 'pair' : ''} ${pictures ? 'picture' : ''} ${state}`}
             data-choice={choice}
+            data-right={isRight ? 'true' : undefined}
             disabled={waiting || (!isRight && (tried.includes(choice) || found))}
             onClick={() => pick(choice)}
           >

@@ -123,7 +123,7 @@ function TypeIt({ dinosaur, question, locked, onRight }: QuestionProps<TypeQuest
 
   const picture = question.picture ? pictureOf(text) : undefined
   return (
-    <div className="choices">
+    <div className="choices" data-type={text.toUpperCase()}>
       <button className="again" aria-label="Hear it again" disabled={locked || done} onClick={() => void say(dinosaur, question.ask)}>
         🔊
       </button>

@@ -1,15 +1,8 @@
 // Drives the BUILT Dinogarten (run `pnpm build` first) with no visible window, on a throwaway save folder.
 // See README.md for the steps. It never touches the real save folder: it always passes --user-data-dir and
 // aborts if the app reports any other folder.
-import { mkdirSync, rmSync, writeFileSync, realpathSync, existsSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { _electron as electron } from "playwright-core";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const gameRoot = resolve(here, "../..");
-const require = createRequire(join(gameRoot, "package.json"));
+import { join } from "node:path";
+import { dataDirFor, launch, prepare, requireBuild, seed, shotsDir } from "./game.mjs";
 
 // Command line: --flag value pairs, then the steps.
 const options = { data: "default" };
@@ -23,74 +16,28 @@ for (let i = 0; i < args.length; i++) {
   else steps.push(arg);
 }
 
-if (!/^[A-Za-z0-9_-]+$/.test(options.data)) {
-  console.error("--data must be a plain name (letters, digits, - and _)");
-  process.exit(2);
-}
-const dataDir = join(here, ".data", options.data);
-const shotsDir = join(here, ".shots");
-const mainFile = join(gameRoot, "out/main/index.js");
-if (!existsSync(mainFile)) {
-  console.error("No build found. Run `pnpm build` in dinogarten first.");
-  process.exit(2);
-}
+const dataDir = dataDirFor(options.data);
+requireBuild();
 
 // Seed: a fresh folder every run, with one made-up player if asked. --keep leaves the folder as the
 // last run left it, to check that something was saved (the same --player is picked again).
-if (!options.keep) rmSync(dataDir, { recursive: true, force: true });
-mkdirSync(dataDir, { recursive: true });
-mkdirSync(shotsDir, { recursive: true });
+prepare(dataDir, options.keep);
 if (options.player && !options.keep) {
   const turns = {};
   for (const pair of (options.turns ?? "").split(",").filter(Boolean)) {
     const [id, count] = pair.split("=");
     turns[id] = Number(count);
   }
-  const player = {
-    id: "drive-" + options.player.toLowerCase(),
-    name: options.player,
-    colour: "green",
-    // Before wave 1: stars is what the game reads (one per finished turn). After: level, turns and won.
-    stars: { ...turns },
-    level: Number(options.level ?? 1),
-    turns,
-    won: Boolean(options.won)
-  };
-  writeFileSync(join(dataDir, "players.json"), JSON.stringify({ players: [player] }, null, 2));
+  seed(dataDir, { player: options.player, level: Number(options.level ?? 1), turns, won: Boolean(options.won) });
 }
 
-const app = await electron.launch({
-  executablePath: require("electron"),
-  args: [mainFile, `--user-data-dir=${dataDir}`, "--mute-audio"],
-  env: { ...process.env, DINOGARTEN_HIDDEN: "1" }
+const { app, page } = await launch({
+  dataDir,
+  player: options.player,
+  onError: (text) => console.log(text)
 });
 let failed = false;
 try {
-  // It must be impossible to run against the real save folder.
-  const actual = await app.evaluate(({ app }) => app.getPath("userData"));
-  if (realpathSync(actual) !== realpathSync(dataDir)) throw new Error(`userData is ${actual}, not ${dataDir}. Aborting.`);
-
-  const page = await app.firstWindow();
-  page.on("pageerror", (error) => console.log(`PAGE ERROR ${error.message}`));
-  page.on("console", (message) => {
-    if (message.type() === "error") console.log(`CONSOLE ERROR ${message.text()}`);
-  });
-  // Remember every audio clip the game plays, in order.
-  await page.addInitScript(() => {
-    window.__played = [];
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      window.__played.push((this.currentSrc || this.src).split("/").pop().split("?")[0]);
-      return play.apply(this, arguments);
-    };
-  });
-  await page.reload();
-  await page.waitForSelector("#root *", { timeout: 30000 });
-  if (options.player) {
-    await page.click(`[data-player="${options.player}"]`, { timeout: 30000 });
-    await page.waitForFunction(() => window.dinogarten?.state().loaded, null, { timeout: 90000 });
-  }
-
   for (const step of steps) {
     const cut = step.indexOf(":");
     const name = cut < 0 ? step : step.slice(0, cut);

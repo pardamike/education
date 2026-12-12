@@ -32,3 +32,15 @@ picks that player; with no `--player` the game starts empty and shows the name p
     node drive.mjs --data picker shot:picker count:.colour
 
 Several can run at once if each has its own `--data` name.
+
+## Play-through test (`pnpm smoke`)
+
+`smoke.mjs` plays the whole game through the page, the way a player does (clicks and key presses), and prints one line per check, PASS or FAIL with the reason. It exits 1 if anything failed, and any page or console error fails the check it happened in. Run `pnpm build` in `dinogarten` first. It shares its launching and seeding with `drive.mjs` (`game.mjs`) and uses folders `.data/smoke-*`.
+
+    pnpm smoke                                   # all 16 animals at levels 1 and 5, plus the other checks
+    pnpm smoke --levels 1,2,3,4,5                # every level
+    pnpm smoke --only triceratops,plesiosaurus   # just those animals
+    pnpm smoke --speed 1                         # sounds at real speed (default 4)
+    pnpm smoke --data smoke2                     # another folder prefix, to run two at once
+
+The right answer is read from the page: `data-right` on the element to click or pop, `data-type` on the question for what to type. The table at the top of `smoke.mjs` says how each kind of lesson is answered; a new kind of lesson needs a line there.
