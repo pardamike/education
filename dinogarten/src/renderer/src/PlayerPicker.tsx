@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Egg } from './Egg'
 import { COLOURS, freshProgress, type ColourName, type Player } from './players'
+import './PlayerPicker.css'
 
 // The first thing on screen: "Who is playing?". Each player is an egg in their own colour with
 // their name under it, so a child who cannot read yet can still find himself. A grown-up adds

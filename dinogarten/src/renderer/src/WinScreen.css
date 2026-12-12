@@ -1,0 +1,84 @@
+/* ---- The win screen: a trophy, a play button and the player's egg ---- */
+
+.play-again {
+  width: 18vh;
+  height: 18vh;
+  padding: 0 0 0 1.4vh;
+  border: none;
+  border-radius: 50%;
+  background: #5ecb6b;
+  box-shadow: 0 1.2vh 0 #3fae52;
+  font-size: 9vh;
+  color: #fff;
+  transition: transform 0.12s;
+  animation: pop-in 0.45s 0.3s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.play-again:hover {
+  transform: scale(1.08);
+}
+
+.play-again:active {
+  transform: translateY(0.6vh);
+}
+
+.win {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  background: rgb(40 90 140 / 0.35);
+  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+  color: #fff;
+}
+
+.win-trophy {
+  font-size: 30vh;
+  line-height: 1;
+  animation: bounce 0.9s 0.1s both;
+}
+
+.win-title {
+  font-size: 11vh;
+  font-weight: 900;
+  text-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.2);
+}
+
+.win-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6vh;
+  margin-top: 2vh;
+}
+
+.win-players {
+  display: grid;
+  width: 18vh;
+  height: 18vh;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.18);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.win-players .egg {
+  --egg: 11vh;
+}
+
+.win-players:hover {
+  transform: scale(1.08);
+}
+
+.win-players:active {
+  transform: translateY(0.6vh);
+}
+
+.win .play-again {
+  cursor: pointer;
+}

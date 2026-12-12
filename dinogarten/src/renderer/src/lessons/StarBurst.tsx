@@ -1,3 +1,5 @@
+import './StarBurst.css'
+
 // The stars that fly off whatever was found. Put it inside the found button or slot, which is
 // positioned by its own style, and it plays once when it appears.
 // A lesson uses it as: {isRight && found && <StarBurst kind="tile" />}

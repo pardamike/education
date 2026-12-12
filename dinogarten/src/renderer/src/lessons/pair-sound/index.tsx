@@ -122,7 +122,7 @@ function PairSound({ dinosaur, question, locked, onRight }: QuestionProps<PairQu
   }
 
   return (
-    <div className="choices">
+    <div className="choices pair-sound">
       <SpeakerButton disabled={locked} onClick={listen} />
       {choices.map((choice, place) => {
         const isRight = choice === question.right

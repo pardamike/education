@@ -13,6 +13,7 @@ import { say } from './voice'
 import { WinScreen } from './WinScreen'
 import type { HuntView } from './world/Hunt'
 import { World, type Meeting } from './world/World'
+import './App.css'
 
 // The wiring between the world (the 3D scene) and the screens on top of it. The rules for how a player
 // moves on (turns, levels, winning) are in usePlayers.ts; the dinosaurs' lessons are in lessons/.

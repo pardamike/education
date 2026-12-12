@@ -1,0 +1,240 @@
+/* ---- Who is playing: the picker that opens the game ---- */
+
+.picker {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vh;
+  background: rgb(169 222 250 / 0.6);
+  backdrop-filter: blur(1vh);
+  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+  color: #3b3b4d;
+  animation: rise 0.3s both;
+}
+
+.picker h1 {
+  margin: 0;
+  font-size: 11vh;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.14);
+}
+
+.picker h2 {
+  margin: 0;
+  font-size: 5vh;
+  font-weight: 800;
+}
+
+.picker button {
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+}
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3vh;
+  max-width: 92vw;
+}
+
+.player {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 27vh;
+  min-height: 34vh;
+  border-radius: 4.5vh;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.13);
+  animation: pop-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.player .egg {
+  --egg: 14vh;
+}
+
+.play {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2vh;
+  width: 100%;
+  padding: 2.5vh 1vh 1.5vh;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  transition: transform 0.12s;
+}
+
+.play:hover {
+  transform: scale(1.05);
+}
+
+.play:active {
+  transform: translateY(0.5vh);
+}
+
+.player-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 4vh;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-stars {
+  min-height: 3.6vh;
+  font-size: 3vh;
+  font-weight: 700;
+  white-space: pre;
+}
+
+.plus {
+  display: grid;
+  width: 14vh;
+  height: 16.2vh;
+  place-items: center;
+  font-size: 11vh;
+  font-weight: 800;
+  line-height: 1;
+  color: #9fb4c4;
+}
+
+/* Small and tucked in the corner: this one is for grown-ups. */
+.remove {
+  position: absolute;
+  top: 1.2vh;
+  right: 1.2vh;
+  width: 4.6vh;
+  height: 4.6vh;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-size: 2.4vh;
+  opacity: 0.35;
+}
+
+.remove:hover {
+  background: #eef1f5;
+  opacity: 1;
+}
+
+.player.asking {
+  gap: 1.2vh;
+  padding: 2.5vh 1.5vh;
+  text-align: center;
+}
+
+.player.asking .player-name {
+  font-size: 2.8vh;
+  white-space: normal;
+}
+
+.player.asking .plain {
+  padding: 1vh 1.6vh;
+  font-size: 2.3vh;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1.5vh;
+}
+
+.plain,
+.picker .go {
+  padding: 1.2vh 2.6vh;
+  border: none;
+  border-radius: 3vh;
+  background: #e9edf2;
+  box-shadow: 0 0.6vh 0 rgb(0 0 0 / 0.12);
+  font-size: 2.6vh;
+  font-weight: 800;
+}
+
+.plain.danger {
+  background: #f2685f;
+  color: #fff;
+}
+
+.picker .go {
+  padding: 1.6vh 5vh;
+  background: #5ecb6b;
+  font-size: 4vh;
+  color: #fff;
+}
+
+.picker .go:disabled {
+  background: #cfd6dd;
+  cursor: default;
+}
+
+.new-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6vh;
+  padding: 3.5vh 5vh 4vh;
+  border-radius: 4.5vh;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.13);
+}
+
+.new-player input {
+  box-sizing: border-box;
+  width: 52vh;
+  padding: 1.2vh 2vh;
+  border: 0.6vh solid #cfd6dd;
+  border-radius: 2.6vh;
+  outline: none;
+  font-family: inherit;
+  font-size: 5vh;
+  font-weight: 800;
+  text-align: center;
+  color: inherit;
+}
+
+.new-player input:focus {
+  border-color: #3d9be9;
+}
+
+.colours {
+  display: flex;
+  gap: 1.2vh;
+}
+
+.colour {
+  padding: 1.2vh 1.2vh 1.6vh;
+  border: 0.7vh solid transparent;
+  border-radius: 3vh;
+  background: none;
+  line-height: 0;
+  transition: transform 0.12s;
+}
+
+.colour .egg {
+  --egg: 8.5vh;
+}
+
+.colour:hover {
+  transform: scale(1.08);
+}
+
+.colour.chosen {
+  border-color: #3d9be9;
+  background: #eaf4fd;
+}

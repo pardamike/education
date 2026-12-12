@@ -1,0 +1,82 @@
+/* ---- The big tiles every pick-one lesson uses: the bottom row of choices ---- */
+
+.tile {
+  position: relative;
+  width: 22vh;
+  height: 22vh;
+  border: 1.1vh solid currentcolor;
+  border-radius: 4.5vh;
+  background: #fff;
+  box-shadow: 0 1.3vh 0 rgb(0 0 0 / 0.16);
+  font-size: 15vh;
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    transform 0.12s,
+    opacity 0.3s;
+  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+/* Two digits: a smaller number, so both fit on the tile. */
+.tile.long {
+  font-size: 11vh;
+}
+
+/* A capital and its small letter together: "Ww" and "Mm" are the widest. */
+.tile.pair {
+  font-size: 9vh;
+}
+
+.tile-0 {
+  color: #3d9be9;
+}
+
+.tile-1 {
+  color: #f2994a;
+  animation-delay: 0.08s;
+}
+
+.tile-2 {
+  color: #e2619f;
+  animation-delay: 0.16s;
+}
+
+.tile:hover:not(:disabled) {
+  transform: translateY(-0.8vh) scale(1.05);
+}
+
+.tile:active:not(:disabled) {
+  transform: translateY(0.6vh);
+}
+
+/* A wrong tile that has been tried: it shakes its head and fades into the background. */
+.tile.tried {
+  opacity: 0.25;
+  cursor: default;
+  animation: shake 0.45s both;
+}
+
+/* The right tile, once it is the only one left: it glows to say "here I am". */
+.tile.pointed-out {
+  animation: glow 0.8s ease-in-out infinite alternate;
+}
+
+.tile.found {
+  border-color: #3fae52;
+  background: #5ecb6b;
+  color: #fff;
+  animation: bounce 0.7s both;
+}
+
+/* Picture tiles are a little smaller, so the card and the tiles fit one above the other. */
+.tile.picture {
+  width: 19vh;
+  height: 19vh;
+}
+
+.tile-picture {
+  display: block;
+  width: 13vh;
+  height: 13vh;
+  margin: auto;
+}

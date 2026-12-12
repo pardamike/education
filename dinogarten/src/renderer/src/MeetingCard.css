@@ -1,0 +1,71 @@
+/* ---- Meeting a dinosaur: its name card at the top, its lesson at the bottom ---- */
+
+.meeting {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 3.5vh 3vw 5vh;
+  /* Clicks pass through to the world, so the player can still walk away. Only buttons take them. */
+  pointer-events: none;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+  color: #3b3b4d;
+}
+
+.meeting button {
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.card {
+  padding: 1.6vh 4vw 2vh;
+  border-radius: 4vh;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 1vh 0 rgb(0 0 0 / 0.12);
+  text-align: center;
+  animation: pop-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.name {
+  font-size: 8.5vh;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+/* The letter the dinosaur's name starts with stands out: it is the one its lesson is about. */
+.first-letter {
+  color: #f2743a;
+}
+
+.say-it {
+  font-size: 3.4vh;
+  font-weight: 600;
+  color: #80809a;
+  animation: rise 0.3s both;
+}
+
+.eats {
+  margin-top: 0.6vh;
+  font-size: 3.6vh;
+  font-weight: 700;
+  animation: rise 0.3s both;
+}
+
+.food {
+  font-size: 5vh;
+  vertical-align: middle;
+}
+
+/* The bottom row: the speaker button and whatever the lesson puts beside it. */
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 3.2vh;
+  /* A near miss between two tiles lands here and does nothing, instead of sending him walking off. */
+  pointer-events: auto;
+}

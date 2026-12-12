@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { hush, say } from '../voice'
 import { lessonKind } from './index'
 import { TURNS, type Lesson, type LessonContext } from './types'
+import './Round.css'
 
 // A card lesson: its turns come one after the other, with three dots to show how far he has got. It
 // can start part of the way through, at the turn saved last time. The questions are made fresh each time.

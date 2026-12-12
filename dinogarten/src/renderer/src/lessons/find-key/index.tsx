@@ -6,6 +6,7 @@ import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
 import { useTries } from '../useTries'
 import { useFlash } from '../useTyping'
+import './style.css'
 
 // "Find the key": the dinosaur asks for one letter or number, shown on a big card, and the player
 // presses it on the real keyboard. A picture of the keyboard shows what was pressed. A wrong key

@@ -1,5 +1,6 @@
 import { Egg } from './Egg'
 import type { ColourName } from './players'
+import './WinScreen.css'
 
 // Stays up over the world once a player has finished level 5. It needs no reading: a big trophy, a
 // green play button to start over, and the player's own egg to go back to the picker.

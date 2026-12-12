@@ -5,6 +5,7 @@ import { TURNS } from './lessons/types'
 import { hush, say } from './voice'
 import type { PageLayout } from './world/CameraRig'
 import type { Meeting } from './world/World'
+import './MeetingCard.css'
 
 // What appears on screen when the little T. rex walks up to a dinosaur. The first time a player meets
 // a dinosaur, it says hello, says its name slowly, says what it eats, and then, if it has one, gives

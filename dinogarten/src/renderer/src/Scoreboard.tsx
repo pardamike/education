@@ -1,3 +1,5 @@
+import './Scoreboard.css'
+
 // Down the right edge: which animals still have a lesson to finish at this level. A round picture of
 // each animal that gives a lesson (drawn by the world itself), checked off once it is finished, and
 // pulsing when it is the animal to visit next. The level is shown above as a small volcano and a number,

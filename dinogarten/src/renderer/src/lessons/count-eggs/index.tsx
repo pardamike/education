@@ -5,6 +5,7 @@ import { range, pickNear, pickSome } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
+import './style.css'
 
 // "Count the eggs": a nest of eggs to touch one at a time. Each egg touched shows its number and the
 // dinosaur says it aloud. With them all counted, the eggs tuck themselves away to one side and the

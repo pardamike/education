@@ -1,0 +1,40 @@
+/* ---- The stars that fly off whatever was found (the keyframes are here too) ---- */
+
+.star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 6vh;
+  pointer-events: none;
+  animation: fly 1.1s ease-out both;
+}
+/* Stars off a key are smaller than off a tile. */
+.key-star {
+  font-size: 3.4vh;
+  animation-name: fly-key;
+}
+
+@keyframes fly-key {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--across) * 7vh), calc(-50% + var(--up) * 7vh)) scale(1.3) rotate(40deg);
+  }
+}
+.slot-star {
+  font-size: 3.4vh;
+  animation-name: fly-key;
+}
+@keyframes fly {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--across) * 22vh), calc(-50% + var(--up) * 22vh)) scale(1.3) rotate(40deg);
+  }
+}

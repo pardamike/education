@@ -1,0 +1,25 @@
+/* ---- The speaker button that says the question again ---- */
+
+.again {
+  width: 11vh;
+  height: 11vh;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.9vh 0 rgb(0 0 0 / 0.15);
+  font-size: 5vh;
+  transition: transform 0.12s;
+}
+
+.again:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.again:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.again:active:not(:disabled) {
+  transform: translateY(0.5vh);
+}

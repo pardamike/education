@@ -3,6 +3,7 @@ import { pictureOf } from './pictures'
 import { shuffled } from './random'
 import { StarBurst } from './StarBurst'
 import { useTries } from './useTries'
+import './Tiles.css'
 
 // A row of big tiles to choose from, one of them right. Every game uses them.
 // There is no way to fail: a wrong tile fades away, and once only the right one is left it glows.

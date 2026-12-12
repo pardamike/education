@@ -6,6 +6,7 @@ import { SpeakerButton } from '../SpeakerButton'
 import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
 import { useTyping } from '../useTyping'
+import './style.css'
 
 // "Type it": the dinosaur asks for a short word or a number, shown on a card as a picture (for a
 // word) and faint letters to copy. The player types them in order on the real keyboard. Each right

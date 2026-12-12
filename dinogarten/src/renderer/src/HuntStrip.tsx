@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { letterColour, type HuntView } from './world/Hunt'
+import './HuntStrip.css'
 
 // While an ABC hunt is on, this strip at the top of the screen shows the letters being hunted, dim
 // until each is found. The cross ends the hunt early.

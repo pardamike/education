@@ -1,0 +1,65 @@
+/* ---- What a pick-one question shows beside its tiles: a big letter, a picture card, or the letters so far ---- */
+
+/* The big capital to match the small letters on the tiles. */
+.prompt {
+  min-width: 14vh;
+  font-size: 17vh;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: #3b3b4d;
+  text-shadow: 0 0.8vh 0 rgb(255 255 255 / 0.9);
+  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+/* First sounds: the picture of the word, on a card beside the tiles. It has no writing, which would give the answer away. */
+.word-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22vh;
+  height: 22vh;
+  border: 1.1vh solid #ffc933;
+  border-radius: 4.5vh;
+  background: #fff;
+  box-shadow: 0 1.3vh 0 rgb(0 0 0 / 0.16);
+  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.word-picture {
+  display: block;
+  width: 15vh;
+  height: 15vh;
+}
+
+/* The letters before the one he is asked for, and an empty card for it. */
+.sequence {
+  display: flex;
+  gap: 1.2vh;
+}
+
+.seq-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 9vh;
+  height: 11vh;
+  border: 0.8vh solid #3d9be9;
+  border-radius: 2.6vh;
+  background: #fff;
+  box-shadow: 0 1vh 0 rgb(0 0 0 / 0.16);
+  color: #3d9be9;
+  font-size: 6.6vh;
+  font-weight: 800;
+  line-height: 1;
+  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+/* The one still to come: a faint dashed card with a question mark. */
+.seq-card.seq-empty {
+  border-style: dashed;
+  border-color: #f2994a;
+  background: rgb(255 255 255 / 0.6);
+  color: #f2994a;
+}

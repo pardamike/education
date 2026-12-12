@@ -6,6 +6,7 @@ import { range, pickNear, pickSome } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
+import './style.css'
 
 // "How many now?": the dinosaur tells a little story with fish. "I had five fish. I ate three. How
 // many do I have now?" Taking away, the eaten fish fade to ghosts, so the player can see what was

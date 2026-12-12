@@ -1,0 +1,53 @@
+/* ---- Count the eggs: a nest of eggs to touch, then tiles for the number ---- */
+
+/* The eggs sit in a bowl of mud and leaves. Its rim crosses the first row halfway up, however many rows there are. */
+.nest {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--egg));
+  align-content: center;
+  justify-content: center;
+  gap: 1.8vh;
+  padding: 1.5vh 3.5vh 2.6vh;
+  border-radius: 5vh 5vh 9vh 9vh;
+  background: linear-gradient(to bottom, transparent calc(1.5vh + var(--egg) * 0.58), #b0834f calc(1.5vh + var(--egg) * 0.58), #8d6438);
+  transition:
+    gap 0.4s,
+    padding 0.4s;
+}
+
+.nest .egg {
+  font-family: inherit;
+  font-size: calc(var(--egg, 12vh) * 0.62);
+  font-weight: 800;
+  line-height: 1;
+  color: #3b3b4d;
+  transition:
+    width 0.4s,
+    height 0.4s,
+    font-size 0.4s,
+    transform 0.12s;
+  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+/* Two-digit numbers need a little less room. */
+.nest .egg.long {
+  font-size: calc(var(--egg) * 0.5);
+}
+
+.nest .egg:hover:not(:disabled) {
+  transform: translateY(-0.8vh) scale(1.06);
+}
+
+/* An egg that has been counted wears its number. */
+.nest .egg.counted {
+  --shell: #ffdf6b;
+  --speckle: transparent;
+  cursor: default;
+  animation: bounce 0.6s both;
+}
+
+/* All counted: the nest shrinks to one side to make room for the number tiles. */
+.nest.tucked {
+  gap: 0.9vh;
+  padding: 1vh 1.6vh 1.6vh;
+}
