@@ -827,7 +827,7 @@ body,
 .remove {
   position: absolute;
   top: 1.2vh;
-  right: 1.2vh;
+  right: 1vh;
   width: 4.6vh;
   height: 4.6vh;
   padding: 0;
@@ -1103,80 +1103,113 @@ body,
   background: rgb(0 0 0 / 0.18);
 }
 
-/* ---- The scoreboard: a round chip for every animal that gives a lesson, down the right edge ---- */
+/* ---- The scoreboard: a round picture of every animal that gives a lesson, down the right edge ---- */
 
 .scoreboard {
   position: fixed;
   top: 50%;
-  right: 1.6vh;
+  right: 1vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1vh;
   transform: translateY(-50%);
-  /* Only for looking at: clicks go through to the world. */
+  /* Only the pictures take taps. The rest lets clicks through to the world. */
   pointer-events: none;
   font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
 }
 
 .score-level {
-  padding: 0.5vh 1.6vh;
+  display: flex;
+  align-items: center;
+  gap: 0.6vh;
+  padding: 0.4vh 1.4vh;
   border-radius: 3vh;
   background: rgb(255 255 255 / 0.9);
   box-shadow: 0 0.5vh 0 rgb(0 0 0 / 0.12);
-  font-size: 2.4vh;
+  font-size: 4vh;
   font-weight: 800;
+  line-height: 1.1;
   color: #3b3b4d;
-  white-space: nowrap;
 }
 
+.score-volcano {
+  font-size: 3.4vh;
+}
+
+/* Sixteen animals make eight rows of two. At 6.2vh a row, the whole board is about 62vh tall. */
 .score-chips {
   display: grid;
   grid-template-columns: repeat(2, auto);
-  gap: 1vh;
+  gap: 0.9vh;
 }
 
 .score-chip {
   position: relative;
   display: grid;
-  width: 4.6vh;
-  height: 4.6vh;
+  width: 6.2vh;
+  height: 6.2vh;
+  padding: 0;
   place-items: center;
+  border: none;
   border-radius: 50%;
   background: rgb(255 255 255 / 0.92);
   box-shadow: 0 0.5vh 0 rgb(0 0 0 / 0.14);
-  font-size: 2.6vh;
+  font: inherit;
+  font-size: 3.4vh;
   font-weight: 800;
   color: #3b3b4d;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
-/* Finished: faded, with a cross through it. */
+.score-chip img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* Taps belong to the chip. */
+  pointer-events: none;
+}
+
+/* Finished: the picture is dimmed but still easy to tell, with a big check over it. */
 .score-chip.done {
-  background: rgb(255 255 255 / 0.55);
-  color: rgb(59 59 77 / 0.35);
+  background: rgb(255 255 255 / 0.6);
 }
 
-.score-chip.done::after {
-  content: '';
+.score-chip.done img {
+  opacity: 0.6;
+  filter: saturate(0.5);
+}
+
+.score-check {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 50%;
-  height: 0.6vh;
-  border-radius: 0.3vh;
-  background: #e8554e;
-  transform: rotate(-35deg);
+  right: -0.6vh;
+  bottom: -0.6vh;
+  display: grid;
+  width: 3.8vh;
+  height: 3.8vh;
+  place-items: center;
+  border-radius: 50%;
+  background: #2fa84f;
+  box-shadow: 0 0 0 0.35vh #fff;
+  font-size: 2.6vh;
+  line-height: 1;
+  color: #fff;
+  pointer-events: none;
 }
 
 /* The one to visit next. */
 .score-chip.suggested {
   background: #ffe27a;
+  box-shadow:
+    0 0 0 0.5vh #ffb81c,
+    0 0.5vh 0 0.5vh rgb(0 0 0 / 0.14);
   animation: score-pulse 1s ease-in-out infinite;
 }
 
 @keyframes score-pulse {
   50% {
-    transform: scale(1.3);
+    transform: scale(1.25);
   }
 }
 

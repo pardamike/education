@@ -1,13 +1,18 @@
-// Down the right edge: which animals still have a lesson to finish at this level. One small round chip
-// for each animal that gives a lesson, crossed off once it is finished, and pulsing when it is the
-// animal to visit next. "Level N" is written above. A later version will draw each animal's picture
-// in its chip, so the props stay simple.
+import { say } from './voice'
+
+// Down the right edge: which animals still have a lesson to finish at this level. A round picture of
+// each animal that gives a lesson (drawn by the world itself), checked off once it is finished, and
+// pulsing when it is the animal to visit next. The level is shown above as a small volcano and a number,
+// because the player knows numbers but cannot read words. Tapping a picture says the animal's name, so
+// the player can find out who it is. Until the pictures are ready, each chip shows its first letter.
 
 export function Scoreboard({
   animals,
   finished,
   suggested,
-  level
+  level,
+  portraits,
+  canAsk
 }: {
   /** The animals that give a lesson. */
   animals: Array<{ id: string; name: string }>
@@ -17,21 +22,38 @@ export function Scoreboard({
   suggested: string | null
   /** The game level, 1 to 5. */
   level: number
+  /** Each animal's picture as a data URL, by folder name. Null until the world has drawn them. */
+  portraits?: Record<string, string> | null
+  /** Asked at each tap: false while something is being said that a name must not cut off (a meeting, a hunt, a celebration). */
+  canAsk?: () => boolean
 }) {
+  const ask = (id: string): void => {
+    if (canAsk && !canAsk()) return
+    void say(id, 'name')
+  }
   return (
-    <div className="scoreboard" aria-hidden="true">
-      <div className="score-level">Level {level}</div>
+    <div className="scoreboard">
+      <div className="score-level" aria-label={`Level ${level}`}>
+        <span className="score-volcano">🌋</span>
+        {level}
+      </div>
       <div className="score-chips">
         {animals.map((animal) => {
           const done = finished.includes(animal.id)
+          const picture = portraits?.[animal.id]
           return (
-            <span
+            <button
               key={animal.id}
+              type="button"
+              tabIndex={-1}
+              aria-label={animal.name}
               className={`score-chip ${done ? 'done' : ''} ${animal.id === suggested && !done ? 'suggested' : ''}`}
               data-animal={animal.id}
+              onClick={() => ask(animal.id)}
             >
-              {animal.name.slice(0, 1)}
-            </span>
+              {picture ? <img src={picture} alt="" draggable={false} /> : animal.name.slice(0, 1)}
+              {done && <span className="score-check">✔</span>}
+            </button>
           )
         })}
       </div>

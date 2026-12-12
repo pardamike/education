@@ -8,6 +8,7 @@ import { SeaReptile, type SeaReptileKind, type SwimSpec } from './SeaReptile'
 import { groundHeight, keepInWorld, waterLevel } from './coast'
 import { Hunt, turnToward, type HuntRequest, type HuntState, type HuntView } from './Hunt'
 import { Navigator } from './navigation'
+import { drawPortraits } from './portraits'
 import { Ripples } from './ripples'
 import { buildScenery, SKY_COLOR, type Obstacle } from './scenery'
 import { SeeThrough } from './seeThrough'
@@ -393,6 +394,34 @@ export class World {
       this.scene.add(rings.group)
       this.ripples.push({ dino, rings })
     }
+  }
+
+  /**
+   * One small picture of each animal, as a data URL by animal id (the flock has one). Waits until the world
+   * has loaded and a frame or two has posed everyone, then draws them in one go without touching the scene.
+   */
+  async portraits(): Promise<Record<string, string>> {
+    while (!this.player && !this.disposed) await new Promise((resolve) => window.setTimeout(resolve, 50))
+    // A frame or two lets every animal take its pose. The timer covers a window that is not drawing.
+    await new Promise((resolve) => {
+      window.setTimeout(resolve, 250)
+      window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))
+    })
+    if (this.disposed) return {}
+    const first = new Map<string, Neighbour>()
+    for (const neighbour of this.neighbours) if (!first.has(neighbour.id)) first.set(neighbour.id, neighbour)
+    const subjects = [...first.values()].map((neighbour) => {
+      const { dino, head } = neighbour
+      dino.root.updateMatrixWorld(true)
+      // The head bone if it has one, else the face spot some animals carry, else the top of the animal.
+      const place = head
+        ? head.getWorldPosition(new THREE.Vector3())
+        : dino.face
+          ? dino.root.localToWorld(dino.face.clone())
+          : dino.root.position.clone().setY(dino.root.position.y + dino.height)
+      return { id: neighbour.id, root: dino.root, head: place }
+    })
+    return drawPortraits(this.renderer, subjects, this.sun, this.skyLight)
   }
 
   dispose(): void {
