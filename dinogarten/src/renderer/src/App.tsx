@@ -26,6 +26,8 @@ export function App() {
   const [playingId, setPlayingId] = useState<string | null>(null)
   /** The animal the player has been told to visit next, pulsing on the scoreboard. */
   const [suggested, setSuggested] = useState<string | null>(null)
+  /** Each animal's picture for the scoreboard, drawn by the world once it has loaded. Null until then. */
+  const [portraits, setPortraits] = useState<Record<string, string> | null>(null)
   const playing = players?.find((player) => player.id === playingId) ?? null
 
   // The saving and the speaking happen long after the render that started them, so they read the latest from here.
@@ -67,7 +69,10 @@ export function App() {
       }
     })
     worldRef.current = world
-    void world.load()
+    void world
+      .load()
+      .then(() => world.portraits())
+      .then((pictures) => setPortraits(pictures))
     return () => world.dispose()
   }, [])
 
@@ -167,6 +172,8 @@ export function App() {
           finished={lessonAnimals.filter((animal) => isFinished(playing, animal)).map((animal) => animal.id)}
           suggested={suggested}
           level={playing.level}
+          portraits={portraits}
+          canAsk={() => !meeting && !hunt && !celebrating.current}
         />
       )}
       {playing && !meeting && !won && (
