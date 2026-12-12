@@ -6,13 +6,15 @@ import { Dino, type Creature, type DinoLook } from './Dino'
 import { Flier, type FlySpec } from './Flier'
 import { SeaReptile, type SeaReptileKind, type SwimSpec } from './SeaReptile'
 import { groundHeight, keepInWorld, waterLevel } from './coast'
-import { Hunt, turnToward, type HuntRequest, type HuntState, type HuntView } from './Hunt'
+import { Hunt, turnToward, type HuntRequest, type HuntView } from './Hunt'
+import { CameraRig } from './CameraRig'
 import { Celebration } from './celebration'
 import { Navigator } from './navigation'
 import { drawPortraits } from './portraits'
 import { Ripples } from './ripples'
 import { buildScenery, SKY_COLOR, type Obstacle } from './scenery'
 import { SeeThrough } from './seeThrough'
+import { installTestHooks } from './testHooks'
 
 /** One dinosaur you can meet. This is the shape of content/dinos/<id>/dino.json. */
 export interface DinoDefinition {
@@ -82,14 +84,10 @@ const SWIMMING_SPEED = 0.85
 const DEEP_COLOR = new THREE.Color('#2a7fae')
 const SKY = new THREE.Color(SKY_COLOR)
 const SUN_OFFSET = new THREE.Vector3(-10, 24, 14)
-/** The camera never comes closer than this to the pair in a meeting, however small they are on screen. */
-const MIN_MEETING_DISTANCE = 4.2
-/** The lessons played on the keyboard. */
-const KEYBOARD_LESSONS = ['type-it', 'type-name', 'find-key']
 /** A waiting dinosaur turns to watch the player inside this distance. */
 const NOTICE_DISTANCE = 9
 
-interface Neighbour {
+export interface Neighbour {
   /** The dinosaur's folder name in content/dinos. */
   id: string
   definition: DinoDefinition
@@ -123,11 +121,7 @@ export class World {
   private readonly raycaster = new THREE.Raycaster()
   private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
   private readonly marker: THREE.Mesh
-  private readonly cameraFocus = new THREE.Vector3()
-  /** Where the camera sits relative to the player, and how high above the ground it aims. */
-  private readonly cameraOffset = new THREE.Vector3(0, 4.2, 8)
-  /** Aiming a little above the player leaves a band of sky for the volcanoes. */
-  private readonly cameraLookHeight = 2.3
+  private readonly cameraRig = new CameraRig(this.camera)
   private readonly listeners = new AbortController()
   private readonly resizeObserver: ResizeObserver
   private readonly keysDown = new Set<string>()
@@ -144,7 +138,7 @@ export class World {
   onMeeting: (meeting: Meeting | null) => void = () => {}
   /** Called when an ABC hunt starts and after each letter found, with the strip to show, and with null when it ends. */
   onHunt: (hunt: HuntView | null) => void = () => {}
-  /** Called when a hunt was finished: the dinosaur's folder name, and how many levels its lesson has. */
+  /** Called when a hunt was finished, with the dinosaur's folder name. */
   onHuntDone: (dinosaur: string) => void = () => {}
   /** Called each time a letter is found in a hunt: the dinosaur's folder name, and the letter. */
   onHuntFound: (dinosaur: string, letter: string) => void = () => {}
@@ -164,19 +158,6 @@ export class World {
   private standingStill = false
   /** While this is in the future the player is jumping for joy, and is left to finish. */
   private cheeringUntil = 0
-  /** 0 while the camera follows the player, 1 while it frames a meeting. It eases between the two. */
-  private meetingView = 0
-  private readonly meetingSpot = new THREE.Vector3()
-  private readonly meetingLook = new THREE.Vector3()
-  /** Where the dinosaur's face is, measured from the dinosaur, so the camera holds steady while the animal shifts about. */
-  private readonly faceInDino = new THREE.Vector3()
-  /** Which side of the pair the camera sits on: 1, -1, or 0 before it has been chosen. */
-  private meetingSide = 0
-  /** False until the first framing of a meeting, which is taken as it is; after that the framing eases so it never jitters. */
-  private meetingFitted = false
-  private readonly fitCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 900)
-  private readonly cameraSpot = new THREE.Vector3()
-  private readonly cameraLook = new THREE.Vector3()
 
   private player: Dino | null = null
   /** True while nobody is playing (the player picker is up): the mouse and the keys do nothing. */
@@ -252,76 +233,29 @@ export class World {
     this.resizeObserver.observe(canvas)
     this.resize()
 
-    this.placeCamera(1)
+    this.placeCamera(1, 0)
     this.renderer.setAnimationLoop(this.frame)
 
-    // Lets automated checks (and curious developers) drive the game from the console.
-    window.dinogarten = {
+    installTestHooks({
       world: this,
-      walkTo: (x, z) => this.walkTo(x, z),
-      meet: (id) => this.meetForTest(id),
-      celebrate: (level) => this.celebrateLevel(level),
-      win: () => this.celebrateWin(),
-      state: () => ({
-        loaded: this.player !== null,
-        walking: this.target !== null,
-        x: this.player?.root.position.x ?? 0,
-        z: this.player?.root.position.z ?? 0,
-        meeting: this.meeting?.id ?? null,
-        celebrating: this.show !== null,
-        hunt: this.hunt?.locked ? this.hunt.state() : null
-      })
-    }
-  }
-
-  /**
-   * Test hook: puts the player where the animal can be met, so the ordinary meeting starts by itself.
-   * A land animal: just beside it. A swimmer: under water inside its sea. A flier: on dry ground under its sky.
-   * Returns false only when there is no such animal.
-   */
-  private meetForTest(id: string): boolean {
-    const neighbour = this.neighbours.find((n) => n.id === id)
-    if (!neighbour || !this.player || this.show) return false
-    if (this.meeting) this.endMeeting()
-    this.stopWalking()
-    const player = this.player.root.position
-    const spot = neighbour.dino.root.position
-    if (neighbour.roams) {
-      const spec = neighbour.definition.swims ?? neighbour.definition.flies
-      const [centreX, centreZ] = spec?.around ?? [spot.x, spot.z]
-      const swims = Boolean(neighbour.definition.swims)
-      // A swimmer is met in deep water; a flier from dry ground or the shallows, with his head well out of the water.
-      const fits = (x: number, z: number): boolean => {
-        const floor = groundHeight(x, z)
-        const suits = swims ? waterLevel(0) - floor > SWIMMING_DEPTH + 1.5 : floor > -1
-        return suits && this.obstacles.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + PLAYER_RADIUS + 1.5)
+      neighbours: this.neighbours,
+      obstacles: this.obstacles,
+      playerRadius: PLAYER_RADIUS,
+      swimmingDepth: SWIMMING_DEPTH,
+      player: () => this.player,
+      meeting: () => this.meeting,
+      walking: () => this.target !== null,
+      showPlaying: () => this.show !== null,
+      hunt: () => (this.hunt?.locked ? this.hunt.state() : null),
+      endMeeting: () => this.endMeeting(),
+      stopWalking: () => this.stopWalking(),
+      startSwimming: () => {
+        this.swimming = 1
+      },
+      resetStanding: () => {
+        this.secondsStanding = 0
       }
-      // Every spot on a grid inside the animal's patch, best first.
-      const reachX = (spec?.width ?? 0) + 3
-      const reachZ = (spec?.length ?? 0) + 3
-      const spots: Array<[number, number]> = []
-      for (let gx = -reachX; gx <= reachX; gx += 2) {
-        for (let gz = -reachZ; gz <= reachZ; gz += 2) {
-          if ((gx / reachX) ** 2 + (gz / reachZ) ** 2 < 1) spots.push([centreX + gx, centreZ + gz])
-        }
-      }
-      // A swimmer must not be put on top of: aim for a spot a good way off, so it has to swim over. A flier just takes the nearest.
-      const score = (p: [number, number]): number => {
-        const away = Math.hypot(p[0] - spot.x, p[1] - spot.z)
-        return swims ? Math.abs(away - 13) : away
-      }
-      spots.sort((p, q) => score(p) - score(q))
-      const [x, z] = spots.find(([sx, sz]) => fits(sx, sz)) ?? [centreX, centreZ]
-      player.set(x, swims ? groundHeight(x, z) + 0.6 : groundHeight(x, z), z)
-      if (swims) this.swimming = 1
-    } else {
-      if (neighbour.reach <= 0) return false
-      player.set(spot.x, 0, spot.z + neighbour.reach * 0.85)
-    }
-    neighbour.greeted = false
-    neighbour.greetedAt = null
-    this.secondsStanding = 0
-    return true
+    })
   }
 
   /** Loads the player and every dinosaur in content/dinos, then puts them in the world. */
@@ -414,11 +348,12 @@ export class World {
   }
 
   /**
-   * One small picture of each animal, as a data URL by animal id (the flock has one). Waits until the world
-   * has loaded and a frame or two has posed everyone, then draws them in one go without touching the scene.
+   * One small picture of each animal, as a data URL by animal id (the flock has one). Waits until a frame or two
+   * has posed everyone, then draws them in one go without touching the scene.
    */
   async portraits(): Promise<Record<string, string>> {
-    while (!this.player && !this.disposed) await new Promise((resolve) => window.setTimeout(resolve, 50))
+    // Only asked for once load() has finished; a world taken down before that has nothing to draw.
+    if (!this.player) return {}
     // A frame or two lets every animal take its pose. The timer covers a window that is not drawing.
     await new Promise((resolve) => {
       window.setTimeout(resolve, 250)
@@ -567,8 +502,8 @@ export class World {
         camera: this.camera,
         canvas: this.canvas,
         scene: this.scene,
-        cameraOffset: this.cameraOffset,
-        cameraLookHeight: this.cameraLookHeight,
+        cameraOffset: this.cameraRig.offset,
+        cameraLookHeight: this.cameraRig.lookHeight,
         player,
         navigator: this.navigator,
         hideouts: this.hideouts,
@@ -622,7 +557,7 @@ export class World {
     return this.startShow('win')
   }
 
-  private startShow(kind: 'level' | 'win', level = 2): Promise<void> {
+  private startShow(kind: 'level' | 'win', level?: number): Promise<void> {
     const player = this.player
     if (this.showPromise) return this.showPromise
     if (!player) return Promise.resolve()
@@ -634,7 +569,7 @@ export class World {
       {
         scene: this.scene,
         aspect: this.camera.aspect,
-        home: player.root.position.clone().add(this.cameraOffset),
+        home: player.root.position.clone().add(this.cameraRig.offset),
         player: player.root.position,
         jumpPlayer: () => {
           const length = player.playOnce('jump')
@@ -680,9 +615,7 @@ export class World {
       : neighbour.head
         ? neighbour.head.getWorldPosition(new THREE.Vector3())
         : dino.position.clone().setY(dino.position.y + neighbour.dino.height)
-    this.faceInDino.copy(dino.worldToLocal(face))
-    this.meetingSide = 0
-    this.meetingFitted = false
+    this.cameraRig.beginMeeting(dino, face)
     const { name, sayIt, eats, lesson } = neighbour.definition
     this.onMeeting({ id: neighbour.id, name, sayIt, eats, visit: ++this.visits, ...(lesson ? { lesson } : {}) })
   }
@@ -956,162 +889,9 @@ export class World {
     this.sun.intensity = THREE.MathUtils.lerp(2.4, 1.2, under)
   }
 
-  /**
-   * The camera never turns while the player is walking; it glides after him, so arrow keys always
-   * mean the same thing. When he stops beside a dinosaur it swings round to show them face to face.
-   */
-  private placeCamera(amount: number, deltaSeconds = 0): void {
-    if (this.player) this.cameraFocus.lerp(this.player.root.position, amount)
-    const spot = this.cameraSpot.copy(this.cameraFocus).add(this.cameraOffset)
-    const look = this.cameraLook.set(this.cameraFocus.x, this.cameraFocus.y + this.cameraLookHeight, this.cameraFocus.z)
-
-    if (this.meeting && this.player) this.frameMeeting(this.meeting, this.player, deltaSeconds)
-    this.meetingView += ((this.meeting ? 1 : 0) - this.meetingView) * Math.min(1, 2.6 * deltaSeconds)
-    if (this.meetingView > 0.001) {
-      // Slow at both ends of the move, so the camera eases away and settles gently.
-      const blend = THREE.MathUtils.smootherstep(this.meetingView, 0, 1)
-      spot.lerp(this.meetingSpot, blend)
-      look.lerp(this.meetingLook, blend)
-    }
-    if (this.show && this.show.blend > 0.001) {
-      spot.lerp(this.show.spot, this.show.blend)
-      look.lerp(this.show.look, this.show.blend)
-    }
-    this.camera.position.copy(spot)
-    this.camera.lookAt(look)
-    this.sun.position.copy(this.cameraFocus).add(SUN_OFFSET)
-    this.sun.target.position.copy(this.cameraFocus)
-  }
-
-  /** Works out where the camera should sit to see the player and the dinosaur's face together. */
-  private frameMeeting(neighbour: Neighbour, player: Dino, deltaSeconds: number): void {
-    const dino = neighbour.dino.root
-    dino.updateWorldMatrix(false, false)
-    const face = dino.localToWorld(this.faceInDino.clone())
-    const eyes = player.root.position.clone()
-    eyes.y += player.height * 0.8
-    const middle = eyes.clone().lerp(face, 0.5)
-    const span = eyes.distanceTo(face)
-
-    // The line from the player to the dinosaur, seen from above, and the direction square to it.
-    // It runs to the middle of the animal, not its face: a giant's head can be right over the player.
-    const toDino = new THREE.Vector3(dino.position.x - eyes.x, 0, dino.position.z - eyes.z)
-    if (toDino.lengthSq() < 0.01) toDino.set(0, 0, -1)
-    toDino.normalize()
-    const sideways = new THREE.Vector3(toDino.z, 0, -toDino.x)
-    // Stay on whichever side the camera is already on, so it swings round the short way.
-    if (this.meetingSide === 0) {
-      this.meetingSide = sideways.dot(this.camera.position.clone().sub(middle)) >= 0 ? 1 : -1
-    }
-
-    // Off to one side and a little behind the player: the dinosaur's face is toward the camera,
-    // and the player is seen over his shoulder. Further back the further apart the two heads are,
-    // and further still for a head high overhead, which has to fit between the name card at the
-    // top of the screen and the lesson at the bottom.
-    const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2)
-    const offset = new THREE.Vector3()
-      .addScaledVector(sideways, this.meetingSide * distance * 0.88)
-      .addScaledVector(toDino, -distance * 0.42)
-    offset.y = 0.8 + span * 0.12
-    const look = middle.clone()
-    // Aiming a little low puts the pair in the upper part of the screen, clear of the lesson below.
-    if (!neighbour.definition.flies) look.y -= distance * 0.06
-
-    // Now check what the screen really shows. The name card covers the top of the screen, the lesson
-    // the bottom and the scoreboard the right edge, so both faces must land in the clear band between.
-    // Each pass moves the aim so the two faces sit in the middle of that band, and backs the camera
-    // off if they are too far apart to fit.
-    const margin = THREE.MathUtils.clamp(neighbour.dino.height * 0.06, 0.35, 1)
-    const heads = [
-      face.clone().add(new THREE.Vector3(0, margin, 0)),
-      face.clone().add(new THREE.Vector3(0, -margin, 0)),
-      eyes.clone().add(new THREE.Vector3(0, margin * 0.6, 0)),
-      eyes.clone().add(new THREE.Vector3(0, -margin * 0.6, 0))
-    ]
-    const probe = this.fitCamera
-    probe.fov = this.camera.fov
-    probe.aspect = this.camera.aspect
-    probe.updateProjectionMatrix()
-    // The typing lessons put a word box and a whole keyboard on the lower half of the screen, so the faces
-    // get a thinner strip. A flier's head hovers well above the player's, and that does not fit in the
-    // strip, so for a flier the pair moves into the free space down the left side, where the faces can
-    // sit anywhere from the top of the screen to just above the word box.
-    const typing = KEYBOARD_LESSONS.includes(neighbour.definition.lesson?.type ?? '')
-    const toTheSide = typing && !!neighbour.definition.flies
-    const topEdge = toTheSide ? 0.05 : 0.3
-    // Whatever the lesson on screen really is (a word and three pictures stand taller than three tiles), the faces
-    // stay above its top edge, and never in a band thinner than a tenth of the screen.
-    const lessonTop = document.querySelector('.meeting .lesson')?.getBoundingClientRect().top
-    const lessonEdge = lessonTop === undefined ? 1 : (lessonTop - window.innerHeight * 0.02) / window.innerHeight
-    const bottomEdge = Math.max(topEdge + 0.1, Math.min(typing ? 0.42 : 0.67, lessonEdge))
-    const leftEdge = toTheSide ? 0.03 : 0.06
-    const rightEdge = toTheSide ? 0.36 : 0.82
-    const screen = new THREE.Vector3()
-    for (let pass = 0; pass < 10; pass++) {
-      probe.position.copy(middle).add(offset)
-      probe.lookAt(look)
-      probe.updateMatrixWorld(true)
-      let minX = 1
-      let maxX = 0
-      let minY = 1
-      let maxY = 0
-      for (const point of heads) {
-        screen.copy(point).project(probe)
-        const x = (screen.x + 1) / 2
-        const y = (1 - screen.y) / 2
-        minX = Math.min(minX, x)
-        maxX = Math.max(maxX, x)
-        minY = Math.min(minY, y)
-        maxY = Math.max(maxY, y)
-      }
-      const fitsY = minY >= topEdge && maxY <= bottomEdge
-      const fitsX = minX >= leftEdge && maxX <= rightEdge
-      const tooBig = Math.max((maxY - minY) / (bottomEdge - topEdge), (maxX - minX) / (rightEdge - leftEdge))
-      if (fitsY && fitsX && pass > 0 && tooBig >= 0.8) break
-      // Too spread out for the band: back off along the same line. Too tiny in it: come closer, but
-      // never nearer than a friendly distance, so nobody is drawn small for no reason.
-      let scale = 1
-      if (tooBig > 0.97) scale = Math.min(1.5, tooBig / 0.97)
-      else if (tooBig < 0.8) scale = Math.max(0.8, tooBig / 0.9)
-      const reach = Math.hypot(offset.x, offset.z)
-      if (scale < 1) scale = Math.max(scale, MIN_MEETING_DISTANCE / reach)
-      if (scale < 1 || tooBig > 0.97) {
-        offset.x *= scale
-        offset.z *= scale
-        offset.y *= scale
-      }
-      // Slide the aim so the faces sit in the middle of the clear band.
-      const depth = probe.position.distanceTo(middle)
-      const seenHeight = 2 * depth * Math.tan(THREE.MathUtils.degToRad(probe.fov / 2))
-      const upShift = ((topEdge + bottomEdge) / 2 - (minY + maxY) / 2) * seenHeight
-      const rightShift = (((leftEdge + rightEdge) / 2 - (minX + maxX) / 2) * seenHeight * probe.aspect)
-      const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0)
-      const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1)
-      // Aiming lower lifts the scene on the screen, and aiming right slides it left.
-      look.addScaledVector(up, upShift).addScaledVector(right, -rightShift)
-    }
-    const wantedSpot = middle.clone().add(offset)
-    if (!this.meetingFitted) {
-      this.meetingSpot.copy(wantedSpot)
-      this.meetingLook.copy(look)
-      this.meetingFitted = true
-    } else {
-      const ease = 1 - Math.exp(-3 * deltaSeconds)
-      this.meetingSpot.lerp(wantedSpot, ease)
-      this.meetingLook.lerp(look, ease)
-    }
-  }
-}
-
-declare global {
-  interface Window {
-    dinogarten?: {
-      world: World
-      walkTo(x: number, z: number): void
-      meet(id: string): boolean
-      celebrate(level: number): Promise<void>
-      win(): Promise<void>
-      state(): { loaded: boolean; walking: boolean; x: number; z: number; meeting: string | null; celebrating: boolean; hunt: HuntState | null }
-    }
+  private placeCamera(amount: number, deltaSeconds: number): void {
+    this.cameraRig.place(amount, deltaSeconds, this.player, this.meeting, this.show)
+    this.sun.position.copy(this.cameraRig.focus).add(SUN_OFFSET)
+    this.sun.target.position.copy(this.cameraRig.focus)
   }
 }
