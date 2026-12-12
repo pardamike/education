@@ -1,70 +1,55 @@
 import { useEffect, useRef, useState } from 'react'
 import { hush, say } from '../voice'
-import { CountEggs, countEggsQuestions } from './CountEggs'
-import { FindKey, findKeyQuestions } from './FindKey'
-import { firstSoundQuestions } from './FirstSound'
-import { findLetterQuestions } from './FindLetter'
-import { findNumberQuestions } from './FindNumber'
-import { HowMany, howManyQuestions } from './HowMany'
-import { letterSoundQuestions } from './LetterSound'
-import { PickTile } from './PickTile'
-import { SoundItOut } from './SoundItOut'
-import { TypeIt, typeItQuestions } from './TypeIt'
-import { whatNextQuestions } from './WhatNext'
-import { ROUND_SIZE, type Question, type QuizLesson } from './types'
+import { lessonKind } from './index'
+import { TURNS, type Lesson, type LessonContext } from './types'
 
-// One round of a lesson: three questions at one level, one after the other, with three dots to show
-// how far he has got. After the last one comes a big star and a button to play again.
+// A card lesson: its turns come one after the other, with three dots to show how far he has got. It
+// can start part of the way through, at the turn saved last time. The questions are made fresh each time.
+// Nothing here names a particular lesson: the kind comes from the registry (lessons/index.ts).
 
 /** How long to wait after the "yes!" before the next question, in milliseconds. */
 const PAUSE_MS = 600
-
-/** The questions for one round. A new kind of game gets a line here. */
-function makeQuestions(lesson: QuizLesson, level: number): Question[] {
-  switch (lesson.type) {
-    case 'find-letter':
-      return findLetterQuestions(lesson.levels[level]!)
-    case 'find-number':
-      return findNumberQuestions(lesson.levels[level]!)
-    case 'count-eggs':
-      return countEggsQuestions(lesson.levels[level]!)
-    case 'find-key':
-      return findKeyQuestions(lesson.levels[level]!)
-    case 'type-it':
-      return typeItQuestions(lesson.levels[level]!)
-    case 'how-many':
-      return howManyQuestions(lesson.levels[level]!)
-    case 'what-next':
-      return whatNextQuestions(lesson.levels[level]!)
-    case 'first-sound':
-      return firstSoundQuestions(lesson.levels[level]!)
-    case 'letter-sound':
-      return letterSoundQuestions(lesson.levels[level]!)
-  }
-}
 
 export function Round({
   dinosaur,
   lesson,
   level,
+  startTurn,
+  context,
   onCheer,
-  onFinished,
-  onAgain
+  onTurn,
+  onDone
 }: {
   /** The dinosaur asking, by its folder name. Its voice says the lines. */
   dinosaur: string
-  lesson: QuizLesson
-  /** Which level to play: an index into the lesson's levels. Read once, when the round starts. */
+  lesson: Lesson
+  /** The game level, 1 to 5: it plays `lesson.levels[level - 1]`. Read once, when the round starts. */
   level: number
+  /** How many turns are already done, saved from last time. Read once, when the round starts. */
+  startTurn: number
+  context: LessonContext
   /** Called on every right answer: both dinosaurs jump for joy. */
   onCheer: () => void
-  /** Called once, when the third question is done. */
-  onFinished: () => void
-  /** Called when the big button asks for another round. */
-  onAgain: () => void
+  /** Called at once on every right answer, with how many turns are now done. This is what gets saved. */
+  onTurn: (done: number) => void
+  /** Called after the last turn, once the dinosaur has said it is done. */
+  onDone: () => void
 }) {
-  const [questions] = useState(() => makeQuestions(lesson, level))
-  /** The question being asked now. */
+  const [questions] = useState(() => {
+    const kind = lessonKind(lesson.type)
+    const options = lesson.levels[level - 1]
+    if (!kind || options === undefined) {
+      console.error(`Cannot play level ${level} of lesson "${lesson.type}": ${kind ? 'that level is missing' : 'no folder in lessons/ has that type'}`)
+      return []
+    }
+    const wanted = Math.max(0, TURNS - startTurn)
+    let made = kind.questions(options, wanted, context)
+    // A level with too few things to ask about must not leave the lesson stuck: ask some again.
+    while (made.length > 0 && made.length < wanted) made = [...made, ...kind.questions(options, wanted - made.length, context)]
+    return made.slice(0, wanted)
+  })
+  const Question = lessonKind(lesson.type)?.Question
+  /** Which of the questions is being asked now. */
   const [current, setCurrent] = useState(0)
   /** True from the right answer until the next question appears: the speaker is switched off. */
   const [celebrating, setCelebrating] = useState(false)
@@ -72,6 +57,8 @@ export function Round({
   /** False once he has walked away: nothing more may be said, and nothing may move on. */
   const here = useRef(true)
   const timer = useRef(0)
+  const latest = useRef({ onDone })
+  latest.current = { onDone }
 
   useEffect(() => {
     here.current = true
@@ -83,54 +70,42 @@ export function Round({
 
   useEffect(() => {
     if (!finished) return
-    void say(dinosaur, 'done')
+    void say(dinosaur, 'done').then((heard) => {
+      if (heard && here.current) latest.current.onDone()
+    })
     return hush
   }, [finished, dinosaur])
 
-  const right = async (question: Question): Promise<void> => {
+  const right = async (yes: string): Promise<void> => {
     setCelebrating(true)
     onCheer()
-    await say(dinosaur, question.yes)
+    // Saved at once, before anything is said: leaving now must not lose this turn.
+    onTurn(startTurn + current + 1)
+    await say(dinosaur, yes)
     if (!here.current) return
     // A short rest after the "yes!", then on to the next question.
     timer.current = window.setTimeout(() => {
       setCelebrating(false)
-      if (current + 1 < questions.length) {
-        setCurrent(current + 1)
-      } else {
-        setFinished(true)
-        onFinished()
-      }
+      if (current + 1 < questions.length) setCurrent(current + 1)
+      else setFinished(true)
     }, PAUSE_MS)
   }
 
-  const question = questions[current]!
+  const question = questions[current]
+  if (!Question || !question) return null
   return (
     <div className="lesson">
       <div className="dots" aria-hidden="true">
-        {Array.from({ length: ROUND_SIZE }, (_, dot) => (
-          <span key={dot} className={`dot ${dot < current + (celebrating || finished ? 1 : 0) ? 'filled' : ''}`} />
+        {Array.from({ length: TURNS }, (_, dot) => (
+          <span key={dot} className={`dot ${dot < startTurn + current + (celebrating || finished ? 1 : 0) ? 'filled' : ''}`} />
         ))}
       </div>
       {finished ? (
         <div className="choices">
           <span className="big-star">⭐</span>
-          <button className="play-again" aria-label="Play again" onClick={onAgain}>
-            ▶
-          </button>
         </div>
-      ) : question.kind === 'eggs' ? (
-        <CountEggs key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
-      ) : question.kind === 'fish' ? (
-        <HowMany key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
-      ) : question.kind === 'key' ? (
-        <FindKey key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
-      ) : question.kind === 'blend' ? (
-        <SoundItOut key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
-      ) : question.kind === 'type' ? (
-        <TypeIt key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
       ) : (
-        <PickTile key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question)} />
+        <Question key={current} dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question.yes)} />
       )}
     </div>
   )

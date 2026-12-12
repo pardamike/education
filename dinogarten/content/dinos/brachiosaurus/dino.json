@@ -6,10 +6,16 @@
     "type": "letter-sound",
     "levels": [
       {
+        "letters": "SATP"
+      },
+      {
         "letters": "SATPINMD"
       },
       {
-        "letters": "GOCKEURHBFL"
+        "letters": "GOCKEURH"
+      },
+      {
+        "letters": "BFLJQVWXYZ"
       },
       {
         "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

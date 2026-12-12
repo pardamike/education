@@ -138,6 +138,8 @@ export class World {
   onHunt: (hunt: HuntView | null) => void = () => {}
   /** Called when a hunt was finished: the dinosaur's folder name, and how many levels its lesson has. */
   onHuntDone: (dinosaur: string, levels: number) => void = () => {}
+  /** Called each time a letter is found in a hunt: the dinosaur's folder name, and the letter. */
+  onHuntFound: (dinosaur: string, letter: string) => void = () => {}
   /** The ABC hunt going on, until the flock is back home. */
   private hunt: Hunt | null = null
   /** The dinosaur the player is standing with, if any. */
@@ -492,6 +494,7 @@ export class World {
         playerWalking: () => this.target !== null,
         cheer: () => this.cheer(),
         changed: (view) => this.onHunt(view),
+        found: (letter) => this.onHuntFound(request.id, letter),
         done: () => this.onHuntDone(request.id, request.levels)
       },
       flock.map((neighbour) => ({
@@ -502,7 +505,38 @@ export class World {
     )
   }
 
-  /** The player pressed the cross: the hunt ends at once, with no star. */
+  /**
+   * Of these animals (folder names), the one whose home is nearest the player, or null if there is none.
+   * The home is where it stands in dino.json, so a flock counts as one place and nothing moves it.
+   */
+  nearest(ids: string[]): string | null {
+    const player = this.player
+    if (!player) return null
+    let best: string | null = null
+    let bestDistance = Infinity
+    for (const neighbour of this.neighbours) {
+      if (!ids.includes(neighbour.id)) continue
+      const [x, z] = neighbour.definition.position
+      const distance = Math.hypot(x - player.root.position.x, z - player.root.position.z)
+      if (distance < bestDistance) {
+        best = neighbour.id
+        bestDistance = distance
+      }
+    }
+    return best
+  }
+
+  /** Stand-in: the level celebration (the volcano and its smoke). Another builder fills it in. Resolves when it is over. */
+  celebrateLevel(_next: number): Promise<void> {
+    return new Promise((resolve) => window.setTimeout(resolve, 1000))
+  }
+
+  /** Stand-in: the party for winning the game. Another builder fills it in. Resolves when it is over. */
+  celebrateWin(): Promise<void> {
+    return new Promise((resolve) => window.setTimeout(resolve, 1000))
+  }
+
+  /** The player pressed the cross: the hunt ends at once, with its found letters kept. */
   stopHunt(): void {
     this.hunt?.stopEarly()
   }

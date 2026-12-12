@@ -1,24 +1,38 @@
 import { useEffect, useState } from 'react'
-import { hush, say } from '../voice'
-import { between, pickSome } from './random'
-import { Tiles } from './Tiles'
-import { ROUND_SIZE, type CountEggsLesson, type EggQuestion } from './types'
+import { hush, say } from '../../voice'
+import { between, pickSome } from '../random'
+import { Tiles } from '../Tiles'
+import { defineLesson, type QuestionProps } from '../types'
 
 // "Count the eggs": a nest of eggs to touch one at a time. Each egg touched shows its number and the
 // dinosaur says it aloud. With them all counted, the eggs tuck themselves away to one side and the
 // dinosaur asks for that number, shown among a few others on big tiles.
 
-/** The questions for one round at one level. Each has a different number of eggs. */
-export function countEggsQuestions(level: CountEggsLesson['levels'][number]): EggQuestion[] {
-  return pickSome(between(...level.eggs), ROUND_SIZE).map((count) => ({
+/** One level in dino.json. */
+interface Level {
+  /** The nest has between `eggs[0]` and `eggs[1]` eggs, both included, from 1 to 20. */
+  eggs: [number, number]
+}
+
+/** One question with a nest of eggs to count, then the tiles to find that number. */
+interface EggQuestion {
+  kind: 'eggs'
+  count: number
+  others: number[]
+  yes: string
+}
+
+/** The questions for one level. Each has a different number of eggs. */
+function eggQuestions(level: Level, count: number): EggQuestion[] {
+  return pickSome(between(...level.eggs), count).map((eggs) => ({
     kind: 'eggs',
-    count,
+    count: eggs,
     // Wrong tiles that are close, so he has to count properly and cannot just guess a far-off number.
     others: pickSome(
-      between(Math.max(1, count - 3), Math.min(20, count + 3)).filter((other) => other !== count),
+      between(Math.max(1, eggs - 3), Math.min(20, eggs + 3)).filter((other) => other !== eggs),
       2
     ),
-    yes: `yes-${count}`
+    yes: `yes-${eggs}`
   }))
 }
 
@@ -33,19 +47,7 @@ function nestShape(count: number, tucked: boolean): { columns: number; egg: numb
   return count <= 10 ? { columns: Math.ceil(count / 2), egg: 6.4 } : { columns: 7, egg: 5 }
 }
 
-export function CountEggs({
-  dinosaur,
-  question,
-  locked,
-  onRight
-}: {
-  /** The dinosaur asking, by its folder name. Its voice says the lines. */
-  dinosaur: string
-  question: EggQuestion
-  /** True while the right answer is being celebrated: the speaker must not cut that short. */
-  locked: boolean
-  onRight: () => void
-}) {
+function CountEggs({ dinosaur, question, locked, onRight }: QuestionProps<EggQuestion>) {
   /** The eggs touched so far, in the order they were touched. */
   const [counted, setCounted] = useState<number[]>([])
   /** True once the last number has been said: the tiles come out. */
@@ -110,3 +112,5 @@ export function CountEggs({
     </div>
   )
 }
+
+export default defineLesson<Level, EggQuestion>({ type: 'count-eggs', questions: eggQuestions, Question: CountEggs })

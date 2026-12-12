@@ -6,10 +6,17 @@
     "type": "find-letter",
     "levels": [
       {
-        "letters": "TSAPMD"
+        "letters": "SATP"
+      },
+      {
+        "letters": "SATPINMD"
       },
       {
         "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      },
+      {
+        "letters": "SATPINMD",
+        "small": true
       },
       {
         "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",

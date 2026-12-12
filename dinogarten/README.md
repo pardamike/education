@@ -2,7 +2,7 @@
 
 A free, offline dinosaur learning game for kindergarteners. You are a little T. rex. Walk around, meet other dinosaurs, and learn letters and numbers from them.
 
-**Status:** early. You can walk around a fern meadow, down a beach and into a deep underwater world, and meet sixteen other kinds of animal, including a towering Brachiosaurus, a flock of Microraptors, a cranky old Spinosaurus in his rocky inlet, a toothy Mosasaurus and a gentle Plesiosaurus on the sea floor, and two flying reptiles overhead, under a skyline of volcanoes. Walk up to any land dinosaur and it introduces itself out loud. Some of them then give a lesson: finding letters and numbers, counting eggs, finding keys on the real keyboard, typing short words, counting fish that are eaten or caught, finding the next letter of the alphabet, finding the letter a pictured word starts with, finding the letter that makes a sound, and an ABC hunt out in the world with the Microraptors. Every lesson has three levels that get harder. Each player has a name, a colour and saved stars. More lessons and installers are still to come. The cast, and who teaches what, is in [DINOSAURS.md](DINOSAURS.md).
+**Status:** early. You can walk around a fern meadow, down a beach and into a deep underwater world, and meet sixteen other kinds of animal, including a towering Brachiosaurus, a flock of Microraptors, a cranky old Spinosaurus in his rocky inlet, a toothy Mosasaurus and a gentle Plesiosaurus on the sea floor, and two flying reptiles overhead, under a skyline of volcanoes. Walk up to any land dinosaur and it introduces itself out loud. Some of them then give a lesson: finding letters and numbers, counting eggs, finding keys on the real keyboard, typing short words, counting fish that are eaten or caught, finding the next letter of the alphabet, finding the letter a pictured word starts with, finding the letter that makes a sound, and an ABC hunt out in the world with the Microraptors. Every lesson has five levels that get harder, and the whole game has five levels. Each player has a name, a colour and a saved place in the game. More lessons and installers are still to come. The cast, and who teaches what, is in [DINOSAURS.md](DINOSAURS.md).
 
 ## Run it
 
@@ -17,7 +17,7 @@ The game opens by asking who is playing. A grown-up adds each player once: type 
 
 Click where you want the T. rex to go, or use the arrow keys. The letter keys are kept free for lessons that ask for typing.
 
-Walk up to a dinosaur and stop beside it. The camera swings round to show the two of them face to face, and the dinosaur says hello, says its name slowly, and says what it eats. If it has a lesson, that comes next. The next time you meet the same dinosaur, it just says hello again and gets on with the lesson. Walk away at any time to end the meeting.
+Walk up to a dinosaur and stop beside it. The camera swings round to show the two of them face to face, and the dinosaur says hello, says its name slowly, and says what it eats. If it has a lesson, that comes next, from the turn the player had got to. The next time you meet the same dinosaur, it just says hello again and gets on with the lesson. A dinosaur whose lesson is finished says so and names the nearest one that is not. Walk away at any time to end the meeting.
 
 Other commands: `pnpm build` makes a production build in `out/`, `pnpm start` runs that build, and `pnpm typecheck` checks the TypeScript.
 
@@ -61,99 +61,84 @@ A new animal does not need a new model. The Spinosaurus is the T. rex model with
 
 The player's own settings are in `content/player/player.json`.
 
-## Players and saved stars
+## Players and levels
 
-Everyone who plays on a computer, and the stars each has earned, is kept in one small file:
+Everyone who plays on a computer, and how far each has got, is kept in one small file:
 
 - macOS: `~/Library/Application Support/dinogarten/players.json`
 - Windows: `%APPDATA%\dinogarten\players.json`
 
 Delete the file to start everyone afresh, or copy it to keep a backup. It is outside this folder, so players' names never end up in git.
 
-A player earns one star for each level of a dinosaur's lesson they finish, so a dinosaur with three levels can give three stars. Each dinosaur's stars are saved by its folder name, like `"triceratops": 2`. A round can be played again as often as they like; the stars are kept.
-
-## Add a lesson
-
-A dinosaur gives a lesson when its `dino.json` has a `lesson`. A lesson is a kind of game and a list of `levels` that get harder. Each visit is a round of three questions at the player's level for that dinosaur. There are ten kinds so far.
-
 ```json
-"lesson": { "type": "find-letter", "levels": [ { "letters": "TSAPMD" }, { "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }, { "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "small": true } ] }
+{ "players": [ { "id": "abc", "name": "Pip", "colour": "green", "level": 1, "turns": { "triceratops": 2 }, "won": false } ] }
 ```
 
-`find-letter` asks for one letter and shows it among two others on big tiles. Each question picks its letters from the level's `letters`. With `"small": true` the tiles show small letters, and a big capital beside them shows which one to match. The Triceratops has this one.
+The game has 5 levels. At each level the player visits every animal that gives a lesson and finishes it. `turns` says how many turns of each animal's lesson are done at the current level, and it is saved at every right answer, so leaving in the middle (or quitting) and coming back carries on at the next turn. When the last animal is finished, the level goes up and `turns` is emptied. Finishing level 5 sets `won`, and a win screen stays up until the player starts over or changes player. Meeting an animal that is finished makes it say so and name the nearest one that is not (that one pulses on the scoreboard on the right). Animals with no lesson only introduce themselves. Older saves, which had `stars`, load at level 1.
+
+## Lessons
+
+A dinosaur gives a lesson when its `dino.json` has a `lesson`: a `type` and exactly five `levels` (the game logs an error for any other number). Game level N plays `levels[N - 1]`. A card lesson is `TURNS = 3` turns (questions); the ABC hunt has one turn for each of its letters. Every lesson keeps the no-fail rule: a wrong answer is never punished, it fades or wobbles and the dinosaur says `again`, and after two wrong answers the right one glows and the dinosaur says `show`. The player cannot read yet, so a game must work by listening and looking alone.
 
 ```json
-"lesson": { "type": "find-number", "levels": [ { "numbers": [0, 5] }, { "numbers": [6, 10] }, { "numbers": [11, 20] } ] }
+"lesson": { "type": "find-letter", "levels": [ { "letters": "SATP" }, { "letters": "SATPINMD" }, { "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }, { "letters": "SATPINMD", "small": true }, { "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "small": true } ] }
 ```
 
-`find-number` is the same with numbers. A level's `numbers` are `[from, to]`, both included. The Stegosaurus has this one.
+### Where the code is
 
-```json
-"lesson": { "type": "count-eggs", "levels": [ { "eggs": [1, 5] }, { "eggs": [6, 10] }, { "eggs": [11, 20] } ] }
+Each kind of lesson is one folder in `src/renderer/src/lessons/`, found automatically by `lessons/index.ts`:
+
+```
+lessons/
+  find-letter/index.tsx     one folder per kind: index.tsx is the kind (and may bring style.css and more files)
+  ...
+  index.ts                  the registry: finds every <type>/index.tsx
+  Round.tsx                 plays a run of turns for any kind (dots, "yes!", saving, "done")
+  types.ts                  LessonKind, QuestionProps, LEVELS, TURNS (names no particular lesson)
+  Tiles.tsx PickTile.tsx    shared building blocks: big tiles to pick from, and a whole "pick the tile" question
+  Keyboard.tsx              a picture of the keyboard that also reads the real one
+  questions.ts random.ts pictures.ts sameSound.ts    shared question shape and helpers
 ```
 
-`count-eggs` shows a nest with that many eggs, up to 20. The player touches them one at a time, and the dinosaur counts along out loud. Then it asks for that number, shown among two close ones on big tiles. The Parasaurolophus has this one.
+`index.tsx` has one default export, made with `defineLesson` from `types.ts`:
 
-```json
-"lesson": { "type": "find-key", "levels": [ { "keys": "SATPINMD" }, { "keys": "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }, { "keys": "0123456789" } ] }
+```ts
+interface LessonKind<Level, Question extends { yes: string }> {
+  /** The `type` written in dino.json, and the folder's name. */
+  type: string
+  /** Makes `count` different questions for one level (one entry of `levels`). */
+  questions(level: Level, count: number, context: { playerName: string }): Question[]
+  /** Plays one question. A new `key` is given for each, so it starts afresh. */
+  Question: ComponentType<{ dinosaur: string; question: Question; locked: boolean; onRight: () => void }>
+}
 ```
 
-`find-key` asks for one letter or number from the level's `keys`. A big card shows it, above a picture of a keyboard, and the player presses that key on the real keyboard (clicking the picture works too). A wrong key shakes, and the dinosaur says which key it was and asks again. After two wrong keys the right one glows. The Velociraptor has this one.
+`Level` is the shape of one entry of `levels`, and each kind declares its own. `Question` is whatever the kind needs to describe one question, and always has `yes`, the name of the clip that says "yes!". `Question` (the component) says its own ask line when it appears, tells the round about a right answer with `onRight()` once, and ignores input while `locked`. `Round` does the "yes!", the three dots, saving each turn and the "done" line. Nothing in `Round.tsx` or `types.ts` names a particular lesson.
 
-```json
-"lesson": { "type": "type-it", "levels": [ { "words": ["cat", "dog", "sun"] }, { "words": ["fox", "hen", "ant"] }, { "numbers": [10, 20] } ] }
-```
+### The kinds so far
 
-`type-it` asks for a whole short word, or a number, and the player types it letter by letter on the real keyboard. A level has either `words` or a `numbers` range, `[from, to]`, both included (up to twenty). A card shows the word's picture and a faint slot for each letter to copy; a number has no picture. The slot to fill next pulses gently. A right key fills its slot and the dinosaur says the letter's name. A wrong key shakes and the dinosaur says "Try again!", and after two wrong keys on one slot the right key glows. When the last letter is in, every slot turns green. Each word needs a picture at `content/pictures/<word>.svg` (see [CREDITS.md](CREDITS.md) for where the current ones come from). The Dilophosaurus has this one.
+| `type` | Level options | What the player does |
+| --- | --- | --- |
+| `find-letter` | `letters`, `small?` | finds a letter among two others (small letters beside a big capital with `small`) |
+| `find-number` | `numbers: [from, to]` | finds a number among two others |
+| `count-eggs` | `eggs: [from, to]` | counts eggs one by one, then finds that number |
+| `find-key` | `keys` | presses a letter or digit on the real keyboard |
+| `type-it` | `words` or `numbers: [from, to]` | types a short word (with its picture) or a number |
+| `how-many` | `takeAway: N` or `add: N` | hears a story about fish and finds how many are left |
+| `what-next` | `letters` | finds the next letter of the alphabet |
+| `first-sound` | `words` or `blend` | finds the first letter of a pictured word, or hears sounds and picks the picture of the word |
+| `letter-sound` | `letters` | hears a letter's sound and finds the letter |
+| `abc-hunt` | `letters` | not a card: a hunt in the world (`world/Hunt.ts`); the flock leads, and each hidden letter is found by clicking it |
 
-```json
-"lesson": { "type": "how-many", "levels": [ { "takeAway": 5 }, { "takeAway": 10 }, { "add": 10 } ] }
-```
+The pictures on cards are `content/pictures/<word>.svg` (see [CREDITS.md](CREDITS.md)). The letter sounds are recordings in `content/sounds/`.
 
-`how-many` tells a short story with fish in a blue pool. The dinosaur says "I had five fish." Then, with `takeAway`, it says "I ate three." and the eaten fish fade to ghosts, or, with `add`, it says "Then I caught two more." and the new fish pop in. Then it asks "How many do I have now?" and the number tiles come out: the right one and two close ones. With `takeAway: N` it starts with 2 to N fish and always has at least one left. With `add: N` it ends with N fish at the most. The fish that are left can be touched to count them, like the eggs, but the tiles work without that. The speaker button tells the whole story again. The fish picture is `content/pictures/fish.svg`. The Spinosaurus has this one.
+### How to add a game
 
-```json
-"lesson": { "type": "what-next", "levels": [ { "letters": "ABCDEFG" }, { "letters": "HIJKLMNOP" }, { "letters": "QRSTUVWXYZ" } ] }
-```
+1. Make the folder `src/renderer/src/lessons/<type>/` with an `index.tsx` that default-exports `defineLesson<Level, Question>({ type, questions, Question })`. Reuse `PickTile` (as `Question`, with `PickQuestion` from `lessons/questions.ts`), `Tiles` or `Keyboard` where they fit. Put its styles in `<type>/style.css` and import it from `index.tsx`. Use `vh` for sizes.
+2. Give the animal a `lesson` in its `dino.json`: the same `type` and five `levels`, in the shape `Level` describes.
+3. Make its spoken lines (see [Voices](#voices)): `tools/voices/lessons/<type>.mjs` lists the lines the kind needs, given the lesson's levels. Every question's `yes` and the lines its `Question` says must be clips of the animal.
 
-`what-next` shows the letters just before a letter (up to three, from the whole alphabet, so H shows E F G) on small cards, then an empty card with a question mark. The dinosaur says them, for example "A, B, C. What comes next?", and the player finds the next letter among two others from the same level. It never asks for A. The Apatosaurus has this one.
-
-```json
-"lesson": { "type": "first-sound", "levels": [ { "words": ["sun", "sock", "ant", "apple"] }, { "words": ["goat", "cat", "key", "egg"] }, { "blend": ["cat", "dog", "sun", "pig"] } ] }
-```
-
-`first-sound` shows the picture of a word on a card, with no writing, beside three letter tiles. The dinosaur says the word and asks "What letter does sun start with?", and the player finds that letter. The tiles are the word's first letter and two other first letters from the same level's `words`. C and K are never offered together, because they make the same sound, and a letter is never offered twice. The three words in a round have different first letters where the level has enough of them. Each word needs a picture at `content/pictures/<word>.svg`. A level can instead have `blend` words to sound out: the dinosaur says "Listen to the sounds. What word do they make?", then the sound of each letter plays one at a time (cat: c, a, t) while that letter lights up on a card, and the player picks the word's picture out of three. Tapping a letter plays just its sound, and the speaker button plays the sounds again. The letter sounds are recordings in `content/sounds/` (see [Voices](#voices)), and the pictures are two other words from the same level. The Allosaurus has this one, with three levels.
-
-```json
-"lesson": { "type": "letter-sound", "levels": [ { "letters": "SATPINMD" }, { "letters": "GOCKEURHBFL" }, { "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ" } ] }
-```
-
-`letter-sound` has the dinosaur ask "What letter makes this sound?", and then a recorded letter sound plays ("sss"). The player picks the letter out of three tiles. Each tile shows the capital and the small letter together, like Ss. A round is three different letters from the level, and the wrong tiles are two other letters from the same level. C and K are never offered together, because they make the same sound. The speaker button plays just the sound again, and so does a wrong tile, after "Try again!". The sounds are the recordings in `content/sounds/` (see [Voices](#voices)). The Brachiosaurus has this one, with three levels.
-
-```json
-"lesson": { "type": "abc-hunt", "levels": [ { "letters": "ABCDE" }, { "letters": "FGHIJ" }, { "letters": "KLMNO" }, { "letters": "PQRST" }, { "letters": "UVWXYZ" } ] }
-```
-
-`abc-hunt` is the odd one out: it is not a round of questions on a card but a game played in the world (`world/Hunt.ts`). The flock says "Let's go on an ABC hunt! Follow us!", the card goes away and a strip of the level's letters appears at the top (the cross on it ends the hunt early, with no star). The flock runs off to a tree or rock in the meadow and the little T. rex follows behind it by himself, never ahead of it; he cannot be steered during a hunt. The Microraptors only hop while they stand still: waiting, and leaping for joy. At each stop a big letter with googly eyes peeks out from behind the hiding place, and the hunt waits until it is clicked. After about 8 seconds it steps out and glows, and the question is asked again now and then. The letters are found in order. After the last one the flock says thanks, the player earns a star, and the flock hops home. The Microraptors have this one, with five levels. This kind has five levels, so it is not "three questions"; the rules below are for the other kinds.
-
-How a round goes:
-
-- The level is the number of stars the player has for that dinosaur, or the last level once they have them all.
-- Three dots near the lesson fill in as questions are answered. Every question in a round is about something different.
-- There is no way to fail: a wrong tile fades away with a "try again", and when only the right one is left the dinosaur points it out. (With keys, a wrong key says which key it was, and the right one glows after two.)
-- A right answer makes both dinosaurs jump for joy, and the dinosaur says "yes!" before the next question.
-- After the third question the dinosaur says "well done", and a big star and a big play button appear. Finishing a round earns a star. The play button starts the next round.
-
-After adding or changing a lesson, make its spoken lines (see [Voices](#voices)).
-
-To add a new kind of game:
-
-1. Add its shape to `src/renderer/src/lessons/types.ts`, and its question shape if it needs one.
-2. Make `lessons/<Game>.tsx` with a function that makes the questions for one level. If a question is a row of tiles to pick from, use `PickTile`; otherwise add a component that plays one question.
-3. Add a line for it in `makeQuestions` in `lessons/Round.tsx`, and a line to show a question that is not a `PickTile`.
-4. Add its clips to `buildLines` in `tools/voices/make.mjs`, and run `pnpm make`.
-
-The player cannot read yet, so a game must work by listening and looking alone.
+No shared file needs an edit. The animal then shows up on the scoreboard by itself.
 
 ## Voices
 

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { HUNT, huntLetters, turnsNeeded } from './animals'
 import { Round } from './lessons/Round'
+import { TURNS } from './lessons/types'
 import { hush, say } from './voice'
 import type { Meeting } from './world/World'
 
 // What appears on screen when the little T. rex walks up to a dinosaur. The first time a player meets
 // a dinosaur, it says hello, says its name slowly, says what it eats, and then, if it has one, gives
-// its lesson. Meeting a dinosaur with a lesson again, it just says hello again and starts the lesson.
-// Everything is spoken, because the player cannot read yet. The words on screen are there for
-// him to look at and for a grown-up to read along.
+// its lesson, from the turn the player had got to. Meeting a dinosaur with a lesson again, it says
+// "back" and gets on with the lesson. A dinosaur whose lesson is finished says so, and sends the
+// player to the nearest animal that is not. Everything is spoken, because the player cannot read yet.
+// The words on screen are there for him to look at and for a grown-up to read along.
 
 const FOOD_PICTURES: Record<string, string> = { plants: '🌿', meat: '🍖', fish: '🐟' }
 
@@ -19,48 +22,62 @@ const met = new Set<string>()
 export function MeetingCard({
   meeting,
   playerId,
-  stars,
+  playerName,
+  level,
+  turns,
   onCheer,
-  onRoundDone,
+  onTurn,
+  onSayNext,
   onHunt
 }: {
   meeting: Meeting
-  /** Who is playing, to remember which dinosaurs they have met. */
+  /** Who is playing, to remember which dinosaurs they have met, and what the lesson may call them. */
   playerId: string
-  /** How many of this dinosaur's levels the player has finished. */
-  stars: number
+  playerName: string
+  /** The game level, 1 to 5: the lesson is played at this level. */
+  level: number
+  /** How many turns of this dinosaur's lesson are done at this level. */
+  turns: number
   /** A right answer: both dinosaurs jump for joy. */
   onCheer: () => void
-  /** A round was finished. */
-  onRoundDone: () => void
-  /** The dinosaur has called the player to an ABC hunt for these letters, and the meeting is over. */
-  onHunt: (letters: string, levels: number) => void
+  /** A turn was answered right: how many turns are now done. Saved at once. */
+  onTurn: (done: number) => void
+  /** The dinosaur has said its piece about the lesson: say where to go next, or start the level celebration. Waits until it is said. */
+  onSayNext: (speaker: string) => Promise<void>
+  /** The dinosaur has called the player to an ABC hunt for the letters not yet found, and the meeting is over. */
+  onHunt: (letters: string) => void
 }) {
   const [step, setStep] = useState<Step>('hello')
   // Goes up each time the speaker button is pressed, which starts the introduction again.
   const [replays, setReplays] = useState(0)
-  // Goes up each time the big button asks for another round.
-  const [rounds, setRounds] = useState(0)
-  // The hunt starts from a long-lived effect, so it reads the latest stars and callback from here.
-  const latest = useRef({ stars, onHunt })
-  latest.current = { stars, onHunt }
+  // The hunt and the end of a lesson happen long after the render that started them, so they read the latest from here.
+  const latest = useRef({ level, turns, onHunt, onSayNext })
+  latest.current = { level, turns, onHunt, onSayNext }
+  const { lesson } = meeting
+  const finished = lesson !== undefined && turns >= turnsNeeded(lesson, level)
+  // Where this meeting's lesson starts: the turns saved when the meeting began. Turns done during it do not move it,
+  // and a lesson finished during it stays on screen until the player walks off.
+  const [startTurn] = useState(turns)
+  const [startedFinished] = useState(finished)
 
   useEffect(() => {
     const key = `${playerId}/${meeting.id}`
     // An ABC hunt is not played on the card: the dinosaur calls the player to follow, and the card goes away.
     const startHunt = async (): Promise<void> => {
-      const { lesson } = meeting
-      if (lesson?.type !== 'abc-hunt') return
+      if (lesson?.type !== HUNT) return
       if (!(await say(meeting.id, 'follow'))) return
-      const { levels } = lesson
-      // Once every level is done, each hunt picks a level at random.
-      const { stars: done, onHunt: start } = latest.current
-      const level = done >= levels.length ? Math.floor(Math.random() * levels.length) : done
-      start(levels[level]!.letters, levels.length)
+      const { level: now, turns: found, onHunt: start } = latest.current
+      // Only the letters not found yet: the ones found before are saved.
+      start(huntLetters(lesson, now).slice(found))
     }
     const introduce = async (): Promise<void> => {
       // Met before, and there is a lesson to get on with: a quick hello and the whole card at once.
-      if (meeting.lesson && met.has(key)) {
+      if (lesson && met.has(key)) {
+        if (finished) {
+          setStep('lesson')
+          if (await say(meeting.id, 'finished')) await latest.current.onSayNext(meeting.id)
+          return
+        }
         setStep('eats')
         if (!(await say(meeting.id, 'back'))) return
         setStep('lesson')
@@ -74,30 +91,23 @@ export function MeetingCard({
       }
       met.add(key)
       setStep('lesson')
+      if (finished) {
+        if (await say(meeting.id, 'finished')) await latest.current.onSayNext(meeting.id)
+        return
+      }
       await startHunt()
     }
     void introduce()
     return hush
-  }, [meeting.id, meeting.lesson, playerId, replays])
+  }, [meeting.id, lesson, playerId, replays])
 
-  const lesson = step === 'lesson' && meeting.lesson?.type !== 'abc-hunt' ? meeting.lesson : undefined
-  const levels = meeting.lesson?.levels.length ?? 0
+  const round = step === 'lesson' && lesson && lesson.type !== HUNT && !startedFinished ? lesson : undefined
   return (
     <div className="meeting">
       <div className="card">
         <div className="name">
           <span className="first-letter">{meeting.name.slice(0, 1)}</span>
           {meeting.name.slice(1)}
-          {levels > 0 && (
-            <span className="earned">
-              {' '}
-              {Array.from({ length: levels }, (_, level) => (
-                <span key={level} className={level < stars ? '' : 'unearned'}>
-                  ⭐
-                </span>
-              ))}
-            </span>
-          )}
         </div>
         {step !== 'hello' && <div className="say-it">{meeting.sayIt}</div>}
         {(step === 'eats' || step === 'lesson') && (
@@ -107,15 +117,16 @@ export function MeetingCard({
         )}
       </div>
 
-      {lesson ? (
+      {round ? (
         <Round
-          key={rounds}
           dinosaur={meeting.id}
-          lesson={lesson}
-          level={Math.min(stars, levels - 1)}
+          lesson={round}
+          level={level}
+          startTurn={Math.min(startTurn, TURNS)}
+          context={{ playerName }}
           onCheer={onCheer}
-          onFinished={onRoundDone}
-          onAgain={() => setRounds((count) => count + 1)}
+          onTurn={onTurn}
+          onDone={() => void latest.current.onSayNext(meeting.id)}
         />
       ) : (
         <div className="choices">

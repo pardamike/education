@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../voice'
-import { Keyboard, type KeyMark } from './Keyboard'
-import { pictureOf } from './pictures'
-import { between, pickSome } from './random'
-import { ROUND_SIZE, type TypeItLesson, type TypeQuestion } from './types'
+import { hush, say } from '../../voice'
+import { Keyboard, type KeyMark } from '../Keyboard'
+import { pictureOf } from '../pictures'
+import { between, pickSome } from '../random'
+import { defineLesson, type QuestionProps } from '../types'
 
 // "Type it": the dinosaur asks for a short word or a number, shown on a card as a picture (for a
 // word) and faint letters to copy. The player types them in order on the real keyboard. Each right
@@ -21,11 +21,30 @@ const SHAKE_MS = 450
 /** How long a right key stays green while he types on, in milliseconds. */
 const GREEN_MS = 500
 
-/** The questions for one round at one level. Each asks for a different word or number. */
-export function typeItQuestions(level: TypeItLesson['levels'][number]): TypeQuestion[] {
+/** One level in dino.json. */
+type Level =
+  /** Words to choose from. Each needs content/pictures/<word>.svg. */
+  | { words: string[] }
+  /** Or numbers: [from, to], both included. */
+  | { numbers: [number, number] }
+
+/** One question about typing: write this word or number. */
+interface TypeQuestion {
+  kind: 'type'
+  /** What to type: a lowercase word like "cat", or the digits of a number like "12". */
+  text: string
+  /** Whether a picture of the word goes on the card. A number has none. */
+  picture: boolean
+  /** The clip that asks it, and the clip that says "yes!". */
+  ask: string
+  yes: string
+}
+
+/** The questions for one level. Each asks for a different word or number. */
+function typeQuestions(level: Level, count: number): TypeQuestion[] {
   const picture = 'words' in level
   const texts = 'words' in level ? level.words : between(...level.numbers).map(String)
-  return pickSome(texts, ROUND_SIZE).map((text) => ({
+  return pickSome(texts, count).map((text) => ({
     kind: 'type',
     text,
     picture,
@@ -42,19 +61,7 @@ const STARS: Array<[number, number]> = [
   [1.8, -1.2]
 ]
 
-export function TypeIt({
-  dinosaur,
-  question,
-  locked,
-  onRight
-}: {
-  /** The dinosaur asking, by its folder name. Its voice says the lines. */
-  dinosaur: string
-  question: TypeQuestion
-  /** True while the right answer is being celebrated: the speaker must not cut that short. */
-  locked: boolean
-  onRight: () => void
-}) {
+function TypeIt({ dinosaur, question, locked, onRight }: QuestionProps<TypeQuestion>) {
   const { text } = question
   const letters = text.toUpperCase().split('')
   /** How many slots are filled. */
@@ -149,3 +156,5 @@ export function TypeIt({
     </div>
   )
 }
+
+export default defineLesson<Level, TypeQuestion>({ type: 'type-it', questions: typeQuestions, Question: TypeIt })

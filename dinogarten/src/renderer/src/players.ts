@@ -1,4 +1,6 @@
-// Everyone who plays on this computer, and the stars each has earned. It is all kept in one small
+import { LEVELS } from './lessons/types'
+
+// Everyone who plays on this computer, and how far each has got. It is all kept in one small
 // file, which the main process reads and writes for us (see src/main/index.ts for where it lives).
 
 /** The colours a player can be. The little T. rex wears them, and so does the player's egg on the picker. */
@@ -17,25 +19,28 @@ export interface Player {
   id: string
   name: string
   colour: ColourName
-  /** For each dinosaur, by folder name, how many of its levels this player has finished: one star each. */
-  stars: Record<string, number>
+  /** The game level, 1 to 5. Every animal's lesson is played at this level. */
+  level: number
+  /** For each animal, by folder name, how many turns of its lesson are done at this level. Emptied when the level goes up. */
+  turns: Record<string, number>
+  /** True once level 5 was finished. */
+  won: boolean
 }
 
-export function totalStars(player: Player): number {
-  return Object.values(player.stars).reduce((total, stars) => total + stars, 0)
+/** A player who has not played yet. */
+export function freshProgress(): Pick<Player, 'level' | 'turns' | 'won'> {
+  return { level: 1, turns: {}, won: false }
 }
 
-/** Reads the stars of a saved player. The first saves listed the dinosaurs finished, which count as one star each. */
-function loadStars(saved: unknown): Record<string, number> {
-  const stars: Record<string, number> = {}
-  if (Array.isArray(saved)) {
-    for (const dinosaur of saved) if (typeof dinosaur === 'string') stars[dinosaur] = 1
-  } else if (saved && typeof saved === 'object') {
-    for (const [dinosaur, count] of Object.entries(saved)) {
-      if (typeof count === 'number' && count > 0) stars[dinosaur] = Math.floor(count)
+/** Reads the turns of a saved player: whole numbers above 0, by animal. Anything else is dropped. */
+function loadTurns(saved: unknown): Record<string, number> {
+  const turns: Record<string, number> = {}
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    for (const [animal, count] of Object.entries(saved)) {
+      if (typeof count === 'number' && count > 0) turns[animal] = Math.floor(count)
     }
   }
-  return stars
+  return turns
 }
 
 declare global {
@@ -45,9 +50,12 @@ declare global {
   }
 }
 
-/** Reads the save file. Anything missing or odd in it is patched up, so an old or hand-edited file still loads. */
+/**
+ * Reads the save file. Anything missing or odd in it is patched up, so an old or hand-edited file still loads.
+ * Saves from before the levels have `stars` instead of `level`, `turns` and `won`: the stars are dropped and everyone starts at level 1.
+ */
 export async function loadPlayers(): Promise<Player[]> {
-  const saved = (await window.saves?.read()) as { players?: Array<Partial<Omit<Player, 'stars'>> & { stars?: unknown }> } | null | undefined
+  const saved = (await window.saves?.read()) as { players?: Array<Partial<Omit<Player, 'turns'>> & { turns?: unknown }> } | null | undefined
   if (!Array.isArray(saved?.players)) return []
   return saved.players
     .filter((player) => typeof player?.name === 'string')
@@ -55,7 +63,9 @@ export async function loadPlayers(): Promise<Player[]> {
       id: typeof player.id === 'string' ? player.id : `player-${place}`,
       name: player.name!,
       colour: player.colour && player.colour in COLOURS ? player.colour : 'green',
-      stars: loadStars(player.stars)
+      level: typeof player.level === 'number' && Number.isFinite(player.level) ? Math.min(LEVELS, Math.max(1, Math.floor(player.level))) : 1,
+      turns: loadTurns(player.turns),
+      won: player.won === true
     }))
 }
 
