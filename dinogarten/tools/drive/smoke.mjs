@@ -500,6 +500,8 @@ if (!only || only.includes(LAST)) {
       await playLesson(s, last, 5);
       await until(s, "the win party to start", () => window.dinogarten.state().celebrating, null, 60);
       await until(s, "the win to be recorded", () => window.dinogarten.progress().won === true, null, 180);
+      // The win is saved as the party starts, so the screen only comes once the party is over.
+      await until(s, "the win party to end", () => !window.dinogarten.state().celebrating, null, 60);
       await s.page.waitForSelector(".win", { timeout: 15000 });
       await untilSaved(s, "won", (player) => player.won === true);
     });
