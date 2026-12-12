@@ -92,8 +92,11 @@ const CHASE_SPEED = 7.5
 const LEAD_LIMIT = 7
 /** How tightly the flock bunches while it hunts, compared with how it stands at home. */
 const HUNT_BUNCH = 0.6
-/** The longest run to a hiding place, measured the way the flock really goes, round trees and rocks. About three seconds, and the T. rex is only a second behind. */
-const LONGEST_RUN = 15
+/**
+ * The longest run to a hiding place, measured the way the flock really goes, round trees and rocks. About three
+ * seconds, and the T. rex, who is slower than the flock, arrives about two seconds after it.
+ */
+const LONGEST_RUN = 13
 /** The best hiding place is about this far from the player: near enough to see the flock stop, far enough for a run. */
 const BEST_RUN = 8
 /** Not shorter than this, or the flock has hardly set off before it stops, and the child never sees it lead. */
@@ -302,6 +305,8 @@ interface Stop {
   side: number
   player: { x: number; z: number }
   flock: { x: number; z: number }
+  /** How far the flock runs to get there, going round things. */
+  run: number
 }
 
 type Stage = 'run' | 'seek' | 'found' | 'thanks' | 'home'
@@ -678,17 +683,42 @@ export class Hunt {
    * Chooses where the next letter hides: a tree or rock on dry land, a short run from here, away from
    * every other dinosaur, with a spot for the T. rex to stand where the letter shows to one side of him
    * on screen, clear of the strip at the top and of the T. rex himself.
+   *
+   * A long run is the worst thing for the child, who waits through all of it in silence, so it is the very
+   * last rule to give way: every other rule is let go first, one by one, before a longer run is allowed.
    */
   private plan(): Stop | null {
+    const runs = new Map<Obstacle, number>()
+    for (const longest of [LONGEST_RUN, LONGEST_RUN * 1.25, LONGEST_RUN * 1.6, LONGEST_RUN * 2.3, Infinity]) {
+      for (const rules of [
+        { recent: RECENT_PLACES, mustShow: true, shortest: SHORTEST_RUN },
+        { recent: RECENT_PLACES, mustShow: false, shortest: SHORTEST_RUN },
+        { recent: RECENT_PLACES, mustShow: false, shortest: 0 },
+        { recent: 1, mustShow: false, shortest: 0 }
+      ]) {
+        const stop = this.search({ ...rules, longest, apart: 7 }, runs)
+        if (!stop) continue
+        this.used.push(stop.hideout)
+        if (this.used.length > RECENT_PLACES) this.used.shift()
+        return stop
+      }
+    }
+    // Nothing at all: let every place be used again, and try once more with nothing barred.
+    this.used.length = 0
+    return this.search({ recent: 0, mustShow: false, shortest: 0, longest: Infinity, apart: 7 }, runs)
+  }
+
+  /** The first hiding place that suits all of these rules, nearest the best distance first, or null. `runs` remembers each place's measured run. */
+  private search(rules: { recent: number; mustShow: boolean; shortest: number; longest: number; apart: number }, runs: Map<Obstacle, number>): Stop | null {
     const { host } = this
     const from = host.player.root.position
-    let pool = host.hideouts.filter(
-      (hideout) => !this.used.includes(hideout) && groundHeight(hideout.x, hideout.z) === 0 && host.others.every((other) => Math.hypot(other.x - hideout.x, other.z - hideout.z) > 7)
+    const barred = this.used.slice(-rules.recent)
+    const pool = host.hideouts.filter(
+      (hideout) =>
+        !barred.includes(hideout) &&
+        groundHeight(hideout.x, hideout.z) === 0 &&
+        host.others.every((other) => Math.hypot(other.x - hideout.x, other.z - hideout.z) > rules.apart)
     )
-    if (pool.length === 0) {
-      this.used.length = 0
-      pool = host.hideouts
-    }
     // The best are not far, so that nobody waits long, but with some luck in it so each hunt differs.
     const ranked = pool
       .map((hideout) => ({ hideout, score: Math.abs(Math.hypot(hideout.x - from.x, hideout.z - from.z) - BEST_RUN) + Math.random() * 5 }))
@@ -696,38 +726,31 @@ export class Hunt {
     const camera = host.camera.clone()
     const seen = new THREE.Vector3()
     // A hiding place that looks near can be a long way round (a row of trees in between), so the run is
-    // measured, once for each place. Longer runs are only taken when nothing nearer will do.
-    const runs = new Map<Obstacle, number>()
-    for (const [shortest, longest] of [[SHORTEST_RUN, LONGEST_RUN], [0, LONGEST_RUN * 1.5], [0, LONGEST_RUN * 3], [0, Infinity]] as const) {
-      for (const mustShow of [true, false]) {
-        places: for (const { hideout } of ranked) {
-          const side = Math.random() < 0.5 ? 1 : -1
-          for (const s of [side, -side]) {
-            const middle = HidingLetter.spot(hideout, s, 0.55)
-            for (const across of [3.4, 2.8, 4, 2.4]) {
-              for (const back of [3.2, 4.4, 2.4]) {
-                const player = { x: middle.x - s * across, z: middle.z + back }
-                const flock = { x: player.x + (middle.x - player.x) * 0.45, z: player.z + (middle.z - player.z) * 0.45 }
-                if (!host.navigator.canStand(player.x, player.z) || !host.navigator.canStand(flock.x, flock.z)) continue
-                if (groundHeight(player.x, player.z) !== 0) continue
-                if (host.others.some((other) => Math.hypot(other.x - player.x, other.z - player.z) < 5)) continue
-                if (host.home.some((spot) => Math.hypot(spot.x - player.x, spot.z - player.z) < spot.r + 1.5)) continue
-                if (mustShow) {
-                  // With the camera where it will be, is the letter in the open part of the screen?
-                  camera.position.set(player.x, 0, player.z).add(host.cameraOffset)
-                  camera.lookAt(player.x, host.cameraLookHeight, player.z)
-                  camera.updateMatrixWorld()
-                  seen.set(middle.x, LETTER_HEIGHT / 2, middle.z).project(camera)
-                  if (Math.abs(seen.x) < 0.36 || Math.abs(seen.x) > 0.78 || seen.y < -0.35 || seen.y > 0.5) continue
-                }
-                const run = runs.get(hideout) ?? this.runLength(flock)
-                runs.set(hideout, run)
-                if (run > longest || run < shortest) continue places
-                this.used.push(hideout)
-                if (this.used.length > RECENT_PLACES) this.used.shift()
-                return { hideout, side: s, player, flock }
-              }
+    // measured, once for each place.
+    places: for (const { hideout } of ranked) {
+      const side = Math.random() < 0.5 ? 1 : -1
+      for (const s of [side, -side]) {
+        const middle = HidingLetter.spot(hideout, s, 0.55)
+        for (const across of [3.4, 2.8, 4, 2.4]) {
+          for (const back of [3.2, 4.4, 2.4]) {
+            const player = { x: middle.x - s * across, z: middle.z + back }
+            const flock = { x: player.x + (middle.x - player.x) * 0.45, z: player.z + (middle.z - player.z) * 0.45 }
+            if (!host.navigator.canStand(player.x, player.z) || !host.navigator.canStand(flock.x, flock.z)) continue
+            if (groundHeight(player.x, player.z) !== 0) continue
+            if (host.others.some((other) => Math.hypot(other.x - player.x, other.z - player.z) < 5)) continue
+            if (host.home.some((spot) => Math.hypot(spot.x - player.x, spot.z - player.z) < spot.r + 1.5)) continue
+            if (rules.mustShow) {
+              // With the camera where it will be, is the letter in the open part of the screen?
+              camera.position.set(player.x, 0, player.z).add(host.cameraOffset)
+              camera.lookAt(player.x, host.cameraLookHeight, player.z)
+              camera.updateMatrixWorld()
+              seen.set(middle.x, LETTER_HEIGHT / 2, middle.z).project(camera)
+              if (Math.abs(seen.x) < 0.36 || Math.abs(seen.x) > 0.78 || seen.y < -0.35 || seen.y > 0.5) continue
             }
+            const run = runs.get(hideout) ?? this.runLength(flock)
+            runs.set(hideout, run)
+            if (run > rules.longest || run < rules.shortest) continue places
+            return { hideout, side: s, player, flock, run }
           }
         }
       }
