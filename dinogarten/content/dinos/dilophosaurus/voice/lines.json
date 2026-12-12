@@ -280,6 +280,18 @@
     "speed": 1.05,
     "hash": "68df2b0c9718"
   },
+  "ask-hat": {
+    "text": "Let's write hat. H, A, T.",
+    "voice": "af_sky",
+    "speed": 1.05,
+    "hash": "90eb81aa7d24"
+  },
+  "yes-hat": {
+    "text": "Yes! H, A, T. That spells hat!",
+    "voice": "af_sky",
+    "speed": 1.05,
+    "hash": "b9a14fce18e2"
+  },
   "ask-egg": {
     "text": "Let's write egg. E, G, G.",
     "voice": "af_sky",
@@ -303,18 +315,6 @@
     "voice": "af_sky",
     "speed": 1.05,
     "hash": "1e4535bdbecf"
-  },
-  "ask-hat": {
-    "text": "Let's write hat. H, A, T.",
-    "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "90eb81aa7d24"
-  },
-  "yes-hat": {
-    "text": "Yes! H, A, T. That spells hat!",
-    "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "b9a14fce18e2"
   },
   "ask-bug": {
     "text": "Let's write bug. B, U, G.",
@@ -622,6 +622,12 @@
     "speed": 1.05,
     "hash": "0c6f362d38d4"
   },
+  "H": {
+    "text": "H!",
+    "voice": "af_sky",
+    "speed": 1.05,
+    "hash": "5e56d25bb465"
+  },
   "E": {
     "text": "E!",
     "voice": "af_sky",
@@ -639,12 +645,6 @@
     "voice": "af_sky",
     "speed": 1.05,
     "hash": "373c63633d30"
-  },
-  "H": {
-    "text": "H!",
-    "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "5e56d25bb465"
   },
   "B": {
     "text": "B!",

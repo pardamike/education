@@ -83,42 +83,6 @@
     "speed": 1.05,
     "hash": "4e4321452490"
   },
-  "15": {
-    "text": "Fifteen!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "e9e2bb85c1a2"
-  },
-  "16": {
-    "text": "Sixteen!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "38d8169326c0"
-  },
-  "17": {
-    "text": "Seventeen!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "f6a784148034"
-  },
-  "18": {
-    "text": "Eighteen!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "1e9d02cbc874"
-  },
-  "19": {
-    "text": "Nineteen!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "9eb622ff27d9"
-  },
-  "20": {
-    "text": "Twenty!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "038c332cc629"
-  },
   "hello": {
     "text": "Hello! I am a Parasaurolophus.",
     "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
@@ -477,77 +441,5 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "78c9665b2174"
-  },
-  "find-15": {
-    "text": "Fifteen eggs! Can you find the number fifteen?",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "6f64a9ad25f0"
-  },
-  "yes-15": {
-    "text": "Yes! That is the number fifteen. I have fifteen eggs!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "aa75b0d6b81b"
-  },
-  "find-16": {
-    "text": "Sixteen eggs! Can you find the number sixteen?",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "b7d09ac85179"
-  },
-  "yes-16": {
-    "text": "Yes! That is the number sixteen. I have sixteen eggs!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "2cf77b4a9a74"
-  },
-  "find-17": {
-    "text": "Seventeen eggs! Can you find the number seventeen?",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "c3a293b2baf0"
-  },
-  "yes-17": {
-    "text": "Yes! That is the number seventeen. I have seventeen eggs!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "2e3e554242f7"
-  },
-  "find-18": {
-    "text": "Eighteen eggs! Can you find the number eighteen?",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "8cc4036a288a"
-  },
-  "yes-18": {
-    "text": "Yes! That is the number eighteen. I have eighteen eggs!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "74a68467490d"
-  },
-  "find-19": {
-    "text": "Nineteen eggs! Can you find the number nineteen?",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "f8d664785474"
-  },
-  "yes-19": {
-    "text": "Yes! That is the number nineteen. I have nineteen eggs!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "fabee0e6b6cd"
-  },
-  "find-20": {
-    "text": "Twenty eggs! Can you find the number twenty?",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "2dc7a1abad64"
-  },
-  "yes-20": {
-    "text": "Yes! That is the number twenty. I have twenty eggs!",
-    "voice": "af_bella",
-    "speed": 1.05,
-    "hash": "4ccfab03a8a7"
   }
 }
