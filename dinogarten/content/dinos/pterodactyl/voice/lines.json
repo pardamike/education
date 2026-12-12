@@ -159,5 +159,839 @@
     "voice": "af_alloy",
     "speed": 1.1,
     "hash": "51cc94b32fb1"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "8f56cf91b985"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "c8b1921e277d"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "830c6d8f0752"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "90bb573a4708"
+  },
+  "word-cat": {
+    "text": "Cat.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "571c5ed3a7bc"
+  },
+  "word-hat": {
+    "text": "Hat.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "182fb14c800d"
+  },
+  "word-bat": {
+    "text": "Bat.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "1bc8d728ee7d"
+  },
+  "word-dog": {
+    "text": "Dog.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "c85aa0d76c68"
+  },
+  "word-frog": {
+    "text": "Frog.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "db52f06502d7"
+  },
+  "word-log": {
+    "text": "Log.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "29bed0ba256e"
+  },
+  "word-fox": {
+    "text": "Fox.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "93c87d65c38a"
+  },
+  "word-box": {
+    "text": "Box.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "46c14a9bdae2"
+  },
+  "word-moon": {
+    "text": "Moon.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9593b51399b0"
+  },
+  "word-spoon": {
+    "text": "Spoon.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "dab2c633bb58"
+  },
+  "word-key": {
+    "text": "Key.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "6ce3aece29f1"
+  },
+  "word-bee": {
+    "text": "Bee.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "eb7bafcf72f3"
+  },
+  "word-tree": {
+    "text": "Tree.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "430f421c4022"
+  },
+  "word-star": {
+    "text": "Star.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "4b9bb47b5a44"
+  },
+  "word-car": {
+    "text": "Car.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "3eb11b508e55"
+  },
+  "word-duck": {
+    "text": "Duck.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "df26ea1ab005"
+  },
+  "word-truck": {
+    "text": "Truck.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "91f4a65d8b81"
+  },
+  "word-bell": {
+    "text": "Bell.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "68b0c18093b8"
+  },
+  "word-shell": {
+    "text": "Shell.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "a8657c6589dd"
+  },
+  "word-nose": {
+    "text": "Nose.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "28f07daeac18"
+  },
+  "word-rose": {
+    "text": "Rose.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "136d1de2368e"
+  },
+  "word-goat": {
+    "text": "Goat.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "690828713c6d"
+  },
+  "word-boat": {
+    "text": "Boat.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "e928e870d852"
+  },
+  "word-coat": {
+    "text": "Coat.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "7faaee843af7"
+  },
+  "word-bear": {
+    "text": "Bear.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "eefb2576d896"
+  },
+  "word-pear": {
+    "text": "Pear.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "d4306ea0d13a"
+  },
+  "word-chair": {
+    "text": "Chair.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "5e0a9c01be70"
+  },
+  "word-mouse": {
+    "text": "Mouse.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9e02c10f05d6"
+  },
+  "word-house": {
+    "text": "House.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9062d207ae7b"
+  },
+  "word-snake": {
+    "text": "Snake.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "0d3280fb1b93"
+  },
+  "word-cake": {
+    "text": "Cake.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "d72ce452e8fd"
+  },
+  "word-sock": {
+    "text": "Sock.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "f215c7ec4b5f"
+  },
+  "word-clock": {
+    "text": "Clock.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "efd99fe332f3"
+  },
+  "word-rock": {
+    "text": "Rock.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "2e7481f103fd"
+  },
+  "word-cow": {
+    "text": "Cow.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "7294cf4aa1ee"
+  },
+  "word-cup": {
+    "text": "Cup.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "a280cde85200"
+  },
+  "word-bed": {
+    "text": "Bed.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "de9a94b40451"
+  },
+  "word-bug": {
+    "text": "Bug.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "bcc8e1fe0bd4"
+  },
+  "word-bus": {
+    "text": "Bus.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "e1b2e6644284"
+  },
+  "word-hen": {
+    "text": "Hen.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "fbaaffe7f800"
+  },
+  "word-kite": {
+    "text": "Kite.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "2f78b0aac0ab"
+  },
+  "word-sun": {
+    "text": "Sun.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "841c483b56ff"
+  },
+  "word-tent": {
+    "text": "Tent.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "b091bfbaf810"
+  },
+  "word-nest": {
+    "text": "Nest.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "66a4864dae17"
+  },
+  "word-pig": {
+    "text": "Pig.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "285111cf0be2"
+  },
+  "word-fish": {
+    "text": "Fish.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "0ed4e9a9c2a8"
+  },
+  "word-lion": {
+    "text": "Lion.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "73ee96f88231"
+  },
+  "word-leaf": {
+    "text": "Leaf.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "6eb2f1d4b34a"
+  },
+  "word-rabbit": {
+    "text": "Rabbit.",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "5db710381aa6"
+  },
+  "ask-cat": {
+    "text": "What rhymes with cat?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "aa1e56069e99"
+  },
+  "ask-hat": {
+    "text": "What rhymes with hat?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "60e39c4e89ed"
+  },
+  "ask-bat": {
+    "text": "What rhymes with bat?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "917cdbd30268"
+  },
+  "ask-dog": {
+    "text": "What rhymes with dog?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "5f68389d45ca"
+  },
+  "ask-frog": {
+    "text": "What rhymes with frog?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "4ef9068b5ad6"
+  },
+  "ask-log": {
+    "text": "What rhymes with log?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "58c0af299001"
+  },
+  "ask-fox": {
+    "text": "What rhymes with fox?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "a5cf27bf54d2"
+  },
+  "ask-box": {
+    "text": "What rhymes with box?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "c64a44be8f3e"
+  },
+  "ask-moon": {
+    "text": "What rhymes with moon?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "7772fa0d55b9"
+  },
+  "ask-spoon": {
+    "text": "What rhymes with spoon?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "4f6119bfd839"
+  },
+  "ask-key": {
+    "text": "What rhymes with key?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "c057b93223d1"
+  },
+  "ask-bee": {
+    "text": "What rhymes with bee?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "6b9f393ba59e"
+  },
+  "ask-tree": {
+    "text": "What rhymes with tree?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "1094baf924f7"
+  },
+  "ask-star": {
+    "text": "What rhymes with star?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "dfb1500d8615"
+  },
+  "ask-car": {
+    "text": "What rhymes with car?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "bf7cfa60e8a0"
+  },
+  "ask-duck": {
+    "text": "What rhymes with duck?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "f4a0b1af3605"
+  },
+  "ask-truck": {
+    "text": "What rhymes with truck?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "2b3a1d707ff6"
+  },
+  "ask-bell": {
+    "text": "What rhymes with bell?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "37304b9f3ce7"
+  },
+  "ask-shell": {
+    "text": "What rhymes with shell?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "50269e4ed6c5"
+  },
+  "ask-nose": {
+    "text": "What rhymes with nose?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "dea1946d7e1e"
+  },
+  "ask-rose": {
+    "text": "What rhymes with rose?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "f499161531cb"
+  },
+  "ask-goat": {
+    "text": "What rhymes with goat?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "eeabee18dd31"
+  },
+  "ask-boat": {
+    "text": "What rhymes with boat?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "35ba4a9a2aa1"
+  },
+  "ask-coat": {
+    "text": "What rhymes with coat?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "f75c6b4d00f5"
+  },
+  "ask-bear": {
+    "text": "What rhymes with bear?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "0ce42d009c92"
+  },
+  "ask-pear": {
+    "text": "What rhymes with pear?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "6c8427e21404"
+  },
+  "ask-chair": {
+    "text": "What rhymes with chair?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "4cef4fbd0afe"
+  },
+  "ask-mouse": {
+    "text": "What rhymes with mouse?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "30371adfe6c2"
+  },
+  "ask-house": {
+    "text": "What rhymes with house?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "0029aa02dc50"
+  },
+  "ask-snake": {
+    "text": "What rhymes with snake?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "aee5433ecf08"
+  },
+  "ask-cake": {
+    "text": "What rhymes with cake?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "630bf58f6b5f"
+  },
+  "ask-sock": {
+    "text": "What rhymes with sock?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "43de12ad06b9"
+  },
+  "ask-clock": {
+    "text": "What rhymes with clock?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "23ceec6b9002"
+  },
+  "ask-rock": {
+    "text": "What rhymes with rock?",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "8dcaa07b2bd3"
+  },
+  "yes-cat-hat": {
+    "text": "Yes! Cat, hat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "7ada2ae75a5b"
+  },
+  "yes-cat-bat": {
+    "text": "Yes! Cat, bat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "11eb55668583"
+  },
+  "yes-hat-cat": {
+    "text": "Yes! Hat, cat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "ba6624a6ec07"
+  },
+  "yes-hat-bat": {
+    "text": "Yes! Hat, bat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "d717af4332c8"
+  },
+  "yes-bat-cat": {
+    "text": "Yes! Bat, cat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "3f28f4317ee3"
+  },
+  "yes-bat-hat": {
+    "text": "Yes! Bat, hat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "61076800d72b"
+  },
+  "yes-dog-frog": {
+    "text": "Yes! Dog, frog. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "8946a58ea057"
+  },
+  "yes-dog-log": {
+    "text": "Yes! Dog, log. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "5f64827d0427"
+  },
+  "yes-frog-dog": {
+    "text": "Yes! Frog, dog. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "66d6305fca19"
+  },
+  "yes-frog-log": {
+    "text": "Yes! Frog, log. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "3f11cb6b5b12"
+  },
+  "yes-log-dog": {
+    "text": "Yes! Log, dog. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "02331548739b"
+  },
+  "yes-log-frog": {
+    "text": "Yes! Log, frog. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "c6bfd44b28da"
+  },
+  "yes-fox-box": {
+    "text": "Yes! Fox, box. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "022c269d2d35"
+  },
+  "yes-box-fox": {
+    "text": "Yes! Box, fox. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "8c191b8bd09c"
+  },
+  "yes-moon-spoon": {
+    "text": "Yes! Moon, spoon. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9c51b78a7e36"
+  },
+  "yes-spoon-moon": {
+    "text": "Yes! Spoon, moon. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9f29aa6fa6d0"
+  },
+  "yes-key-bee": {
+    "text": "Yes! Key, bee. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "15d7c813ddff"
+  },
+  "yes-key-tree": {
+    "text": "Yes! Key, tree. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "44b6d1688236"
+  },
+  "yes-bee-key": {
+    "text": "Yes! Bee, key. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "be5ab8134ffe"
+  },
+  "yes-bee-tree": {
+    "text": "Yes! Bee, tree. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "fd306744df6a"
+  },
+  "yes-tree-key": {
+    "text": "Yes! Tree, key. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "11f098c54a19"
+  },
+  "yes-tree-bee": {
+    "text": "Yes! Tree, bee. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "31b9ac3a5df5"
+  },
+  "yes-star-car": {
+    "text": "Yes! Star, car. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "8cee235d9621"
+  },
+  "yes-car-star": {
+    "text": "Yes! Car, star. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9e2c49c9c1f6"
+  },
+  "yes-duck-truck": {
+    "text": "Yes! Duck, truck. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "6a21f162d964"
+  },
+  "yes-truck-duck": {
+    "text": "Yes! Truck, duck. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9ee6ff0e34ba"
+  },
+  "yes-bell-shell": {
+    "text": "Yes! Bell, shell. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "a166e98d02cf"
+  },
+  "yes-shell-bell": {
+    "text": "Yes! Shell, bell. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "981350ccde28"
+  },
+  "yes-nose-rose": {
+    "text": "Yes! Nose, rose. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "53d65e4671f5"
+  },
+  "yes-rose-nose": {
+    "text": "Yes! Rose, nose. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "ff1e6e891352"
+  },
+  "yes-goat-boat": {
+    "text": "Yes! Goat, boat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "617a3e7d8301"
+  },
+  "yes-goat-coat": {
+    "text": "Yes! Goat, coat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "41216732a8ed"
+  },
+  "yes-boat-goat": {
+    "text": "Yes! Boat, goat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9762a00185b7"
+  },
+  "yes-boat-coat": {
+    "text": "Yes! Boat, coat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "5e41063dfc7c"
+  },
+  "yes-coat-goat": {
+    "text": "Yes! Coat, goat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "e9308f0ed10b"
+  },
+  "yes-coat-boat": {
+    "text": "Yes! Coat, boat. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "628e82d6172c"
+  },
+  "yes-bear-pear": {
+    "text": "Yes! Bear, pear. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "b7ac6f1c95ae"
+  },
+  "yes-bear-chair": {
+    "text": "Yes! Bear, chair. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "a684eca1850d"
+  },
+  "yes-pear-bear": {
+    "text": "Yes! Pear, bear. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9b8345bcdc80"
+  },
+  "yes-pear-chair": {
+    "text": "Yes! Pear, chair. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "790af4d9d609"
+  },
+  "yes-chair-bear": {
+    "text": "Yes! Chair, bear. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "da22547c4c60"
+  },
+  "yes-chair-pear": {
+    "text": "Yes! Chair, pear. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "094c7099ba1c"
+  },
+  "yes-mouse-house": {
+    "text": "Yes! Mouse, house. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "d8cf59f8510e"
+  },
+  "yes-house-mouse": {
+    "text": "Yes! House, mouse. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "362c3a5fca07"
+  },
+  "yes-snake-cake": {
+    "text": "Yes! Snake, cake. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "9ec26525c337"
+  },
+  "yes-cake-snake": {
+    "text": "Yes! Cake, snake. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "4f780e08b468"
+  },
+  "yes-sock-clock": {
+    "text": "Yes! Sock, clock. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "13969c18e33e"
+  },
+  "yes-sock-rock": {
+    "text": "Yes! Sock, rock. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "27d5d6324fec"
+  },
+  "yes-clock-sock": {
+    "text": "Yes! Clock, sock. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "7f0889a665f6"
+  },
+  "yes-clock-rock": {
+    "text": "Yes! Clock, rock. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "5ab53b43579b"
+  },
+  "yes-rock-sock": {
+    "text": "Yes! Rock, sock. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "736221360050"
+  },
+  "yes-rock-clock": {
+    "text": "Yes! Rock, clock. They rhyme!",
+    "voice": "af_alloy",
+    "speed": 1.1,
+    "hash": "7463ba7fe25d"
   }
 }
