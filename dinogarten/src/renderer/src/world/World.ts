@@ -92,6 +92,8 @@ interface Neighbour {
   head: THREE.Object3D | null
   /** True once it has met the player, until he walks well away. Stops a finished meeting starting again at once. */
   greeted: boolean
+  /** Where the player stood when a swimmer or flier met him, so it can greet him again once he has moved well off. */
+  greetedAt: THREE.Vector3 | null
   homeYaw: number
   turns: boolean
   /** True for an animal that moves itself around; the world then leaves its position and heading alone. */
@@ -144,6 +146,8 @@ export class World {
   private meeting: Neighbour | null = null
   private visits = 0
   private secondsStanding = 0
+  /** True while the player is not walking. Fliers only come down to hover when he stands still. */
+  private standingStill = false
   /** While this is in the future the player is jumping for joy, and is left to finish. */
   private cheeringUntil = 0
   /** 0 while the camera follows the player, 1 while it frames a meeting. It eases between the two. */
@@ -251,18 +255,51 @@ export class World {
   }
 
   /**
-   * Test hook: stands the player just beside a land animal so the ordinary meeting starts by itself.
-   * Swimmers and fliers are not handled yet: they have no reach and are not met by standing beside them.
-   * Returns false when there is no such animal or it cannot be met this way.
+   * Test hook: puts the player where the animal can be met, so the ordinary meeting starts by itself.
+   * A land animal: just beside it. A swimmer: under water inside its sea. A flier: on dry ground under its sky.
+   * Returns false only when there is no such animal.
    */
   private meetForTest(id: string): boolean {
     const neighbour = this.neighbours.find((n) => n.id === id)
-    if (!neighbour || !this.player || neighbour.reach <= 0) return false
+    if (!neighbour || !this.player) return false
     if (this.meeting) this.endMeeting()
     this.stopWalking()
+    const player = this.player.root.position
     const spot = neighbour.dino.root.position
-    this.player.root.position.set(spot.x, 0, spot.z + neighbour.reach * 0.85)
+    if (neighbour.roams) {
+      const spec = neighbour.definition.swims ?? neighbour.definition.flies
+      const [centreX, centreZ] = spec?.around ?? [spot.x, spot.z]
+      const swims = Boolean(neighbour.definition.swims)
+      // A swimmer is met in deep water; a flier from dry ground or the shallows, with his head well out of the water.
+      const fits = (x: number, z: number): boolean => {
+        const floor = groundHeight(x, z)
+        const suits = swims ? waterLevel(0) - floor > SWIMMING_DEPTH + 1.5 : floor > -1
+        return suits && this.obstacles.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + PLAYER_RADIUS + 1.5)
+      }
+      // Every spot on a grid inside the animal's patch, best first.
+      const reachX = (spec?.width ?? 0) + 3
+      const reachZ = (spec?.length ?? 0) + 3
+      const spots: Array<[number, number]> = []
+      for (let gx = -reachX; gx <= reachX; gx += 2) {
+        for (let gz = -reachZ; gz <= reachZ; gz += 2) {
+          if ((gx / reachX) ** 2 + (gz / reachZ) ** 2 < 1) spots.push([centreX + gx, centreZ + gz])
+        }
+      }
+      // A swimmer must not be put on top of: aim for a spot a good way off, so it has to swim over. A flier just takes the nearest.
+      const score = (p: [number, number]): number => {
+        const away = Math.hypot(p[0] - spot.x, p[1] - spot.z)
+        return swims ? Math.abs(away - 13) : away
+      }
+      spots.sort((p, q) => score(p) - score(q))
+      const [x, z] = spots.find(([sx, sz]) => fits(sx, sz)) ?? [centreX, centreZ]
+      player.set(x, swims ? groundHeight(x, z) + 0.6 : groundHeight(x, z), z)
+      if (swims) this.swimming = 1
+    } else {
+      if (neighbour.reach <= 0) return false
+      player.set(spot.x, 0, spot.z + neighbour.reach * 0.85)
+    }
     neighbour.greeted = false
+    neighbour.greetedAt = null
     this.secondsStanding = 0
     return true
   }
@@ -312,10 +349,10 @@ export class World {
     others.forEach((dino, index) => {
       const { id, definition } = entries[index]!
       this.scene.add(dino.root)
-      const head = dino.root.getObjectByName('Head') ?? null
+      const head = dino.root.getObjectByName('Head') ?? dino.root.getObjectByName('head') ?? null
       if (definition.swims || definition.flies) {
         // A swimmer or a flier places and steers itself, and is never in the way.
-        this.neighbours.push({ id, definition, dino, head, greeted: false, homeYaw: 0, turns: false, roams: true, reach: 0 })
+        this.neighbours.push({ id, definition, dino, head, greeted: false, greetedAt: null, homeYaw: 0, turns: false, roams: true, reach: 0 })
         return
       }
       const [x, z] = definition.position
@@ -332,6 +369,7 @@ export class World {
         dino,
         head,
         greeted: false,
+        greetedAt: null,
         homeYaw,
         turns: definition.turnsToPlayer ?? true,
         roams: false,
@@ -510,11 +548,14 @@ export class World {
   private startMeeting(neighbour: Neighbour): void {
     this.meeting = neighbour
     neighbour.greeted = true
+    neighbour.greetedAt = this.player?.root.position.clone() ?? null
     const dino = neighbour.dino.root
     dino.updateMatrixWorld(true)
-    const face = neighbour.head
-      ? neighbour.head.getWorldPosition(new THREE.Vector3())
-      : dino.position.clone().setY(dino.position.y + neighbour.dino.height)
+    const face = neighbour.dino.face
+      ? dino.localToWorld(neighbour.dino.face.clone())
+      : neighbour.head
+        ? neighbour.head.getWorldPosition(new THREE.Vector3())
+        : dino.position.clone().setY(dino.position.y + neighbour.dino.height)
     this.faceInDino.copy(dino.worldToLocal(face))
     this.meetingSide = 0
     const { name, sayIt, eats, lesson } = neighbour.definition
@@ -563,7 +604,7 @@ export class World {
     }
     this.placeCamera(1 - Math.exp(-6 * deltaSeconds), deltaSeconds)
     if (this.player) {
-      this.seeThrough.update(this.camera.position, this.player.root.position, deltaSeconds, this.meeting?.dino.root)
+      this.seeThrough.update(this.camera.position, this.player.root.position, deltaSeconds, this.meeting?.dino.root, this.meeting?.dino.root.position)
     }
     this.tintForDepth(level, deltaSeconds)
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(timeMs / 160) * 0.15)
@@ -604,6 +645,7 @@ export class World {
     const wading = -groundHeight(position.x, position.z) > WADING_DEPTH
     const pace = this.swimming > 0.5 ? SWIMMING_SPEED : wading ? WADING_SPEED : 1
     const step = this.wantedStep(position, PLAYER_SPEED * pace * deltaSeconds)
+    this.standingStill = step === null
 
     // Fully underwater he swims: lifted just off the sea floor, leaning forward, bobbing gently.
     const floor = groundHeight(position.x, position.z)
@@ -625,14 +667,26 @@ export class World {
       let beside: Neighbour | null = null
       let nearest = Infinity
       for (const neighbour of this.neighbours) {
+        if (neighbour.roams) continue
         const away = Math.hypot(neighbour.dino.root.position.x - position.x, neighbour.dino.root.position.z - position.z)
         if (away > neighbour.reach || away >= nearest) continue
         beside = neighbour
         nearest = away
       }
+      // A swimmer or a flier has no spot of its own to stand beside: it comes to him, and counts once it has settled in front of him.
+      if (!beside) {
+        beside = this.neighbours.find((neighbour) => neighbour.roams && neighbour.dino.settled) ?? null
+      }
       if (beside) {
-        const dx = beside.dino.root.position.x - position.x
-        const dz = beside.dino.root.position.z - position.z
+        // Look at its face, which for a long swimmer is well away from its middle.
+        let looksAt = beside.dino.root.position
+        if (beside.dino.face) {
+          const face = beside.dino.root.localToWorld(beside.dino.face.clone())
+          // Right under its chin there is no direction to look in, so fall back to its middle.
+          if (Math.hypot(face.x - position.x, face.z - position.z) > 1.5) looksAt = face
+        }
+        const dx = looksAt.x - position.x
+        const dz = looksAt.z - position.z
         player.root.rotation.y = turnToward(player.root.rotation.y, Math.atan2(dx, dz), 6 * deltaSeconds)
         this.secondsStanding += deltaSeconds
         if (!this.paused && !this.meeting && !this.hunt && !beside.greeted && this.secondsStanding > 0.35) this.startMeeting(beside)
@@ -712,6 +766,13 @@ export class World {
       // A flock out on a hunt is moved by the hunt.
       if (this.hunt?.controls(dino)) continue
       if (roams) {
+        dino.attending = this.standingStill
+        // Once he has moved well away from where it met him, it can greet him again.
+        const at = neighbour.greetedAt
+        if (at && playerPosition && Math.hypot(playerPosition.x - at.x, playerPosition.z - at.z) > 4) {
+          neighbour.greeted = false
+          neighbour.greetedAt = null
+        }
         dino.update(deltaSeconds, playerPosition ?? null)
         continue
       }
@@ -803,7 +864,9 @@ export class World {
     // and the player is seen over his shoulder. Further back the further apart the two heads are,
     // and further still for a head high overhead, which has to fit between the name card at the
     // top of the screen and the lesson at the bottom.
-    const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2)
+    // A flier with a big wingspan needs room for its wings, or its head ends up behind the name card.
+    const wingRoom = neighbour.definition.flies ? neighbour.dino.radius * 2.6 : 0
+    const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2, wingRoom)
     this.meetingSpot
       .copy(middle)
       .addScaledVector(sideways, this.meetingSide * distance * 0.88)
@@ -811,7 +874,8 @@ export class World {
     this.meetingSpot.y = middle.y + 0.8 + span * 0.12
     // Aiming a little low puts the pair in the upper part of the screen, clear of the lesson below.
     this.meetingLook.copy(middle)
-    this.meetingLook.y -= distance * 0.06
+    // A flier's wings reach high, so it needs the room above; the pair is not lifted for it.
+    if (!neighbour.definition.flies) this.meetingLook.y -= distance * 0.06
   }
 }
 

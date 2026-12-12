@@ -151,7 +151,7 @@ const DESIGNS: Record<SeaReptileKind, Design> = {
     beat: 0.4,
     cruiseSpeed: 2.6,
     approachSpeed: 3.8,
-    greetingDistance: 6.5,
+    greetingDistance: 8.5,
     greetingHeight: 1.2,
     bands: 0,
     backColor: '#e39b4a',
@@ -232,6 +232,10 @@ export class SeaReptile implements Creature {
   readonly root = new THREE.Group()
   readonly radius: number
   readonly height: number
+  /** True while it hangs in front of the player, facing him, close enough to be met. */
+  settled = false
+  /** Its snout, so the camera frames the face and not the middle of a very long body. */
+  readonly face: THREE.Vector3
 
   private readonly design: Design
   private readonly bones: THREE.Bone[] = []
@@ -252,6 +256,8 @@ export class SeaReptile implements Creature {
     this.radius = length / 2
     this.height = look.height
     this.speed = design.cruiseSpeed
+    const snout = sliceAt(design.slices, 0.93)
+    this.face = new THREE.Vector3(0, snout.rise * length, (0.93 - design.pivot) * length)
     const back = new THREE.Color(look.colors?.['Back'] ?? design.backColor)
     const belly = new THREE.Color(look.colors?.['Belly'] ?? design.bellyColor)
     const zAt = (at: number): number => (at - design.pivot) * length
@@ -448,6 +454,7 @@ export class SeaReptile implements Creature {
     )
     let wantedSpeed = design.cruiseSpeed
     let facePlayer = false
+    this.settled = false
     if (playerPosition && playerPosition.y < -2) {
       const away = Math.hypot(position.x - playerPosition.x, position.z - playerPosition.z)
       const across = (playerPosition.x - centreX) / (width + 6)
@@ -477,6 +484,8 @@ export class SeaReptile implements Creature {
     const turnRate = facePlayer ? 1.6 : 0.85
     const turn = THREE.MathUtils.clamp(difference, -turnRate * deltaSeconds, turnRate * deltaSeconds)
     this.heading += turn
+    // Ready to be met once it hangs there nearly still, with its nose toward him.
+    this.settled = facePlayer && this.speed < 0.5 && Math.abs(difference) < 0.35
     this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * Math.min(1, 3 * deltaSeconds)
     this.speed += (wantedSpeed - this.speed) * Math.min(1, 1.5 * deltaSeconds)
 

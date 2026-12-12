@@ -26,6 +26,9 @@ const VISIT_SPEED = 4.6
 /** When it comes down to see the player, it circles at least this far out and this far above his feet. Bigger fliers keep further off. */
 const VISIT_RADIUS = 4.5
 const VISIT_HEIGHT = 2.2
+/** To be met it hovers this high above the player's feet, about at his head, and this far in front of him (more for a big flier). */
+const HOVER_HEIGHT = 1.5
+const HOVER_DISTANCE = 2.4
 
 /** Bones whose names start like this carry the wings and the head. Everything else is the body. */
 const WING_BONES = ['arm_', 'hand', 'finger']
@@ -35,6 +38,10 @@ export class Flier implements Creature {
   readonly root = new THREE.Group()
   readonly radius: number
   readonly height: number
+  /** The world sets this each frame: true while the player stands still. A flier only comes down to hover when he does. */
+  attending = false
+  /** True while it hovers in front of the player, facing him, ready to be met. */
+  settled = false
 
   private readonly mixer: THREE.AnimationMixer
   private readonly flap: THREE.AnimationAction | null
@@ -187,6 +194,8 @@ export class Flier implements Creature {
     )
     let wantedSpeed = CRUISE_SPEED
     let visiting = false
+    let hoverSpot: THREE.Vector3 | null = null
+    this.settled = false
     // It visits him on land or wading, with his head out of the water, not once he has gone under.
     if (playerPosition && playerPosition.y > -3.3) {
       const across = (playerPosition.x - centreX) / (width + 4)
@@ -205,22 +214,51 @@ export class Flier implements Creature {
           overZ + Math.cos(angle) * orbit
         )
         wantedSpeed = VISIT_SPEED
+        if (this.attending) {
+          // He has stopped: come down and hover in front of him, on the side the camera looks from,
+          // so the two can face each other. It never lands: the model has no standing pose.
+          hoverSpot = new THREE.Vector3(
+            playerPosition.x,
+            Math.max(playerPosition.y, waterLevel(0)) + HOVER_HEIGHT + Math.sin(this.time * 2.1) * 0.12,
+            playerPosition.z - HOVER_DISTANCE - this.radius * 0.5
+          )
+          target.copy(hoverSpot)
+        }
       }
     }
 
     // Turn toward the target, but only so fast, so it sweeps round in curves.
-    const wantedHeading = Math.atan2(target.x - position.x, target.z - position.z)
+    // Once close to its hovering spot it turns to face the player instead of where it is going.
+    const hoverDistance = hoverSpot ? Math.hypot(hoverSpot.x - position.x, hoverSpot.z - position.z) : 0
+    const facing = hoverSpot && playerPosition && hoverDistance < 2.5 ? playerPosition : target
+    const wantedHeading = Math.atan2(facing.x - position.x, facing.z - position.z)
     const difference = Math.atan2(Math.sin(wantedHeading - this.heading), Math.cos(wantedHeading - this.heading))
     const turnRate = visiting ? 2.2 : 1.3
+    const hoverFacing = hoverSpot !== null && hoverDistance < 2.5
     const turn = THREE.MathUtils.clamp(difference, -turnRate * deltaSeconds, turnRate * deltaSeconds)
     this.heading += turn
     this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * Math.min(1, 3 * deltaSeconds)
-    this.speed += (wantedSpeed - this.speed) * Math.min(1, 1.2 * deltaSeconds)
-    position.x += Math.sin(this.heading) * this.speed * deltaSeconds
-    position.z += Math.cos(this.heading) * this.speed * deltaSeconds
+    if (hoverSpot) {
+      // Slide to the spot (slowing as it nears) rather than fly at it, so it can hang in place, flapping.
+      const toX = hoverSpot.x - position.x
+      const toZ = hoverSpot.z - position.z
+      const slideSpeed = Math.min(VISIT_SPEED, hoverDistance * 1.3)
+      this.speed += (slideSpeed - this.speed) * Math.min(1, 2 * deltaSeconds)
+      const step = Math.min(this.speed * deltaSeconds, hoverDistance)
+      if (hoverDistance > 0.001) {
+        position.x += (toX / hoverDistance) * step
+        position.z += (toZ / hoverDistance) * step
+      }
+    } else {
+      this.speed += (wantedSpeed - this.speed) * Math.min(1, 1.2 * deltaSeconds)
+      position.x += Math.sin(this.heading) * this.speed * deltaSeconds
+      position.z += Math.cos(this.heading) * this.speed * deltaSeconds
+    }
     const climb = THREE.MathUtils.clamp(target.y - position.y, -3.5, 3.5) * Math.min(1, 0.9 * deltaSeconds)
-    position.y = Math.max(position.y + climb, floorUnder + this.height + 1)
+    // Hovering at his head it may sit lower than it cruises, but still clear of the ground.
+    position.y = Math.max(position.y + climb, floorUnder + this.height * (hoverSpot ? 0.6 : 1) + (hoverSpot ? 0.3 : 1))
     const climbRate = climb / Math.max(deltaSeconds, 0.001)
+    this.settled = hoverSpot !== null && hoverDistance < 0.7 && Math.abs(difference) < 0.3 && hoverFacing
 
     // Nose follows the climb, and it banks into its turns.
     this.root.rotation.set(
@@ -231,7 +269,7 @@ export class Flier implements Creature {
 
     // A few seconds of flapping, then a few of gliding. Climbing always takes flapping.
     if (this.time > this.flapUntil + 3.2) this.flapUntil = this.time + 2.6 + Math.random() * 2
-    const wantsToFlap = this.time < this.flapUntil || climbRate > 0.6 ? 1 : 0
+    const wantsToFlap = this.time < this.flapUntil || climbRate > 0.6 || hoverSpot !== null ? 1 : 0
     this.flapping += (wantsToFlap - this.flapping) * Math.min(1, 2.5 * deltaSeconds)
     this.flap?.setEffectiveWeight(this.flapping)
     this.glide?.setEffectiveWeight(1 - this.flapping)

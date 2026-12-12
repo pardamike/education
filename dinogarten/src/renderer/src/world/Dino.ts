@@ -62,6 +62,12 @@ export interface Creature {
   readonly radius: number
   /** How tall it is, in world units. */
   readonly height: number
+  /** Only for animals that come to the player themselves (swimmers and fliers): the world sets this each frame, true while he stands still. */
+  attending?: boolean
+  /** Only for those same animals: true once it has come to a stop in front of the player, ready to be met. */
+  readonly settled?: boolean
+  /** Only for animals with no head bone: where the face is, measured from the animal, for the camera to frame. */
+  readonly face?: THREE.Vector3
   /** `playerPosition` lets an animal that moves about react to where the player is. */
   update(deltaSeconds: number, playerPosition?: THREE.Vector3 | null): void
 }
