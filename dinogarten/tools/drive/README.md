@@ -14,6 +14,7 @@ Install once: `pnpm install` inside `tools/drive`.
 
 ## Options
 
+`--keep` (do not empty the save folder first: use it on a second run to check what the first one saved),
 `--data <name>`, `--player Pip --level 3 --turns triceratops=2,stegosaurus=3 --won` (seeds a save and
 picks that player; with no `--player` the game starts empty and shows the name picker).
 

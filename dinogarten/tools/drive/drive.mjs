@@ -18,6 +18,7 @@ const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === "--won") options.won = true;
+  else if (arg === "--keep") options.keep = true;
   else if (arg.startsWith("--")) options[arg.slice(2)] = args[++i];
   else steps.push(arg);
 }
@@ -34,11 +35,12 @@ if (!existsSync(mainFile)) {
   process.exit(2);
 }
 
-// Seed: a fresh folder every run, with one made-up player if asked.
-rmSync(dataDir, { recursive: true, force: true });
+// Seed: a fresh folder every run, with one made-up player if asked. --keep leaves the folder as the
+// last run left it, to check that something was saved (the same --player is picked again).
+if (!options.keep) rmSync(dataDir, { recursive: true, force: true });
 mkdirSync(dataDir, { recursive: true });
 mkdirSync(shotsDir, { recursive: true });
-if (options.player) {
+if (options.player && !options.keep) {
   const turns = {};
   for (const pair of (options.turns ?? "").split(",").filter(Boolean)) {
     const [id, count] = pair.split("=");
