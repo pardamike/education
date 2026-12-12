@@ -1,6 +1,6 @@
 # The cast
 
-Every animal the game plans to include, who it is, and where its 3D model comes from. Lessons are handed out to these characters over time; there are more lessons planned than animals, so several will teach more than one.
+Every animal the game plans to include, who it is, and where its 3D model comes from. Every animal except the player gives one lesson (sixteen lessons in all; see [Lessons](#lessons)).
 
 Each one tells the player three things about itself before its lesson: its name, how to say it, and what it eats.
 
@@ -11,53 +11,71 @@ Each one tells the player three things about itself before its lesson: its name,
 
 ## Land dinosaurs
 
-| Animal | Say it | Eats | Character and home | Model | Status |
-| --- | --- | --- | --- | --- | --- |
-| Tyrannosaurus rex | tie-RAN-uh-SORE-us rex | meat | The player: a toddler T. rex | Quaternius T-Rex | In the game |
-| Triceratops | try-SAIR-uh-tops | plants | Meadow | Quaternius Triceratops | In the game |
-| Stegosaurus | STEG-uh-SORE-us | plants | Meadow, to the north | Quaternius Stegosaurus | In the game |
-| Apatosaurus | uh-PAT-uh-SORE-us | plants | By the pond. Too big to turn round, so it stands still | Quaternius Apatosaurus | In the game |
-| Parasaurolophus | pair-uh-sore-OL-uh-fus | plants | Meadow, east side | Quaternius Parasaurolophus | In the game |
-| Velociraptor | veh-LOSS-ih-RAP-tor | meat | Meadow, west side. About the size of a turkey | Quaternius Velociraptor | In the game |
-| Brachiosaurus | BRAK-ee-uh-SORE-us | plants | The tallest animal in the meadow, at its west edge. Too big to turn round, so it stands still | Apatosaurus, reshaped: body tipped back, longer front legs, neck held high | In the game |
-| Giganotosaurus | jy-GAN-toe-SORE-us | meat | The biggest meat-eater. East side of the meadow | T-Rex, reshaped: longer head and arms, with a ridge of spines added down the neck and back | In the game |
-| Allosaurus | AL-uh-SORE-us | meat | West side of the meadow, by the trees | T-Rex, reshaped: slimmer, longer arms, with brow horns added | In the game |
-| Spinosaurus | SPY-nuh-SORE-us | fish | Old and cranky. Lives in a rocky inlet on the beach | T-Rex, reshaped: long snout, bigger arms, longer teeth, slimmed body, angry brows, with a sail added along the back | In the game |
-| Dilophosaurus | dy-LOH-fuh-SORE-us | meat | South side of the meadow | Velociraptor, with a bigger head and twin head crests added | In the game |
-| Ankylosaurus | an-KY-luh-SORE-us | plants | Middle of the meadow | Stegosaurus, stretched wide and low, its plates shrunk to flat armour, with studs, side spikes, head horns and a tail club added | In the game |
-| Microraptor | MY-kroh-RAP-tor | meat | A flock of seven by the trees on the east side. Crow-sized, with four wings and blue-black feathers | Velociraptor, tiny, with wing feathers and a tail fan added | In the game |
+| Animal | Say it | Eats | Character and home | Lesson | Model | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tyrannosaurus rex | tie-RAN-uh-SORE-us rex | meat | The player: a toddler T. rex | None (the player) | Quaternius T-Rex | In the game |
+| Triceratops | try-SAIR-uh-tops | plants | Meadow | Find the letter | Quaternius Triceratops | In the game |
+| Stegosaurus | STEG-uh-SORE-us | plants | Meadow, to the north | Find the number | Quaternius Stegosaurus | In the game |
+| Apatosaurus | uh-PAT-uh-SORE-us | plants | By the pond. Too big to turn round, so it stands still | What comes next? | Quaternius Apatosaurus | In the game |
+| Parasaurolophus | pair-uh-sore-OL-uh-fus | plants | Meadow, east side | Count the eggs | Quaternius Parasaurolophus | In the game |
+| Velociraptor | veh-LOSS-ih-RAP-tor | meat | Meadow, west side. About the size of a turkey | Find the key | Quaternius Velociraptor | In the game |
+| Brachiosaurus | BRAK-ee-uh-SORE-us | plants | The tallest animal in the meadow, at its west edge. Too big to turn round, so it stands still | Letter sounds | Apatosaurus, reshaped: body tipped back, longer front legs, neck held high | In the game |
+| Giganotosaurus | jy-GAN-toe-SORE-us | meat | The biggest meat-eater. East side of the meadow | Bigger or smaller? | T-Rex, reshaped: longer head and arms, with a ridge of spines added down the neck and back | In the game |
+| Allosaurus | AL-uh-SORE-us | meat | West side of the meadow, by the trees | First sounds | T-Rex, reshaped: slimmer, longer arms, with brow horns added | In the game |
+| Spinosaurus | SPY-nuh-SORE-us | fish | Old and cranky. Lives in a rocky inlet on the beach | How many now? | T-Rex, reshaped: long snout, bigger arms, longer teeth, slimmed body, angry brows, with a sail added along the back | In the game |
+| Dilophosaurus | dy-LOH-fuh-SORE-us | meat | South side of the meadow | Type it | Velociraptor, with a bigger head and twin head crests added | In the game |
+| Ankylosaurus | an-KY-luh-SORE-us | plants | Middle of the meadow | What comes next in the pattern? | Stegosaurus, stretched wide and low, its plates shrunk to flat armour, with studs, side spikes, head horns and a tail club added | In the game |
+| Microraptor | MY-kroh-RAP-tor | meat | A flock of seven by the trees on the east side. Crow-sized, with four wings and blue-black feathers | ABC hunt | Velociraptor, tiny, with wing feathers and a tail fan added | In the game |
 
 ## Not dinosaurs (and the game says so)
 
-| Animal | Say it | Eats | What it is | Character and home | Model | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| Quetzalcoatlus | KET-sul-koh-AT-lus | meat | Flying reptile, as tall as a giraffe | Glides over the sea. Comes down to circle the player when he wades out underneath | Converted from a public-domain pterosaur, with a longer neck | In the game |
-| Pterodactyl | TAIR-uh-DAK-til | fish | Flying reptile. Its full name is Pterodactylus | Circles over the beach. Comes down to circle the player when he walks underneath | Converted from a public-domain pterosaur | In the game |
-| Mosasaurus | MOH-zuh-SORE-us | fish | Sea reptile | A little scary: long jaws full of teeth. Patrols the east side of the deep water and swims over to look at the player | Built in code (`src/renderer/src/world/SeaReptile.ts`) | In the game |
-| Plesiosaurus | PLEE-zee-uh-SORE-us | fish | Sea reptile with a long neck and four flippers | Gentle and curious. Patrols the west side of the deep water and swims up close to the player | Built in code, in the same file | In the game |
+| Animal | Say it | Eats | What it is | Character and home | Lesson | Model | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Quetzalcoatlus | KET-sul-koh-AT-lus | meat | Flying reptile, as tall as a giraffe | Glides over the sea. When the player wades out and stops underneath, it comes down and hovers in front of him, flapping, to be met | Write your name | Converted from a public-domain pterosaur, with a longer neck | In the game |
+| Pterodactyl | TAIR-uh-DAK-til | fish | Flying reptile. Its full name is Pterodactylus | Circles over the beach. When the player stops underneath, it comes down and hovers in front of him, flapping, to be met | What rhymes? | Converted from a public-domain pterosaur | In the game |
+| Mosasaurus | MOH-zuh-SORE-us | fish | Sea reptile | A little scary: long jaws full of teeth. Patrols the east side of the deep water. When the player stops near it, it swims up and settles facing him, to be met | Two-letter sounds | Built in code (`src/renderer/src/world/SeaReptile.ts`) | In the game |
+| Plesiosaurus | PLEE-zee-uh-SORE-us | fish | Sea reptile with a long neck and four flippers | Gentle and curious. Patrols the west side of the deep water. When the player stops near it, it swims up and settles facing him, to be met | Pop the bubble | Built in code, in the same file | In the game |
 
 The game says the Giganotosaurus "jy-GAN-toe-SORE-us" (long i, as in "giant") because that is how the game's author says it. Published sources say it differently, with a hard G: [Wikipedia](https://en.wikipedia.org/wiki/Giganotosaurus) gives GIG-ə-NOH-tə-SOR-əs and the [Natural History Museum](https://www.nhm.ac.uk/discover/dino-directory/giganotosaurus.html) gives gig-an-OH-toe-SORE-us.
 
 ## Lessons
 
-| Game | Teacher | What the player does | Levels | Status |
-| --- | --- | --- | --- | --- |
-| Find the letter | Triceratops | Hears a letter and taps it among two others | T S A P M D, then all 26, then small letters matched to a big capital | In the game |
-| Find the number | Stegosaurus | Hears a number and taps it among two others | 0 to 5, 6 to 10, 11 to 20 | In the game |
-| Count the eggs | Parasaurolophus | Taps the eggs one by one to count them, then finds that number | 1 to 5 eggs, 6 to 10, 11 to 20 | In the game |
-| What comes next? | Apatosaurus | Sees the letters before a letter on small cards, with an empty card for the next one, and finds that letter among two others | B to G, H to P, Q to Z (never A, which has nothing before it) | In the game |
-| Find the key | Velociraptor | Hears a letter or number and presses it on the real keyboard, shown as a picture of one. A wrong key is named and asked again, and the right key glows after two | S A T P I N M D, then all 26 letters, then 0 to 9 | In the game |
-| Type it | Dilophosaurus | Types a whole word, or a number, letter by letter on the real keyboard. The word's picture is on a card, with a faint slot for each letter. A wrong key shakes and is asked again, and the right key glows after two | Eight three-letter words such as cat and dog, then eight more such as fox and bus, then the numbers 10 to 20 | In the game |
-| How many now? | Spinosaurus | Hears "I had five fish. I ate three." while the eaten fish fade to ghosts, or "Then I caught two more." while new fish pop in, then picks how many there are now. The fish that are left can be tapped to count them | Take away within 5, within 10, then adding up to 10 | In the game |
-| First sounds | Allosaurus | Sees the picture of a word and hears it, then picks the letter it starts with among two others. C and K are never offered together | Words starting with s a t p n m d, then words starting with g o c k e u r h b f l. Then three-letter words to sound out: the letter sounds play one by one while each letter lights up, and he picks the picture of the word out of three | In the game |
-| ABC hunt | Microraptors | Follows the flock to a hiding place, where a big letter with googly eyes peeks out from behind a tree or rock, and clicks it. The flock hops with joy, then runs on to the next. The player cannot walk during the hunt; the cross on the letter strip ends it early. After about 8 seconds the letter steps out and glows | A to E, F to J, K to O, P to T, then U to Z. Once every star is earned, a random level each time | In the game |
-| Letter sounds | Brachiosaurus | Hears "What letter makes this sound?" and then a recorded letter sound, and picks the letter among two others. Each tile shows the capital and small letter together, like Ss. C and K are never offered together. The speaker button plays the sound again | S A T P I N M D, then g o c k e u r h b f l, then all 26 letters | In the game |
+Sixteen lessons, one for each animal. Every lesson has exactly five levels, in each animal's `dino.json`, and game level N plays level N of every lesson. A visit is a round of three questions (the ABC hunt has one question for each hidden letter). Everything is spoken, because the player cannot read yet. A wrong answer is never punished: the animal asks again, and after two wrong answers the right one glows.
 
-The pictures on the Type it cards (a cat, a dog, a bus) are pictures on a card, not things in the dinosaurs' world. The same goes for the fish in How many now?
+| Game | Teacher | What the player does | Levels 1 to 5 |
+| --- | --- | --- | --- |
+| Find the letter | Triceratops | Hears a letter and taps it among two others | S A T P; S A T P I N M D; all 26 capitals; S A T P I N M D as small letters matched to a big capital; all 26 small letters matched to a big capital |
+| Find the number | Stegosaurus | Hears a number and taps it among two others | 1 to 3; 1 to 5; 0 to 10; 11 to 15; 11 to 20 |
+| Count the eggs | Parasaurolophus | Taps the eggs one by one to count them, then finds that number | 1 to 3 eggs; 2 to 5; 4 to 7; 6 to 10; 9 to 14 |
+| What comes next? | Apatosaurus | Sees the letters before a letter on small cards, with an empty card for the next one, and finds that letter among two others | The next letter is B to E; B to H; I to P; Q to Z; B to Z (never A, which has nothing before it) |
+| Find the key | Velociraptor | Hears a letter or number and presses it on the real keyboard, shown as a picture of one. A wrong key is named and asked again, and the right key glows after two | S A T P; S A T P I N M D; those and G O C K E U R H; all 26 letters; the digits 0 to 9 |
+| Type it | Dilophosaurus | Types a whole word, or a number, letter by letter on the real keyboard. The word's picture is on a card, with a faint slot for each letter. A wrong key shakes and is asked again, and the right key glows after two | Four words (cat, dog, sun, hat); eight three-letter words such as cat and bug; eight more such as fox and bus; all sixteen words; the numbers 10 to 20 |
+| How many now? | Spinosaurus | Hears "I had five fish. I ate three." while the eaten fish fade to ghosts, or "Then I caught two more." while new fish pop in, then picks how many there are now. The fish that are left can be tapped to count them | Take away within 3; take away within 5; add up to 5; take away within 10; add up to 10 |
+| First sounds | Allosaurus | Sees the picture of a word and hears it, then picks the letter it starts with among two others. C and K are never offered together. At the last two levels it sounds out a three-letter word instead: the letter sounds play one by one while each letter lights up, and he picks the picture of the word out of three | Words starting with s a t p; with s a t p n m d; with g o c k e u r h b f l; sounding out seven three-letter words; sounding out fourteen |
+| ABC hunt | Microraptors | Follows the flock to a hiding place, where a big letter with googly eyes peeks out from behind a tree or rock, and clicks it. The flock hops with joy, then runs on to the next. The player cannot walk during the hunt; the cross on the letter strip ends it early. After about 8 seconds the letter steps out and glows | A to E; F to J; K to O; P to T; U to Z |
+| Letter sounds | Brachiosaurus | Hears "What letter makes this sound?" and then a recorded letter sound, and picks the letter among two others. Each tile shows the capital and small letter together, like Ss. C and K are never offered together. The speaker button plays the sound again | S A T P; S A T P I N M D; G O C K E U R H; B F L J Q V W X Y Z; all 26 letters |
+| Bigger or smaller? | Giganotosaurus | Taps the one that is asked for. The tiles are all the same size; what is inside differs: one picture (an egg, a leaf, a rock, a bone, a shell, or at the size levels a volcano) in different sizes, or groups of a small picture | Which is bigger, of two very different sizes; which is smaller; the biggest or the smallest of three; which group has more, up to 5, when the counts are clearly different; which group has more or fewer, up to 10, when the counts are close |
+| What comes next in the pattern? | Ankylosaurus | Sees a row of armour plates in a pattern, with the last place empty, and taps the plate that comes next | Two colours, red blue red blue (AB); two shapes (AB); colours in AAB or ABB; three colours (ABC); colours and shapes together, in ABC or AABB |
+| What rhymes? | Pterodactyl | Sees and hears a word, hears each picture named in turn while it lights up, and taps the one that rhymes. After a right answer the two words are said together | Two pictures to pick from, with four easy rhyme families (cat, hat, bat; dog, frog, log; fox, box; moon, spoon); two pictures, with nine families; three pictures; three pictures, one of them starting with the same sound as the word; three pictures, with six new families such as goat, boat, coat and bear, pear, chair |
+| Two-letter sounds | Mosasaurus | Hears a recorded sound made by two letters and taps the pair, written small, among other letters or pairs. At the last level he taps the picture that starts with the sound, while each picture is named aloud | sh; ch; wh; sh, ch and wh together; which picture starts with the sound (sheep, ship, shell, shoe, chair, cheese, cherry, chick, whale, wheel) |
+| Pop the bubble | Plesiosaurus | Watches bubbles float up, each with a coloured shape inside, and pops the one that is asked for | Red, blue or yellow circles, 2 bubbles; six colours, 3 bubbles; orange circles, squares and triangles; six shapes (circle, square, triangle, star, heart, rectangle); colour and shape together, such as "the blue square" |
+| Write your name | Quetzalcoatlus | Types his own name on the real keyboard, a slot for each letter, and the animal says each letter. A wrong key shakes and is asked again. The letters A to Z of the saved name are used, and anything else in it is skipped | Every next key glows; the key glows after one wrong press; after two wrong presses; the name on the card is faint; the name is hidden until it is typed |
 
-Each game has three levels, and each visit is a round of three questions. The number ranges follow the US Common Core kindergarten standards and the sound order follows the UK "Letters and Sounds" programme: [Common Core kindergarten maths](https://ospi.k12.wa.us/sites/default/files/2022-12/mathstandards_kindergarten.pdf), [Letters and Sounds](https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf).
+The pictures on cards (a cat, a dog, a bus, a ship, a whale) are pictures on a card, not things in the dinosaurs' world, so they may show anything. The same goes for the fish in How many now?
 
-Every other land dinosaur introduces itself (its name, how to say it, what it eats) but has no lesson yet (the Giganotosaurus and the Ankylosaurus). The swimmers and the fliers introduce themselves too: a swimmer comes to him under water, and a flier comes down to hover in front of him.
+Each visit is a round of three questions. The number ranges follow the US Common Core kindergarten standards and the sound order follows the UK "Letters and Sounds" programme: [Common Core kindergarten maths](https://ospi.k12.wa.us/sites/default/files/2022-12/mathstandards_kindergarten.pdf), [Letters and Sounds](https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf).
+
+Every animal gives a lesson, the swimmers and the fliers too: a swimmer swims up to him under water and settles facing him, and a flier comes down and hovers in front of him, and then the meeting is the same as on land.
+
+## Levels, the scoreboard and winning
+
+The game has 5 levels. In each level the player visits all sixteen animals and finishes each one's lesson, which at level N is level N of that lesson, so the first level is very easy and each one after it is a small step harder. Each finished question is saved at once, so leaving in the middle and coming back carries on at the next one.
+
+Down the right edge of the screen is a scoreboard: a small picture of every animal, with a tick on each one whose lesson is finished at this level, and the level number beside a little volcano. Touching a picture says the animal's name. An animal that is finished says "You already finished my lesson!" and names the nearest animal that is not, whose picture then pulses on the scoreboard.
+
+When the last animal is finished, the animal says "You visited everyone! Look at the volcano!", and a volcano erupts and its smoke writes the next level ("Level 2" and so on) while the animal says it aloud. Every animal is then unfinished again, at the new level.
+
+Finishing level 5 wins the game. The volcanoes erupt in turn, sparks and falling leaves fill the air, the animals jump and the fliers circle overhead. Then a win screen stays up with two big buttons: play again (this player starts over at level 1) or change player. There is no free play after winning.
 
 **The eggs.** Every dinosaur hatched from an egg, but for most kinds no eggs have been found. None are known for Parasaurolophus itself, as far as we could find, so the game borrows from Hypacrosaurus, a close relative (both are duck-bills of the hollow-crested group, the lambeosaurines) whose nests, eggs and hatchlings were found in 1987. Its eggs were roughly spherical, about 24 by 18.5 cm, so the eggs in the lesson are drawn nearly round. Their cream colour and speckles are a guess. The egg lesson went to the Parasaurolophus and not the Stegosaurus for this reason: we could find no confirmed Stegosaurus eggs at all.
 
