@@ -51,7 +51,7 @@ export function Tiles<Choice extends string | number>({
         return (
           <button
             key={choice}
-            className={`tile tile-${place % 3} ${String(choice).length > 1 && !pictures ? 'long' : ''} ${pair(choice) ? 'pair' : ''} ${pictures ? 'picture' : ''} ${tries.stateOf(choice, isRight)}`}
+            className={`card-shell tile tile-${place % 3} ${String(choice).length > 1 && !pictures ? 'long' : ''} ${pair(choice) ? 'pair' : ''} ${pictures ? 'picture' : ''} ${tries.stateOf(choice, isRight)}`}
             data-choice={choice}
             data-right={isRight ? 'true' : undefined}
             disabled={waiting || tries.isOut(choice, isRight)}

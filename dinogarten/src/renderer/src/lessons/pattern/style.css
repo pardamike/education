@@ -36,9 +36,9 @@
 /* The empty place at the end: a dashed outline with a question mark. */
 .plate-gap {
   box-sizing: border-box;
-  border: 0.7vh dashed #f2994a;
+  border: 0.7vh dashed var(--orange);
   border-radius: 28%;
-  color: #f2994a;
+  color: var(--orange);
   font-size: calc(var(--plate) * 0.6);
   font-weight: 800;
   line-height: 1;

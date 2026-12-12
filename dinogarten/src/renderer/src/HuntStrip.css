@@ -13,8 +13,8 @@
   border-radius: 4vh;
   background: rgb(255 255 255 / 0.92);
   box-shadow: 0 0.7vh 0 rgb(0 0 0 / 0.12);
-  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
-  animation: pop-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  font-family: var(--font);
+  animation: var(--pop);
 }
 
 .hunt span {
@@ -32,7 +32,7 @@
 .hunt span.found {
   background: var(--tint);
   color: #ffffff;
-  animation: pop-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation: var(--pop);
 }
 
 .hunt-stop {

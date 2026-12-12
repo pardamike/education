@@ -8,15 +8,10 @@
   min-width: 19vh;
   box-sizing: border-box;
   padding: 2vh 2vh 2.4vh;
-  border: 1.1vh solid #3d9be9;
-  border-radius: 4.5vh;
-  background: #fff;
-  box-shadow: 0 1.3vh 0 rgb(0 0 0 / 0.16);
-  color: #3d9be9;
+  color: var(--blue);
   font-size: 12vh;
   font-weight: 800;
   line-height: 1;
-  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 
 /* The small letter beside the capital, the way it is printed in books. */

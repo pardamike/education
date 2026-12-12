@@ -13,10 +13,10 @@
   background: rgb(255 255 255 / 0.9);
   box-shadow: 0 0.7vh 0 rgb(0 0 0 / 0.12);
   cursor: pointer;
-  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font);
   font-size: 3vh;
   font-weight: 800;
-  color: #3b3b4d;
+  color: var(--ink);
   transition: transform 0.12s;
 }
 

@@ -20,13 +20,13 @@
   font-size: calc(var(--egg, 12vh) * 0.62);
   font-weight: 800;
   line-height: 1;
-  color: #3b3b4d;
+  color: var(--ink);
   transition:
     width 0.4s,
     height 0.4s,
     font-size 0.4s,
     transform 0.12s;
-  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation: var(--pop);
 }
 
 /* Two-digit numbers need a little less room. */

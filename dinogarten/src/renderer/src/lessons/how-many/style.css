@@ -8,11 +8,11 @@
   gap: 1vh;
   padding: 2.2vh 2.6vh;
   border: 0.7vh solid #7cc4ef;
-  border-radius: 4.5vh;
+  border-radius: var(--radius);
   /* Pale water, so the blue fish stand out against it. */
   background: linear-gradient(to bottom, #f6fcff, #d6eefc);
-  box-shadow: 0 1.3vh 0 rgb(0 0 0 / 0.16);
-  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  box-shadow: var(--shadow-card);
+  animation: var(--pop);
 }
 
 .fish {
@@ -24,7 +24,8 @@
     opacity 0.5s calc(var(--n, 0) * 0.5s),
     filter 0.5s calc(var(--n, 0) * 0.5s),
     transform 0.5s calc(var(--n, 0) * 0.5s);
-  animation: pop-in 0.45s calc(var(--i) * 0.08s) cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation: var(--pop);
+  animation-delay: calc(var(--i) * 0.08s);
 }
 
 .fish img {

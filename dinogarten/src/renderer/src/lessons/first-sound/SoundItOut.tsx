@@ -70,7 +70,7 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
     <div className="choices blend">
       <div className="blend-top">
         <SpeakerButton label="Hear the sounds again" disabled={locked} onClick={() => spell()} />
-        <div className="blend-card" data-word={word}>
+        <div className="card-shell blend-card" data-word={word}>
           {[...word].map((letter, place) => (
             <button
               key={place}

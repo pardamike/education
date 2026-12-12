@@ -129,7 +129,7 @@ function PairSound({ dinosaur, question, locked, onRight }: QuestionProps<PairQu
         return (
           <button
             key={choice}
-            className={`tile tile-${place % 3} ${pictures ? 'picture' : 'letters'} ${lit === choice ? 'lit' : ''} ${tries.stateOf(choice, isRight)}`}
+            className={`card-shell tile tile-${place % 3} ${pictures ? 'picture' : 'letters'} ${lit === choice ? 'lit' : ''} ${tries.stateOf(choice, isRight)}`}
             data-choice={choice}
             data-right={isRight ? 'true' : undefined}
             disabled={tries.isOut(choice, isRight)}

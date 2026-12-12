@@ -10,7 +10,8 @@
   border-radius: 3vh;
   background: rgb(255 255 255 / 0.55);
   box-shadow: 0 1vh 0 rgb(0 0 0 / 0.12);
-  animation: pop-in 0.45s 0.1s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation: var(--pop);
+  animation-delay: 0.1s;
 }
 
 .key-row {
@@ -27,7 +28,7 @@
   border-radius: 1.6vh;
   background: #fff;
   box-shadow: 0 0.7vh 0 rgb(0 0 0 / 0.2);
-  color: #3b3b4d;
+  color: var(--ink);
   font-size: 3.6vh;
   font-weight: 800;
   transition:
@@ -57,7 +58,7 @@
 }
 
 .key.key-right {
-  background: #5ecb6b;
+  background: var(--green);
   color: #fff;
   animation: bounce 0.7s both;
 }

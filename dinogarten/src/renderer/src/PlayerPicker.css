@@ -10,8 +10,8 @@
   gap: 2.5vh;
   background: rgb(169 222 250 / 0.6);
   backdrop-filter: blur(1vh);
-  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
-  color: #3b3b4d;
+  font-family: var(--font);
+  color: var(--ink);
   animation: rise 0.3s both;
 }
 
@@ -53,10 +53,10 @@
   box-sizing: border-box;
   width: 27vh;
   min-height: 34vh;
-  border-radius: 4.5vh;
+  border-radius: var(--radius);
   background: rgb(255 255 255 / 0.94);
   box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.13);
-  animation: pop-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation: var(--pop);
 }
 
 .player .egg {
@@ -173,7 +173,7 @@
 
 .picker .go {
   padding: 1.6vh 5vh;
-  background: #5ecb6b;
+  background: var(--green);
   font-size: 4vh;
   color: #fff;
 }
@@ -189,7 +189,7 @@
   align-items: center;
   gap: 2.6vh;
   padding: 3.5vh 5vh 4vh;
-  border-radius: 4.5vh;
+  border-radius: var(--radius);
   background: rgb(255 255 255 / 0.94);
   box-shadow: 0 1.2vh 0 rgb(0 0 0 / 0.13);
 }
@@ -209,7 +209,7 @@
 }
 
 .new-player input:focus {
-  border-color: #3d9be9;
+  border-color: var(--blue);
 }
 
 .colours {
@@ -235,6 +235,6 @@
 }
 
 .colour.chosen {
-  border-color: #3d9be9;
+  border-color: var(--blue);
   background: #eaf4fd;
 }

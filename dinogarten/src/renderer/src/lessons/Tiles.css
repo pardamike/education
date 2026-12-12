@@ -1,20 +1,16 @@
 /* ---- The big tiles every pick-one lesson uses: the bottom row of choices ---- */
 
 .tile {
+  --edge: currentcolor;
   position: relative;
   width: 22vh;
   height: 22vh;
-  border: 1.1vh solid currentcolor;
-  border-radius: 4.5vh;
-  background: #fff;
-  box-shadow: 0 1.3vh 0 rgb(0 0 0 / 0.16);
   font-size: 15vh;
   font-weight: 800;
   line-height: 1;
   transition:
     transform 0.12s,
     opacity 0.3s;
-  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 
 /* Two digits: a smaller number, so both fit on the tile. */
@@ -28,11 +24,11 @@
 }
 
 .tile-0 {
-  color: #3d9be9;
+  color: var(--blue);
 }
 
 .tile-1 {
-  color: #f2994a;
+  color: var(--orange);
   animation-delay: 0.08s;
 }
 
@@ -62,8 +58,8 @@
 }
 
 .tile.found {
-  border-color: #3fae52;
-  background: #5ecb6b;
+  border-color: var(--green-dark);
+  background: var(--green);
   color: #fff;
   animation: bounce 0.7s both;
 }

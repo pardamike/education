@@ -36,7 +36,7 @@ export function PickTile({
       <SpeakerButton disabled={locked} onClick={hearIt} />
       {question.prompt && <div className="prompt">{question.prompt}</div>}
       {picture && (
-        <div className="word-card" data-word={question.picture}>
+        <div className="card-shell word-card" data-word={question.picture}>
           <img className="word-picture" src={picture} alt="" draggable={false} />
         </div>
       )}
