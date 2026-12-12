@@ -39,14 +39,55 @@ voice and speed did not change, so it finishes in a fraction of a second.
 | `follow`, `thanks`, `seek-B`, `found-B`, ... | `abc-hunt`: "Let's go on an ABC hunt! Follow us!" and "Thank you! We found them all!", then for each letter any level hides "The letter B is hiding near here! Can you find it?" and "You found the letter B!" |
 | `A`, `B`, ..., `0`, `1`, ..., `9` | `type-it`: the name of each letter used by any word ("A!") and of each digit ("Seven!"), said as the key is typed |
 
-`{name}` and `{eats}` come from `dino.json`. The lines live in `buildLines` in `make.mjs`.
+| `finished` | every animal: "You already finished my lesson!" |
+| `visit-<id>` | every animal, one for each other animal: "Go and visit the Triceratops!" (the Microraptors are a flock: "Go and visit the Microraptors!"). A name is said as its own `name` clip says it, so `pronunciations.json` applies inside these lines too |
+| `everyone` | every animal: "You visited everyone! Look at the volcano!" |
+| `level-2` to `level-5` | every animal: "Level two!" and so on |
+| `won` | every animal: "You finished every level! You win!" |
+
+`{name}` and `{eats}` come from `dino.json`. The lines every animal gets live in `buildLines` in `make.mjs`;
+the lines of each kind of lesson live in `lessons/<type>.mjs` (next section).
+
+## Add a new kind of lesson
+
+Make one file, `tools/voices/lessons/<type>.mjs`, where `<type>` is the lesson's `type` in `dino.json`. Do not
+edit `make.mjs`: it loads the file whose name matches the lesson's `type`, and stops with a message naming the
+missing file if there is none. The file has one default export:
+
+    export default function lines({ lesson, dino, id, name, ipa, letters, numbers, NUMBERS, range, capital }) {
+      const lines = [];
+      lines.push(["ask", "What letter makes this sound?", 1]);
+      return lines;
+    }
+
+It returns an array of clips, each `[clip, text, speed, ipa?, nameInText?]`:
+
+- `clip` is the file name without `.ogg`. It must not clash with the clips every animal gets, nor with the others in the file.
+- `text` is exactly what is said.
+- `speed` is a multiplier on the animal's own speed in `dino.json` (use `1`).
+- `ipa` and `nameInText` are only for putting a dinosaur's name inside the text with hand-written sounds: pass the
+  `ipa` from `pronunciations.json` and, if the name in the text is not this animal's own, that name as `nameInText`.
+  The name must come last before punctuation.
+
+What the function is given:
+
+- `lesson`: the `lesson` object from `dino.json` (`lesson.type`, `lesson.levels`). Read every level, so every
+  question any level can ask has its clip. `dino`, `id` and `name` are the whole `dino.json`, the folder name and the animal's name.
+- `ipa`: this animal's hand-written sounds for its name, or `undefined`.
+- `letters`: every letter any level's `letters` holds, sorted and without repeats. `numbers`: every number any level's
+  `numbers` (or `eggs`) range covers, sorted.
+- `NUMBERS`: the numbers as words (`NUMBERS[5]` is `"five"`, up to twenty). `range(from, to)`: every whole number from `from` to `to`.
+  `capital(word)`: first letter in capitals.
+
+The file only builds the list. Making, skipping unchanged clips and writing `lines.json` stay in `make.mjs`.
+Then run `pnpm make <id>` for that animal.
 
 ## The letter sounds
 
 `pnpm sounds` is separate from `pnpm make`: the letter sounds are human recordings, not computer speech.
-It downloads 26 recordings (a to z, with Q taken from `qu.mp3`) from the Feed the Monster game, pinned to
+It downloads 29 recordings (a to z, with Q taken from `qu.mp3`, plus `sh`, `ch` and `wh`) from the Feed the Monster game, pinned to
 one commit (see [CREDITS.md](../../CREDITS.md)), and writes `content/sounds/<letter>.ogg` as mono Ogg Opus
-at the same settings as the spoken clips. Nothing is trimmed. One gain is applied to all 26, so the
+at the same settings as the spoken clips. Nothing is trimmed. One gain is applied to all of them (worked out from the 26 letters alone, so the pairs never change a letter's file), so the
 speaker's own balance between sounds is kept (a "t" stays quieter than an "a"): it makes the five vowels,
 on average, as loud as the spoken lines, and is lowered if any clip would peak above -1 dBFS. The one exception: a few sounds (f, s, z, h) were recorded far
 quieter than the rest, so a clip whose loudest moment is still below -24 dB is raised to that. It prints the
@@ -64,7 +105,7 @@ British voices (`bf_*`, `bm_*`), because the game is American English only.
 
 ## Change a line
 
-Edit `buildLines` in `make.mjs`, then run `pnpm make`.
+Edit `lessons/<type>.mjs` (or `buildLines` in `make.mjs` for a line every animal gets), then run `pnpm make`.
 
 ## Fix how a name is said
 

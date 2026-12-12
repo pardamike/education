@@ -20,6 +20,11 @@ const BASE = `https://raw.githubusercontent.com/curiouslearning/FeedTheMonsterJS
 // Phonics teaches Q as "qu", so its recording is the "qu" one.
 const FILES = Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((letter) => [letter, letter === "q" ? "qu" : letter]));
 
+// Pairs of letters that make one sound, from the same folder. They get the same treatment, but the shared
+// gain below is worked out from the 26 letters alone, so adding these never changes a letter's file.
+const PAIRS = ["sh", "ch", "wh"];
+for (const pair of PAIRS) FILES[pair] = pair;
+
 // The loudness of the game's spoken lines (see LOUD in make.mjs) and the highest a peak may go.
 const TARGET_LUFS = -18;
 const MAX_PEAK_DB = -1;
@@ -65,8 +70,9 @@ try {
   // Only the few clips below the quiet floor get more.
   const average = VOWELS.reduce((sum, v) => sum + loudness(sources[v]), 0) / VOWELS.length;
   const peaksBefore = Object.fromEntries(Object.entries(sources).map(([letter, path]) => [letter, peak(path)]));
+  const letterPeaks = Object.entries(peaksBefore).filter(([key]) => !PAIRS.includes(key)).map(([, db]) => db);
   const wanted = TARGET_LUFS - average;
-  const gain = Math.min(wanted, MAX_PEAK_DB - Math.max(...Object.values(peaksBefore)));
+  const gain = Math.min(wanted, MAX_PEAK_DB - Math.max(...letterPeaks));
   console.log(`vowels average ${average.toFixed(1)} LUFS; wanted gain ${wanted.toFixed(2)} dB; applied ${gain.toFixed(2)} dB`);
 
   for (const [letter, path] of Object.entries(sources)) {

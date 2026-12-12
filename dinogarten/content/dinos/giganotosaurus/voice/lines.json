@@ -18,5 +18,146 @@
     "voice": "am_fenrir",
     "speed": 0.9,
     "hash": "15390fdd7f74"
+  },
+  "finished": {
+    "text": "You already finished my lesson!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "64e830be52f9"
+  },
+  "visit-allosaurus": {
+    "text": "Go and visit the Allosaurus!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "644af92483f8"
+  },
+  "visit-ankylosaurus": {
+    "text": "Go and visit the Ankylosaurus!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "0ed2a57fe43c"
+  },
+  "visit-apatosaurus": {
+    "text": "Go and visit the Apatosaurus!",
+    "ipa": "əpˌætəsˈɔɹəs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "433bdba32123"
+  },
+  "visit-brachiosaurus": {
+    "text": "Go and visit the Brachiosaurus!",
+    "ipa": "bɹˌækiəsˈɔːɹəs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "e03b8d41e480"
+  },
+  "visit-dilophosaurus": {
+    "text": "Go and visit the Dilophosaurus!",
+    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "7c281fcf06b2"
+  },
+  "visit-microraptor": {
+    "text": "Go and visit the Microraptors!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "924bad1f6ff1"
+  },
+  "visit-mosasaurus": {
+    "text": "Go and visit the Mosasaurus!",
+    "ipa": "mˌoʊzəsˈɔːɹəs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "9d3360496231"
+  },
+  "visit-parasaurolophus": {
+    "text": "Go and visit the Parasaurolophus!",
+    "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "26ecf20a7112"
+  },
+  "visit-plesiosaurus": {
+    "text": "Go and visit the Plesiosaurus!",
+    "ipa": "plˌiːziəsˈɔːɹəs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "39eed7502842"
+  },
+  "visit-pterodactyl": {
+    "text": "Go and visit the Pterodactyl!",
+    "ipa": "tˌɛɹədˈæktɪl",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "455b6f2d2c40"
+  },
+  "visit-quetzalcoatlus": {
+    "text": "Go and visit the Quetzalcoatlus!",
+    "ipa": "kˌɛtsəlkoʊˈætləs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "e1d2f6eb444a"
+  },
+  "visit-spinosaurus": {
+    "text": "Go and visit the Spinosaurus!",
+    "ipa": "spˌaɪnəsˈɔɹəs",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "eabfee20b448"
+  },
+  "visit-stegosaurus": {
+    "text": "Go and visit the Stegosaurus!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "103d9d429c77"
+  },
+  "visit-triceratops": {
+    "text": "Go and visit the Triceratops!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "01bcff923504"
+  },
+  "visit-velociraptor": {
+    "text": "Go and visit the Velociraptor!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "e35117b3900d"
+  },
+  "everyone": {
+    "text": "You visited everyone! Look at the volcano!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "2cf758ff8209"
+  },
+  "level-2": {
+    "text": "Level two!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "e1a27c453623"
+  },
+  "level-3": {
+    "text": "Level three!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "a9f41ca82451"
+  },
+  "level-4": {
+    "text": "Level four!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "5105d6a11e49"
+  },
+  "level-5": {
+    "text": "Level five!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "84a599c3ede1"
+  },
+  "won": {
+    "text": "You finished every level! You win!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "8c582108c00d"
   }
 }
