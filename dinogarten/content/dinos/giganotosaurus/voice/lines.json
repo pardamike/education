@@ -159,5 +159,101 @@
     "voice": "am_fenrir",
     "speed": 0.9,
     "hash": "8c582108c00d"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "ea99125e930a"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "0fde11b1831e"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "f82b6bca476b"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "e0e157f7f0d4"
+  },
+  "ask-bigger": {
+    "text": "Which one is bigger?",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "669a3f7b3d13"
+  },
+  "yes-bigger": {
+    "text": "Yes! That one is bigger!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "6f859d4ca539"
+  },
+  "ask-smaller": {
+    "text": "Which one is smaller?",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "062e5d80aed4"
+  },
+  "yes-smaller": {
+    "text": "Yes! That one is smaller!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "752dd85a13e4"
+  },
+  "ask-biggest": {
+    "text": "Which one is the biggest?",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "50983cb1ad8c"
+  },
+  "yes-biggest": {
+    "text": "Yes! That one is the biggest!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "58ab819e6ada"
+  },
+  "ask-smallest": {
+    "text": "Which one is the smallest?",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "8739b7ca5c64"
+  },
+  "yes-smallest": {
+    "text": "Yes! That one is the smallest!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "1024246b3aec"
+  },
+  "ask-more": {
+    "text": "Which one has more?",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "359cd89be17a"
+  },
+  "yes-more": {
+    "text": "Yes! That one has more!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "114aad7d61b2"
+  },
+  "ask-fewer": {
+    "text": "Which one has fewer?",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "be6899004496"
+  },
+  "yes-fewer": {
+    "text": "Yes! That one has fewer!",
+    "voice": "am_fenrir",
+    "speed": 0.9,
+    "hash": "b7054451d80a"
   }
 }
