@@ -1,10 +1,8 @@
-import { say } from './voice'
-
 // Down the right edge: which animals still have a lesson to finish at this level. A round picture of
 // each animal that gives a lesson (drawn by the world itself), checked off once it is finished, and
 // pulsing when it is the animal to visit next. The level is shown above as a small volcano and a number,
-// because the player knows numbers but cannot read words. Tapping a picture says the animal's name, so
-// the player can find out who it is. Until the pictures are ready, each chip shows its first letter.
+// because the player knows numbers but cannot read words. Tapping a picture takes the player to that animal, which says its name, so
+// a child who cannot read can get anywhere, swimmers and fliers too. Until the pictures are ready, each chip shows its first letter.
 
 export function Scoreboard({
   animals,
@@ -12,7 +10,8 @@ export function Scoreboard({
   suggested,
   level,
   portraits,
-  canAsk
+  canAsk,
+  onVisit
 }: {
   /** The animals that give a lesson. */
   animals: Array<{ id: string; name: string }>
@@ -26,10 +25,12 @@ export function Scoreboard({
   portraits?: Record<string, string> | null
   /** Asked at each tap: false while something is being said that a name must not cut off (a meeting, a hunt, a celebration). */
   canAsk?: () => boolean
+  /** A tap that is not ignored: the player is taken to that animal (it says its name as he goes). */
+  onVisit: (id: string) => void
 }) {
   const ask = (id: string): void => {
     if (canAsk && !canAsk()) return
-    void say(id, 'name')
+    onVisit(id)
   }
   return (
     <div className="scoreboard">

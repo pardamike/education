@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { say } from '../../voice'
 import { answerWrong, useHere } from '../feedback'
 import { pictureOf } from '../pictures'
-import { between, pickNear, pickSome } from '../random'
+import { range, pickNear, pickSome } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
@@ -42,9 +42,9 @@ function fishQuestions(level: Level, count: number): FishQuestion[] {
   // Every sum the level allows, as [start, amount], so each question in a round is different.
   const sums: Array<[number, number]> = []
   if ('takeAway' in level) {
-    for (const start of between(2, level.takeAway)) for (const eaten of between(1, start - 1)) sums.push([start, eaten])
+    for (const start of range(2, level.takeAway)) for (const eaten of range(1, start - 1)) sums.push([start, eaten])
   } else {
-    for (const start of between(1, level.add - 1)) for (const caught of between(1, level.add - start)) sums.push([start, caught])
+    for (const start of range(1, level.add - 1)) for (const caught of range(1, level.add - start)) sums.push([start, caught])
   }
   return pickSome(sums, count).map(([start, amount]) => {
     const take = 'takeAway' in level

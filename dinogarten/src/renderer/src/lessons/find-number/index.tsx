@@ -1,5 +1,5 @@
 import { PickTile } from '../PickTile'
-import { between, pickSome } from '../random'
+import { range, pickSome } from '../random'
 import type { PickQuestion } from '../questions'
 import { defineLesson } from '../types'
 
@@ -16,7 +16,7 @@ export default defineLesson<Level, PickQuestion>({
   type: 'find-number',
   // Each question asks for a different number.
   questions(level, count) {
-    const numbers = between(...level.numbers)
+    const numbers = range(...level.numbers)
     return pickSome(numbers, count).map((number) => ({
       right: number,
       others: pickSome(

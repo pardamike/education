@@ -12,14 +12,13 @@
         "letters": "SATPINMD"
       },
       {
+        "letters": "SATPINMDGOCKEURH"
+      },
+      {
         "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
       },
       {
-        "letters": "SATPINMD",
-        "small": true
-      },
-      {
-        "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        "letters": "SATPINMDGOCKEURH",
         "small": true
       }
     ]

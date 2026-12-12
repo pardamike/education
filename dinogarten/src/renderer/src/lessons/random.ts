@@ -15,14 +15,14 @@ export function pickSome<T>(items: T[], count: number): T[] {
 }
 
 /** Every whole number from `from` to `to`, both included. */
-export function between(from: number, to: number): number[] {
+export function range(from: number, to: number): number[] {
   return Array.from({ length: to - from + 1 }, (_, i) => from + i)
 }
 
 /** Two numbers close to `right`, within 3 of it and inside `from` to `to`, so a wrong tile cannot be told by being far off. */
 export function pickNear(right: number, from: number, to: number): number[] {
   return pickSome(
-    between(Math.max(from, right - 3), Math.min(to, right + 3)).filter((other) => other !== right),
+    range(Math.max(from, right - 3), Math.min(to, right + 3)).filter((other) => other !== right),
     2
   )
 }

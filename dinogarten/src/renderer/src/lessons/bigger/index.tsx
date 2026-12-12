@@ -1,7 +1,7 @@
 import { say } from '../../voice'
 import { answerWrong, useAsk } from '../feedback'
 import { pictureOf } from '../pictures'
-import { between, pickSome, shuffled } from '../random'
+import { range, pickSome, shuffled } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
@@ -92,7 +92,7 @@ function countQuestion(level: Level, picture: string, ask: Ask): BiggerQuestion 
   const [least, most] = level.gap ?? [1, 1]
   // Every pair of counts that is far enough apart, and not too far.
   const pairs: Array<[number, number]> = []
-  for (const a of between(1, max)) {
+  for (const a of range(1, max)) {
     for (let b = a + least; b <= Math.min(max, a + most); b++) pairs.push([a, b])
   }
   const items = shuffled(pickSome(pairs, 1)[0]!).map((count) => ({ count }))
@@ -114,7 +114,7 @@ function Contents({ picture, item, layout }: { picture: string; item: Item; layo
   if (item.size !== undefined) {
     return <img className="bigger-single" src={src} alt="" draggable={false} style={{ width: `${item.size}vh`, height: `${item.size}vh` }} />
   }
-  const filled = layout === 'dice' ? DICE[item.count!]! : between(0, item.count! - 1)
+  const filled = layout === 'dice' ? DICE[item.count!]! : range(0, item.count! - 1)
   return (
     <div className={`bigger-group ${layout}`} data-count={item.count}>
       {Array.from({ length: layout === 'dice' ? 9 : 10 }, (_, cell) => (

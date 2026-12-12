@@ -3,6 +3,7 @@ import { HUNT, huntLetters, turnsNeeded } from './animals'
 import { Round } from './lessons/Round'
 import { TURNS } from './lessons/types'
 import { hush, say } from './voice'
+import type { PageLayout } from './world/CameraRig'
 import type { Meeting } from './world/World'
 
 // What appears on screen when the little T. rex walks up to a dinosaur. The first time a player meets
@@ -29,7 +30,8 @@ export function MeetingCard({
   onTurn,
   onSayNext,
   onHunt,
-  onQuestion
+  onQuestion,
+  onLayout
 }: {
   meeting: Meeting
   /** Who is playing, to remember which dinosaurs they have met, and what the lesson may call them. */
@@ -49,13 +51,15 @@ export function MeetingCard({
   onHunt: (letters: string) => void
   /** True while a question is on screen, false when it is over or the card goes away. */
   onQuestion: (showing: boolean) => void
+  /** Where the name card and the lesson sit on the screen (fractions of the window), for the camera to keep the faces clear of them. */
+  onLayout: (layout: PageLayout) => void
 }) {
   const [step, setStep] = useState<Step>('hello')
   // Goes up each time the speaker button is pressed, which starts the introduction again.
   const [replays, setReplays] = useState(0)
   // The hunt and the end of a lesson happen long after the render that started them, so they read the latest from here.
-  const latest = useRef({ level, turns, onHunt, onSayNext })
-  latest.current = { level, turns, onHunt, onSayNext }
+  const latest = useRef({ level, turns, onHunt, onSayNext, onLayout })
+  latest.current = { level, turns, onHunt, onSayNext, onLayout }
   const { lesson } = meeting
   const finished = lesson !== undefined && turns >= turnsNeeded(lesson, level)
   // Where this meeting's lesson starts: the turns saved when the meeting began. Turns done during it do not move it,
@@ -113,8 +117,38 @@ export function MeetingCard({
     onQuestion(questionUp)
     return () => onQuestion(false)
   }, [questionUp])
+
+  // The camera needs to know where the name card and the lesson are. They grow and move (the card pops in,
+  // a lesson is taller than another), and the window can be resized, so look every frame and tell the world
+  // only when something changed.
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let frame = 0
+    let last = ''
+    const look = (): void => {
+      const card = root.current?.querySelector('.card')?.getBoundingClientRect()
+      const lesson = root.current?.querySelector('.lesson')?.getBoundingClientRect()
+      const layout: PageLayout = {
+        cardLeft: card && card.width > 0 ? card.left / window.innerWidth : null,
+        cardBottom: card && card.width > 0 ? card.bottom / window.innerHeight : null,
+        lessonTop: lesson ? lesson.top / window.innerHeight : null
+      }
+      const key = JSON.stringify(layout)
+      if (key !== last) {
+        last = key
+        latest.current.onLayout(layout)
+      }
+      frame = requestAnimationFrame(look)
+    }
+    look()
+    return () => {
+      cancelAnimationFrame(frame)
+      latest.current.onLayout({ cardLeft: null, cardBottom: null, lessonTop: null })
+    }
+  }, [])
+
   return (
-    <div className="meeting">
+    <div className="meeting" ref={root}>
       <div className="card">
         <div className="name">
           <span className="first-letter">{meeting.name.slice(0, 1)}</span>

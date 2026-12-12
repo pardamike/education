@@ -34,6 +34,8 @@ export function App() {
   const [suggested, setSuggested] = useState<string | null>(null)
   /** Each animal's picture for the scoreboard, drawn by the world once it has loaded. Null until then. */
   const [portraits, setPortraits] = useState<Record<string, string> | null>(null)
+  /** True once the world has loaded, so it can say which animal is nearest. */
+  const [worldReady, setWorldReady] = useState(false)
   /**
    * The player as they were when the level was finished, while the show plays. The new level is saved before
    * the show starts, but the screen keeps the old level and its ticks until the show is over.
@@ -46,6 +48,13 @@ export function App() {
   meetingRef.current = meeting
   /** True while a level celebration is going on, so it never starts twice. */
   const celebrating = useRef(false)
+  /** The visit of the meeting that last sent the player somewhere ("go and visit X"), so that suggestion outlives the meeting. */
+  const sentDuring = useRef<number | null>(null)
+  /** The visit of the latest meeting, kept after it ends so the end can be told from a lesson that sent him on. */
+  const lastVisit = useRef<number | null>(null)
+  if (meeting) lastVisit.current = meeting.visit
+  const suggestedRef = useRef<string | null>(null)
+  suggestedRef.current = suggested
 
   useEffect(() => {
     const world = new World(canvasRef.current!)
@@ -62,6 +71,7 @@ export function App() {
     worldRef.current = world
     void world
       .load()
+      .then(() => setWorldReady(true))
       .then(() => world.portraits())
       .then((pictures) => setPortraits(pictures))
     return () => world.dispose()
@@ -74,6 +84,21 @@ export function App() {
     if (colour && !won) worldRef.current?.play(COLOURS[colour])
     else worldRef.current?.pause()
   }, [shown?.id, colour, won])
+
+  // There is always one picture pulsing while the player is free to walk and an animal is left: the one a
+  // finished animal sent him to, or else the nearest. It is chosen again when a level starts, when the player
+  // changes and when a meeting ends (unless that meeting is the one that just sent him on), so a child who
+  // has wandered off is pointed at what is near him now.
+  const levelNow = shown?.level
+  useEffect(() => {
+    const player = current()
+    const world = worldRef.current
+    if (!player || !world || !worldReady || player.won) return
+    const left = unfinishedIds(player)
+    const kept = sentDuring.current !== null && sentDuring.current === lastVisit.current && !meeting
+    if (kept && suggestedRef.current && left.includes(suggestedRef.current)) return
+    setSuggested(left.length > 0 ? (world.nearest(left) ?? left[0]!) : null)
+  }, [meeting === null, shown?.id, levelNow, won, worldReady])
 
   /** The level is finished: it is saved at once, then the celebration plays while the animal says what is happening. */
   const celebrate = async (speaker: string): Promise<void> => {
@@ -106,6 +131,7 @@ export function App() {
     const left = unfinishedIds(player)
     const target = left.length > 0 ? (worldRef.current?.nearest(left) ?? left[0]!) : null
     if (target) {
+      sentDuring.current = meetingRef.current?.visit ?? null
       setSuggested(target)
       await say(speaker, `visit-${target}`)
       return
@@ -129,6 +155,12 @@ export function App() {
     world.onHuntDone = (animal) => void sayNext(animal)
   }, [])
 
+  /** A picture on the scoreboard was tapped: the player is taken to that animal, and it says its name on the way. */
+  const visit = (id: string): void => {
+    void say(id, 'name')
+    worldRef.current?.walkToAnimal(id)
+  }
+
   const startOver = (): void => {
     setSuggested(null)
     playAgain()
@@ -150,6 +182,7 @@ export function App() {
             onTurn={(done) => saveTurn(meeting.id, done)}
             onSayNext={sayNext}
             onQuestion={setQuestionUp}
+            onLayout={(layout) => worldRef.current?.setPageLayout(layout)}
             onHunt={(letters) => worldRef.current?.startHunt({ id: meeting.id, letters })}
           />
         </ErrorBoundary>
@@ -162,7 +195,8 @@ export function App() {
           suggested={suggested}
           level={shown.level}
           portraits={portraits}
-          canAsk={() => !meeting && !hunt && !celebrating.current}
+          canAsk={() => !meeting && !hunt && !celebrating.current && !showing}
+          onVisit={visit}
         />
       )}
       {shown && !meeting && !won && !showing && (
