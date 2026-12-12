@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../voice'
-import { Keyboard, type KeyMark } from './Keyboard'
-import { pickSome } from './random'
-import { ROUND_SIZE, type FindKeyLesson, type KeyQuestion } from './types'
+import { hush, say } from '../../voice'
+import { Keyboard, type KeyMark } from '../Keyboard'
+import { pickSome } from '../random'
+import { defineLesson, type QuestionProps } from '../types'
 
 // "Find the key": the dinosaur asks for one letter or number, shown on a big card, and the player
 // presses it on the real keyboard. A picture of the keyboard shows what was pressed. A wrong key
@@ -15,9 +15,25 @@ const WRONG_BEFORE_GLOW = 2
 /** How long a wrong key shakes, in milliseconds. */
 const SHAKE_MS = 450
 
-/** The questions for one round at one level. Each asks for a different key. */
-export function findKeyQuestions(level: FindKeyLesson['levels'][number]): KeyQuestion[] {
-  return pickSome([...new Set(level.keys.toUpperCase().split(''))], ROUND_SIZE).map((key) => ({
+/** One level in dino.json. */
+interface Level {
+  /** The keys a level asks for: letters and digits, written together like "SATPINMD". */
+  keys: string
+}
+
+/** One question about the keyboard: press this key. */
+interface KeyQuestion {
+  kind: 'key'
+  /** The key to press: a capital letter or a digit. */
+  key: string
+  /** The clip that asks it, and the clip that says "yes!". */
+  ask: string
+  yes: string
+}
+
+/** The questions for one level. Each asks for a different key. */
+function keyQuestions(level: Level, count: number): KeyQuestion[] {
+  return pickSome([...new Set(level.keys.toUpperCase().split(''))], count).map((key) => ({
     kind: 'key',
     key,
     ask: `ask-${key}`,
@@ -25,19 +41,7 @@ export function findKeyQuestions(level: FindKeyLesson['levels'][number]): KeyQue
   }))
 }
 
-export function FindKey({
-  dinosaur,
-  question,
-  locked,
-  onRight
-}: {
-  /** The dinosaur asking, by its folder name. Its voice says the lines. */
-  dinosaur: string
-  question: KeyQuestion
-  /** True while the right answer is being celebrated: the speaker must not cut that short. */
-  locked: boolean
-  onRight: () => void
-}) {
+function FindKey({ dinosaur, question, locked, onRight }: QuestionProps<KeyQuestion>) {
   const { key } = question
   const [wrongs, setWrongs] = useState(0)
   /** The wrong key that is shaking right now, if any. */
@@ -89,3 +93,5 @@ export function FindKey({
     </div>
   )
 }
+
+export default defineLesson<Level, KeyQuestion>({ type: 'find-key', questions: keyQuestions, Question: FindKey })

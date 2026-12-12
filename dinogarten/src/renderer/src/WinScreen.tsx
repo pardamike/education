@@ -1,0 +1,24 @@
+import { Egg } from './PlayerPicker'
+import type { ColourName } from './players'
+
+// Stays up over the world once a player has finished level 5. It needs no reading: a big trophy, a
+// green play button to start over, and the player's own egg to go back to the picker.
+
+export function WinScreen({ colour, onPlayAgain, onChangePlayer }: { colour: ColourName; onPlayAgain: () => void; onChangePlayer: () => void }) {
+  return (
+    <div className="win">
+      <div className="win-trophy" aria-label="You win!">
+        🏆
+      </div>
+      <div className="win-title">You win!</div>
+      <div className="win-buttons">
+        <button className="play-again" aria-label="Play again" onClick={onPlayAgain}>
+          ▶
+        </button>
+        <button className="win-players" aria-label="Change player" onClick={onChangePlayer}>
+          <Egg colour={colour} />
+        </button>
+      </div>
+    </div>
+  )
+}

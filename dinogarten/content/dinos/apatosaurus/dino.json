@@ -6,13 +6,19 @@
     "type": "what-next",
     "levels": [
       {
-        "letters": "ABCDEFG"
+        "letters": "BCDE"
       },
       {
-        "letters": "HIJKLMNOP"
+        "letters": "BCDEFGH"
+      },
+      {
+        "letters": "IJKLMNOP"
       },
       {
         "letters": "QRSTUVWXYZ"
+      },
+      {
+        "letters": "BCDEFGHIJKLMNOPQRSTUVWXYZ"
       }
     ]
   },

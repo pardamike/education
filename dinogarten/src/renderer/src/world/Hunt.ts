@@ -18,7 +18,7 @@ export function turnToward(current: number, wanted: number, amount: number): num
 export interface HuntRequest {
   /** The dinosaur whose flock hunts, by folder name. Its voice says the lines. */
   id: string
-  /** The letters to find, in order, like "ABCDE". */
+  /** The letters to find, in order, like "ABCDE". Only the ones not found yet: a hunt left early starts again from the rest. */
   letters: string
   /** How many levels the lesson has, to know how many stars can be earned. */
   levels: number
@@ -63,7 +63,9 @@ export interface HuntHost {
   cheer(): void
   /** The letter strip: shown, updated with each find, and null when it goes away. */
   changed(view: HuntView | null): void
-  /** Every letter was found: the player earns a star. */
+  /** One letter was found (the capital): it is saved at once. */
+  found(letter: string): void
+  /** Every letter was found. */
   done(): void
 }
 
@@ -394,6 +396,7 @@ export class Hunt {
     this.stageAt = this.time
     this.spoke = false
     this.found += letter
+    this.host.found(letter)
     this.host.changed(this.view())
     this.letter.pop()
     this.leapAll()

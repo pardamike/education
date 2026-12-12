@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { hush, say, sound } from '../voice'
-import { Tiles } from './Tiles'
-import type { BlendQuestion } from './types'
+import { hush, say, sound } from '../../voice'
+import { Tiles } from '../Tiles'
+import type { QuestionProps } from '../types'
 
 // "Sounding out": the dinosaur says "Listen to the sounds", then the sounds of the word's letters
 // are played one at a time, each letter lighting up on the card while it plays. The player picks the
@@ -11,19 +11,19 @@ import type { BlendQuestion } from './types'
 /** The quiet between one letter's sound and the next, in milliseconds. */
 const GAP_MS = 350
 
-export function SoundItOut({
-  dinosaur,
-  question,
-  locked,
-  onRight
-}: {
-  /** The dinosaur asking, by its folder name. Its voice says the lines. */
-  dinosaur: string
-  question: BlendQuestion
-  /** True while the right answer is being celebrated: the speaker must not cut that short. */
-  locked: boolean
-  onRight: () => void
-}) {
+/** One question about sounding out: the sounds of a word's letters are played, and the tiles are pictures. */
+export interface BlendQuestion {
+  kind: 'blend'
+  /** The word the sounds make: the right picture. */
+  word: string
+  /** Two other words: the wrong pictures. */
+  others: string[]
+  /** The clip that asks it, and the clip that says "yes!". */
+  ask: 'listen'
+  yes: string
+}
+
+export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProps<BlendQuestion>) {
   const { word } = question
   /** Which letter is making its sound right now. */
   const [lit, setLit] = useState<number | null>(null)

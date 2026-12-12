@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { hush, say } from '../voice'
-import { pictureOf } from './pictures'
-import { between, pickSome } from './random'
-import { Tiles } from './Tiles'
-import { ROUND_SIZE, type FishQuestion, type HowManyLesson } from './types'
+import { hush, say } from '../../voice'
+import { pictureOf } from '../pictures'
+import { between, pickSome } from '../random'
+import { Tiles } from '../Tiles'
+import { defineLesson, type QuestionProps } from '../types'
 
 // "How many now?": the dinosaur tells a little story with fish. "I had five fish. I ate three. How
 // many do I have now?" Taking away, the eaten fish fade to ghosts, so the player can see what was
@@ -13,8 +13,30 @@ import { ROUND_SIZE, type FishQuestion, type HowManyLesson } from './types'
 /** How many fish in a row of the pool. */
 const PER_ROW = 5
 
-/** The questions for one round at one level. Each is a different sum. */
-export function howManyQuestions(level: HowManyLesson['levels'][number]): FishQuestion[] {
+/**
+ * One level in dino.json: either `takeAway: N`, where he starts with 2 to N fish, eats some and has
+ * at least 1 left, or `add: N`, where he starts with at least 1, catches some more, and has N at the most.
+ */
+type Level = { takeAway: number } | { add: number }
+
+/** One question with fish: he had some, ate or caught some, and the tiles ask how many he has now. */
+interface FishQuestion {
+  kind: 'fish'
+  /** How many fish he starts with, and how many he eats (`ate`) or catches (`more`). */
+  start: number
+  change: 'ate' | 'more'
+  amount: number
+  /** How many he has at the end: the right tile. */
+  left: number
+  others: number[]
+  /** The clips that tell the story, and the one that says "yes!". */
+  had: string
+  happened: string
+  yes: string
+}
+
+/** The questions for one level. Each is a different sum. */
+function fishQuestions(level: Level, count: number): FishQuestion[] {
   // Every sum the level allows, as [start, amount], so each question in a round is different.
   const sums: Array<[number, number]> = []
   if ('takeAway' in level) {
@@ -22,7 +44,7 @@ export function howManyQuestions(level: HowManyLesson['levels'][number]): FishQu
   } else {
     for (const start of between(1, level.add - 1)) for (const caught of between(1, level.add - start)) sums.push([start, caught])
   }
-  return pickSome(sums, ROUND_SIZE).map(([start, amount]) => {
+  return pickSome(sums, count).map(([start, amount]) => {
     const take = 'takeAway' in level
     const left = take ? start - amount : start + amount
     return {
@@ -43,19 +65,7 @@ export function howManyQuestions(level: HowManyLesson['levels'][number]): FishQu
   })
 }
 
-export function HowMany({
-  dinosaur,
-  question,
-  locked,
-  onRight
-}: {
-  /** The dinosaur asking, by its folder name. Its voice says the lines. */
-  dinosaur: string
-  question: FishQuestion
-  /** True while the right answer is being celebrated: the speaker must not cut that short. */
-  locked: boolean
-  onRight: () => void
-}) {
+function HowMany({ dinosaur, question, locked, onRight }: QuestionProps<FishQuestion>) {
   const { start, change, amount, left } = question
   const taking = change === 'ate'
   const total = taking ? start : start + amount
@@ -141,3 +151,5 @@ export function HowMany({
     </div>
   )
 }
+
+export default defineLesson<Level, FishQuestion>({ type: 'how-many', questions: fishQuestions, Question: HowMany })

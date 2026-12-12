@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { hush, say, sound } from '../voice'
 import { pictureOf } from './pictures'
 import { Tiles } from './Tiles'
-import type { PickQuestion } from './types'
+import type { PickQuestion } from './questions'
 
 // One "pick the right tile" question, for finding a letter, finding a number, finding what comes next and finding a first letter. The dinosaur
 // asks, and the tiles are shown. A wrong tile fades away with a "try again", and when only the
