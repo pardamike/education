@@ -97,8 +97,11 @@ lessons/
   types.ts                  LessonKind, QuestionProps, LEVELS, TURNS (names no particular lesson)
   Tiles.tsx PickTile.tsx    shared building blocks: big tiles to pick from, and a whole "pick the tile" question
   Keyboard.tsx              a picture of the keyboard that also reads the real one
+  feedback.ts useTries.ts SpeakerButton.tsx StarBurst.tsx    the lesson kit (below)
   questions.ts random.ts pictures.ts sameSound.ts    shared question shape and helpers
 ```
+
+The lesson kit is four small, separate pieces, and a lesson takes only the ones it needs; there is no base component, so each lesson still reads top to bottom in its own file. `feedback.ts` has `useHere()` (a ref that says whether the player is still here, and hushes the dinosaur when he leaves), `useAsk(dinosaur, line, after?)` (says the ask line when the question appears, then runs `after` if it was heard to the end) and `answerWrong({ dinosaur, last, here, reask })` (the no-fail rule: `show` when `last`, otherwise `again` and then `reask`). `useTries(pointOutAfter)` remembers the wrong picks and whether the right one was found, and gives each tile its `tried`, `found` or `pointed-out` class. `SpeakerButton` is the 🔊 button and `StarBurst` the stars that fly off what was found. A kind that has the player press keys sets `keyboard: true` in `defineLesson`. `random.ts` also has `pickVaried` (a different first letter or sound each turn) and `pickNear` (wrong numbers close to the right one). `Tiles`, `PickTile` and `Keyboard` are built on the kit, so read `PickTile.tsx` first.
 
 `index.tsx` has one default export, made with `defineLesson` from `types.ts`:
 
@@ -140,7 +143,7 @@ The pictures on cards are `content/pictures/<word>.svg` (see [CREDITS.md](CREDIT
 
 ### How to add a game
 
-1. Make the folder `src/renderer/src/lessons/<type>/` with an `index.tsx` that default-exports `defineLesson<Level, Question>({ type, questions, Question })`. Reuse `PickTile` (as `Question`, with `PickQuestion` from `lessons/questions.ts`), `Tiles` or `Keyboard` where they fit. Put its styles in `<type>/style.css` and import it from `index.tsx`. Use `vh` for sizes.
+1. Make the folder `src/renderer/src/lessons/<type>/` with an `index.tsx` that default-exports `defineLesson<Level, Question>({ type, questions, Question })`. Reuse `PickTile` (as `Question`, with `PickQuestion` from `lessons/questions.ts`), `Tiles` or `Keyboard` where they fit. A game that draws its own things builds its question from the kit pieces above (`useAsk`, `useTries`, `answerWrong`, `SpeakerButton`, `StarBurst`) and keeps its own layout. Put its styles in `<type>/style.css` and import it from `index.tsx`. Use `vh` for sizes.
 2. Give the animal a `lesson` in its `dino.json`: the same `type` and five `levels`, in the shape `Level` describes.
 3. Make its spoken lines (see [Voices](#voices)): `tools/voices/lessons/<type>.mjs` lists the lines the kind needs, given the lesson's levels. Every question's `yes` and the lines its `Question` says must be clips of the animal.
 

@@ -41,6 +41,8 @@ export interface QuestionProps<Q> {
 export interface LessonKind<Level = any, Question extends { yes: string } = any> {
   /** The `type` written in dino.json. */
   type: string
+  /** True when the question has the player press keys on the keyboard: the screen gives it more room below. */
+  keyboard?: true
   /** Makes `count` different questions for one level (one entry of `levels`). */
   questions(level: Level, count: number, context: LessonContext): Question[]
   /** Plays one question. It is given a new `key` for each question, so it starts afresh. */

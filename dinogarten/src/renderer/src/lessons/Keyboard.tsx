@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { StarBurst } from './StarBurst'
 
 // A picture of a real keyboard: the number row and the three letter rows, staggered like the real
 // thing. It listens to the real keyboard too, so pressing a key and clicking it are the same.
@@ -15,15 +16,6 @@ const LIT_MS = 250
 
 /** How a key is marked: found, pressed by mistake, or glowing to say "here it is". */
 export type KeyMark = 'right' | 'wrong' | 'glow'
-
-/** Stars flying off a key that has been found: [across, up], in key widths. */
-const STARS: Array<[number, number]> = [
-  [-1.4, -1.4],
-  [-0.5, -2],
-  [0.3, -1.7],
-  [1.1, -2.1],
-  [1.7, -1.3]
-]
 
 export function Keyboard({
   marks,
@@ -79,16 +71,7 @@ export function Keyboard({
                 onClick={() => press(key)}
               >
                 {key}
-                {mark === 'right' &&
-                  STARS.map(([across, up], i) => (
-                    <span
-                      key={i}
-                      className="star key-star"
-                      style={{ '--across': across, '--up': up, animationDelay: `${i * 70}ms` } as React.CSSProperties}
-                    >
-                      ⭐
-                    </span>
-                  ))}
+                {mark === 'right' && <StarBurst kind="key" />}
               </button>
             )
           })}
