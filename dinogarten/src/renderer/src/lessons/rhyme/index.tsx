@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { hush, say } from '../../voice'
+import { useRef, useState } from 'react'
+import { say } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
 import { pictureOf } from '../pictures'
 import { pickSome, shuffled } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
+import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
+import { useTries } from '../useTries'
 import './style.css'
 
 // "What rhymes?": the dinosaur says a word and shows its picture, then names each choice in turn while
@@ -71,15 +75,6 @@ function makeQuestions(level: Level, count: number): Question[] {
   return result
 }
 
-/** Where the stars fly to when the right tile is found: [across, up], in tile widths. */
-const STARS: Array<[number, number]> = [
-  [-0.9, -0.9],
-  [-0.4, -1.3],
-  [0.1, -1.1],
-  [0.6, -1.35],
-  [1, -0.85]
-]
-
 /** The quiet between one choice's name and the next, in milliseconds. */
 const GAP_MS = 250
 
@@ -87,102 +82,72 @@ function Rhyme({ dinosaur, question, locked, onRight }: QuestionProps<Question>)
   const { word, right } = question
   // The order is mixed up once and then kept, so tiles do not jump about mid-lesson.
   const [choices] = useState(() => shuffled([right, ...question.others]))
-  const [tried, setTried] = useState<string[]>([])
-  const [found, setFound] = useState(false)
+  // With every wrong tile tried, only the right one is left, and it is pointed out.
+  const tries = useTries<string>(choices.length - 1)
   /** The choice whose name is being said right now. */
   const [lit, setLit] = useState<string | null>(null)
   /** Counts the times the naming was started or given up on: an older run sees it has changed and stops. */
   const run = useRef(0)
-  /** False once he has walked away: nothing more may be said. */
-  const here = useRef(true)
+  // The question is followed by every choice, named one by one, but only if it was heard to the end.
+  const here = useAsk(dinosaur, question.ask, () => nameThem(choices))
 
   /** Names the given choices one by one, lighting each tile. Gives true when all were heard. */
-  const nameThem = useCallback(
-    async (which: string[]): Promise<boolean> => {
-      const mine = ++run.current
-      for (const choice of which) {
-        setLit(choice)
-        const heard = await say(dinosaur, `word-${choice}`)
-        if (!here.current || run.current !== mine) return false
-        setLit(null)
-        if (!heard) return false
-        await new Promise((resolve) => window.setTimeout(resolve, GAP_MS))
-        if (!here.current || run.current !== mine) return false
-      }
-      return true
-    },
-    [dinosaur]
-  )
+  const nameThem = async (which: string[]): Promise<boolean> => {
+    const mine = ++run.current
+    for (const choice of which) {
+      setLit(choice)
+      const heard = await say(dinosaur, `word-${choice}`)
+      if (!here.current || run.current !== mine) return false
+      setLit(null)
+      if (!heard) return false
+      await new Promise((resolve) => window.setTimeout(resolve, GAP_MS))
+      if (!here.current || run.current !== mine) return false
+    }
+    return true
+  }
 
-  /** The question, then every choice. The choices follow only if the question was heard to the end. */
-  const askAll = useCallback(async (): Promise<void> => {
+  /** The question again, then every choice. What the speaker button does. */
+  const askAll = async (): Promise<void> => {
     run.current++
     setLit(null)
     if ((await say(dinosaur, question.ask)) && here.current) await nameThem(choices)
-  }, [dinosaur, question.ask, nameThem, choices])
+  }
 
-  useEffect(() => {
-    here.current = true
-    void askAll()
-    return () => {
-      here.current = false
-      hush()
-    }
-  }, [askAll])
-
-  const pick = async (choice: string): Promise<void> => {
-    if (found) return
+  const pick = (choice: string): void => {
+    if (tries.found) return
     run.current++
     setLit(null)
     if (choice === right) {
-      setFound(true)
+      tries.markFound()
       onRight()
       return
     }
-    const nowTried = [...tried, choice]
-    setTried(nowTried)
-    if (nowTried.length >= choices.length - 1) {
-      void say(dinosaur, 'show')
-    } else if ((await say(dinosaur, 'again')) && here.current) {
-      // Heard to the end: name the choices still in play. Cut short, he has tapped something else.
-      await nameThem(choices.filter((other) => !nowTried.includes(other)))
-    }
+    const last = tries.tryWrong(choice) >= choices.length - 1
+    // Heard to the end: name the choices still in play. Cut short, he has tapped something else.
+    const inPlay = choices.filter((other) => other !== choice && !tries.tried.includes(other))
+    void answerWrong({ dinosaur, last, here, reask: () => nameThem(inPlay) })
   }
 
-  const pointedOut = !found && tried.length >= choices.length - 1
   return (
     <div className="choices rhyme">
       {/* The word being asked about is a round bubble well to the left, not a tile: it cannot be tapped. */}
       <div className="rhyme-word" data-word={word}>
         <img className="rhyme-word-picture" src={pictureOf(word)} alt="" draggable={false} />
       </div>
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void askAll()}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={askAll} />
       {choices.map((choice, place) => {
         const isRight = choice === right
-        const state = isRight ? (found ? 'found' : pointedOut ? 'pointed-out' : '') : tried.includes(choice) ? 'tried' : ''
         return (
           <button
             key={choice}
-            className={`tile picture tile-${place % 3} ${lit === choice ? 'lit' : ''} ${state}`}
+            className={`tile picture tile-${place % 3} ${lit === choice ? 'lit' : ''} ${tries.stateOf(choice, isRight)}`}
             data-choice={choice}
             data-right={isRight ? 'true' : undefined}
-            disabled={!isRight && (tried.includes(choice) || found)}
-            onClick={() => void pick(choice)}
+            disabled={tries.isOut(choice, isRight)}
+            onClick={() => pick(choice)}
           >
             <img className="tile-picture" src={pictureOf(choice)} alt="" draggable={false} />
-            {isRight &&
-              found &&
-              STARS.map(([across, up], i) => (
-                <span
-                  key={i}
-                  className="star"
-                  style={{ '--across': across, '--up': up, animationDelay: `${i * 70}ms` } as React.CSSProperties}
-                >
-                  ⭐
-                </span>
-              ))}
+            {isRight && tries.found && <StarBurst kind="tile" />}
           </button>
         )
       })}

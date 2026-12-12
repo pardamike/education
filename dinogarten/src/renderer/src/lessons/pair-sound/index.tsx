@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { hush, say, sound } from '../../voice'
+import { useRef, useState } from 'react'
+import { say, sound } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
 import { pictureOf } from '../pictures'
-import { shuffled } from '../random'
+import { pickVaried, shuffled } from '../random'
+import { SpeakerButton } from '../SpeakerButton'
+import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
+import { useTries } from '../useTries'
 import './style.css'
 
 // "Sounds made by two letters": the dinosaur asks what letters make a sound, the recording of the
@@ -22,7 +26,7 @@ type Level =
   | { words: string[]; others: string[] }
 
 /** One question: the right tile, the wrong ones, and the recording to play. */
-export interface PairQuestion {
+interface PairQuestion {
   kind: 'pair' | 'picture'
   right: string
   others: string[]
@@ -38,54 +42,35 @@ const SINGLES = [...'bdglmnp']
 /** The pair a word starts with. */
 const startOf = (word: string): Pair => word.slice(0, 2) as Pair
 
-export default defineLesson<Level, PairQuestion>({
-  type: 'pair-sound',
-  questions(level, count) {
-    if ('words' in level) {
-      // Words with a new pair come first, so the turns do not all ask for the same sound.
-      const chosen: string[] = []
-      for (const word of shuffled(level.words)) {
-        if (chosen.length < count && !chosen.some((other) => startOf(other) === startOf(word))) chosen.push(word)
+/** The questions for one level. */
+function pairQuestions(level: Level, count: number): PairQuestion[] {
+  if ('words' in level) {
+    // Words with a new pair come first, so the turns do not all ask for the same sound.
+    return pickVaried(level.words, count, startOf).map((word): PairQuestion => {
+      // Two wrong pictures that start with different sounds from each other.
+      const others: string[] = []
+      for (const other of shuffled(level.others)) {
+        if (others.length < 2 && !others.some((had) => had[0] === other[0])) others.push(other)
       }
-      for (const word of shuffled(level.words)) {
-        if (chosen.length < count && !chosen.includes(word)) chosen.push(word)
-      }
-      return chosen.map((word) => {
-        // Two wrong pictures that start with different sounds from each other.
-        const others: string[] = []
-        for (const other of shuffled(level.others)) {
-          if (others.length < 2 && !others.some((had) => had[0] === other[0])) others.push(other)
-        }
-        return { kind: 'picture', right: word, others, ask: 'ask-picture', yes: `yes-${word}`, sound: startOf(word) }
-      })
-    }
-    // With several pairs each turn asks a different one, and the others are its wrong tiles.
-    // With one pair it is asked every turn, with two new wrong letters each time.
-    const pairs = level.pairs
-    const order = shuffled(pairs)
-    return Array.from({ length: count }, (_, turn): PairQuestion => {
-      const right = order[turn % order.length]!
-      return {
-        kind: 'pair',
-        right,
-        others: pairs.length > 1 ? pairs.filter((pair) => pair !== right) : shuffled(SINGLES).slice(0, 2),
-        ask: 'ask',
-        yes: `yes-${right}`,
-        sound: right
-      }
+      return { kind: 'picture', right: word, others, ask: 'ask-picture', yes: `yes-${word}`, sound: startOf(word) }
     })
-  },
-  Question: PairSound
-})
-
-/** Where the stars fly to when the right tile is found: [across, up], in tile widths. */
-const STARS: Array<[number, number]> = [
-  [-0.9, -0.9],
-  [-0.4, -1.3],
-  [0.1, -1.1],
-  [0.6, -1.35],
-  [1, -0.85]
-]
+  }
+  // With several pairs each turn asks a different one, and the others are its wrong tiles.
+  // With one pair it is asked every turn, with two new wrong letters each time.
+  const pairs = level.pairs
+  const order = shuffled(pairs)
+  return Array.from({ length: count }, (_, turn): PairQuestion => {
+    const right = order[turn % order.length]!
+    return {
+      kind: 'pair',
+      right,
+      others: pairs.length > 1 ? pairs.filter((pair) => pair !== right) : shuffled(SINGLES).slice(0, 2),
+      ask: 'ask',
+      yes: `yes-${right}`,
+      sound: right
+    }
+  })
+}
 
 /** The quiet between one picture's word and the next, in milliseconds. */
 const GAP_MS = 250
@@ -94,14 +79,14 @@ function PairSound({ dinosaur, question, locked, onRight }: QuestionProps<PairQu
   const pictures = question.kind === 'picture'
   // The order is mixed up once and then kept, so tiles do not jump about mid-lesson.
   const [choices] = useState(() => shuffled([question.right, ...question.others]))
-  const [tried, setTried] = useState<string[]>([])
-  const [found, setFound] = useState(false)
+  // With every wrong tile tried, only the right one is left, and it is pointed out.
+  const tries = useTries<string>(question.others.length)
   /** The picture whose word is being said right now. */
   const [lit, setLit] = useState<string | null>(null)
   /** Counts the times the words were started or given up on: an older run sees it has changed and stops. */
   const run = useRef(0)
-  /** False once he has walked away: a line that finished just then must not start a sound. */
-  const here = useRef(true)
+  // `listen` is written below and only runs once the question is on screen, so it can be handed over here.
+  const here = useAsk(dinosaur, question.ask, () => listen())
 
   /** Says each picture's word in turn, left to right, lighting it. Stops as soon as anything else takes over. */
   const nameThem = async (): Promise<void> => {
@@ -123,72 +108,40 @@ function PairSound({ dinosaur, question, locked, onRight }: QuestionProps<PairQu
     if ((await sound(question.sound)) && here.current && pictures) await nameThem()
   }
 
-  useEffect(() => {
-    here.current = true
-    void (async () => {
-      // The recording follows the line only if it was heard to the end: cut short, he has tapped something else.
-      if ((await say(dinosaur, question.ask)) && here.current) await listen()
-    })()
-    return () => {
-      here.current = false
-      hush()
-    }
-  }, [dinosaur, question.ask])
-
   const pick = (choice: string): void => {
-    if (found) return
+    if (tries.found) return
     run.current++
     setLit(null)
     if (choice === question.right) {
-      setFound(true)
+      tries.markFound()
       onRight()
       return
     }
-    setTried([...tried, choice])
-    if (tried.length + 1 >= question.others.length) {
-      void say(dinosaur, 'show')
-    } else {
-      void (async () => {
-        // Heard to the end: play the recording again. Cut short, he has walked off or tapped something else.
-        if ((await say(dinosaur, 'again')) && here.current) void sound(question.sound)
-      })()
-    }
+    const last = tries.tryWrong(choice) >= question.others.length
+    void answerWrong({ dinosaur, last, here, reask: () => sound(question.sound) })
   }
 
-  // With every wrong tile tried, only the right one is left, and it is pointed out.
-  const pointedOut = !found && tried.length >= question.others.length
   return (
     <div className="choices">
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void listen()}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={listen} />
       {choices.map((choice, place) => {
         const isRight = choice === question.right
-        const state = isRight ? (found ? 'found' : pointedOut ? 'pointed-out' : '') : tried.includes(choice) ? 'tried' : ''
         return (
           <button
             key={choice}
-            className={`tile tile-${place % 3} ${pictures ? 'picture' : 'letters'} ${lit === choice ? 'lit' : ''} ${state}`}
+            className={`tile tile-${place % 3} ${pictures ? 'picture' : 'letters'} ${lit === choice ? 'lit' : ''} ${tries.stateOf(choice, isRight)}`}
             data-choice={choice}
             data-right={isRight ? 'true' : undefined}
-            disabled={!isRight && (tried.includes(choice) || found)}
+            disabled={tries.isOut(choice, isRight)}
             onClick={() => pick(choice)}
           >
             {pictures ? <img className="tile-picture" src={pictureOf(choice)} alt="" draggable={false} /> : choice}
-            {isRight &&
-              found &&
-              STARS.map(([across, up], i) => (
-                <span
-                  key={i}
-                  className="star"
-                  style={{ '--across': across, '--up': up, animationDelay: `${i * 70}ms` } as React.CSSProperties}
-                >
-                  ⭐
-                </span>
-              ))}
+            {isRight && tries.found && <StarBurst kind="tile" />}
           </button>
         )
       })}
     </div>
   )
 }
+
+export default defineLesson<Level, PairQuestion>({ type: 'pair-sound', questions: pairQuestions, Question: PairSound })
