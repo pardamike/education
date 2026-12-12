@@ -1,0 +1,172 @@
+import { useEffect, useRef, useState } from 'react'
+import { hush, say } from '../../voice'
+import { pickSome, shuffled } from '../random'
+import { defineLesson, type QuestionProps } from '../types'
+import './style.css'
+
+// "What comes next?" with armour plates: a row of plates follows a pattern with the last place empty,
+// and the player taps the plate that fits. Two clips, the same for every question: `ask` and `yes`.
+
+const COLOURS = ['red', 'blue', 'yellow', 'purple'] as const
+const SHAPES = ['circle', 'square', 'triangle', 'diamond'] as const
+
+type Colour = (typeof COLOURS)[number]
+type Shape = (typeof SHAPES)[number]
+
+/** The fill and the darker edge of each colour. No green, so nothing hangs on red against green. */
+const FILL: Record<Colour, [string, string]> = {
+  red: ['#e5483f', '#a82a24'],
+  blue: ['#2f78e0', '#1b4b9c'],
+  yellow: ['#f6c62e', '#b08a0a'],
+  purple: ['#a04bc4', '#6c2a8a']
+}
+
+/** One plate: how it looks. */
+interface Plate {
+  colour: Colour
+  shape: Shape
+}
+
+/** One level in dino.json. */
+interface Level {
+  /** What tells the plates apart: colour, shape, or both together. */
+  by: 'colour' | 'shape' | 'both'
+  /** The patterns a question may use, each written in letters: "AB", "AAB", "ABC". */
+  patterns: string[]
+  /** How many tiles to choose from. */
+  tiles: number
+}
+
+interface PatternQuestion {
+  kind: 'pattern'
+  /** The plates shown, in order. The empty place after them is the one to fill. */
+  row: Plate[]
+  /** The tiles to choose from, and which of them is right. */
+  tiles: Plate[]
+  right: number
+  ask: string
+  yes: string
+}
+
+const key = (plate: Plate): string => `${plate.colour}-${plate.shape}`
+
+/** Gives each letter of the pattern its own plate, in the way the level asks for. */
+function platesFor(by: Level['by'], count: number): Plate[] {
+  const colours = pickSome([...COLOURS], count)
+  const shapes = pickSome([...SHAPES], count)
+  // Colour patterns share one chunky shape and shape patterns share one colour, so only one thing changes.
+  const sameShape = pickSome<Shape>(['square', 'circle'], 1)[0]!
+  const sameColour = pickSome<Colour>(['blue', 'red', 'yellow'], 1)[0]!
+  return Array.from({ length: count }, (_, i) => ({
+    colour: by === 'shape' ? sameColour : colours[i]!,
+    shape: by === 'colour' ? sameShape : shapes[i]!
+  }))
+}
+
+export default defineLesson<Level, PatternQuestion>({
+  type: 'pattern',
+  questions(level, count) {
+    return Array.from({ length: count }, () => {
+      const pattern = pickSome(level.patterns, 1)[0]!
+      const letters = [...new Set(pattern)]
+      // One extra plate beyond the pattern's own, kept for a tile that cannot be right.
+      const plates = platesFor(level.by, letters.length + 1)
+      const plateOf = (letter: string): Plate => plates[letters.indexOf(letter)]!
+      // Two whole turns of the pattern are always shown, then a few more, so the answer is not always the first plate.
+      const shown = pattern.length * 2 + Math.floor(Math.random() * pattern.length)
+      const at = (place: number): string => pattern[place % pattern.length]!
+      const row = Array.from({ length: shown }, (_, place) => plateOf(at(place)))
+      const answer = plateOf(at(shown))
+      const wrong = [...letters.map(plateOf), plates[letters.length]!].filter((plate) => key(plate) !== key(answer))
+      const tiles = shuffled([answer, ...wrong.slice(0, level.tiles - 1)])
+      return { kind: 'pattern' as const, row, tiles, right: tiles.indexOf(answer), ask: 'ask', yes: 'yes' }
+    })
+  },
+  Question: PatternGame
+})
+
+/** A plate drawn as chunky rounded SVG, like the bony plates on the Ankylosaurus's back. */
+function PlateShape({ plate }: { plate: Plate }) {
+  const [fill, edge] = FILL[plate.colour]
+  // A thick round-cornered edge makes every outline soft and chunky.
+  const style = { fill, stroke: edge, strokeWidth: 7, strokeLinejoin: 'round' as const }
+  return (
+    <svg className="plate-svg" viewBox="0 0 100 100" aria-hidden="true">
+      {plate.shape === 'circle' && <circle cx="50" cy="50" r="40" style={style} />}
+      {plate.shape === 'square' && <rect x="12" y="12" width="76" height="76" rx="16" style={style} />}
+      {plate.shape === 'triangle' && <path d="M50 16 L86 80 L14 80 Z" style={{ ...style, strokeWidth: 14 }} />}
+      {plate.shape === 'diamond' && <path d="M50 12 L88 50 L50 88 L12 50 Z" style={{ ...style, strokeWidth: 14 }} />}
+      {/* A small shine, so each plate looks like hard armour */}
+      <ellipse cx="38" cy="36" rx="9" ry="5" fill="#fff" opacity="0.4" transform="rotate(-30 38 36)" />
+    </svg>
+  )
+}
+
+function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<PatternQuestion>) {
+  /** False once he has walked away: a line that finished just then must not start another. */
+  const here = useRef(true)
+  const [tried, setTried] = useState<number[]>([])
+  const [found, setFound] = useState(false)
+  const wrongCount = question.tiles.length - 1
+  // Once every wrong tile is tried, only the right one is left, and it glows.
+  const pointedOut = !found && tried.length >= wrongCount
+
+  useEffect(() => {
+    here.current = true
+    void say(dinosaur, question.ask)
+    return () => {
+      here.current = false
+      hush()
+    }
+  }, [dinosaur, question.ask])
+
+  const pick = async (place: number): Promise<void> => {
+    if (found || locked) return
+    if (place === question.right) {
+      setFound(true)
+      onRight()
+      return
+    }
+    const now = [...tried, place]
+    setTried(now)
+    // Two wrong in a row (with three tiles) leaves only the right one: "show". Before that, "again" and the ask.
+    if (now.length >= Math.min(2, wrongCount)) void say(dinosaur, 'show')
+    else if ((await say(dinosaur, 'again')) && here.current) void say(dinosaur, question.ask)
+  }
+
+  return (
+    <div className="choices pattern">
+      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void say(dinosaur, question.ask)}>
+        🔊
+      </button>
+      <div className="pattern-body">
+        <div className="pattern-row" style={{ '--count': question.row.length + 1 } as React.CSSProperties}>
+          {question.row.map((plate, place) => (
+            <span key={place} className="plate" data-plate={key(plate)}>
+              <PlateShape plate={plate} />
+            </span>
+          ))}
+          <span className="plate plate-gap">?</span>
+        </div>
+        <div className="pattern-tiles">
+          {question.tiles.map((plate, place) => {
+            const isRight = place === question.right
+            const state = isRight ? (found ? 'found' : pointedOut ? 'pointed-out' : '') : tried.includes(place) ? 'tried' : ''
+            return (
+              <button
+                key={key(plate)}
+                className={`tile pattern-tile tile-${place % 3} ${state}`}
+                data-choice={key(plate)}
+                data-right={isRight ? 'yes' : 'no'}
+                disabled={locked || (!isRight && (tried.includes(place) || found))}
+                onClick={() => void pick(place)}
+              >
+                <PlateShape plate={plate} />
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
