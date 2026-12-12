@@ -159,5 +159,197 @@
     "voice": "af_bella",
     "speed": 0.9,
     "hash": "28b136b4ccfe"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "3d350020daa7"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "d858a01849ab"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "5f42cee3991c"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "959276a42b26"
+  },
+  "ask": {
+    "text": "Can you write your name?",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "e363b27ef8b3"
+  },
+  "yes": {
+    "text": "Yes! You wrote your name!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "2a5133c49e75"
+  },
+  "A": {
+    "text": "A!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "1a51bdf11c43"
+  },
+  "B": {
+    "text": "B!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "d97bd0636c74"
+  },
+  "C": {
+    "text": "C!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "ea20fe44f929"
+  },
+  "D": {
+    "text": "D!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "82568c4ee539"
+  },
+  "E": {
+    "text": "E!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "9b1d8e5df9e0"
+  },
+  "F": {
+    "text": "F!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "daa5863f781e"
+  },
+  "G": {
+    "text": "G!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "f7470bb0e061"
+  },
+  "H": {
+    "text": "H!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "0f951ef819fc"
+  },
+  "I": {
+    "text": "I!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "78abf5ab0807"
+  },
+  "J": {
+    "text": "J!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "7c07afe930f7"
+  },
+  "K": {
+    "text": "K!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "adb4f77292ba"
+  },
+  "L": {
+    "text": "L!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "eed5eea12852"
+  },
+  "M": {
+    "text": "M!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "558780fa5233"
+  },
+  "N": {
+    "text": "N!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "5fff2721670b"
+  },
+  "O": {
+    "text": "O!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "42df5c4746f9"
+  },
+  "P": {
+    "text": "P!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "280d65574252"
+  },
+  "Q": {
+    "text": "Q!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "ebfa5cad2440"
+  },
+  "R": {
+    "text": "R!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "40f402d56287"
+  },
+  "S": {
+    "text": "S!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "8fa6ce60a5a2"
+  },
+  "T": {
+    "text": "T!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "fec3c2619b4c"
+  },
+  "U": {
+    "text": "U!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "a0b44deb5ce6"
+  },
+  "V": {
+    "text": "V!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "50495096b378"
+  },
+  "W": {
+    "text": "W!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "858dea70c763"
+  },
+  "X": {
+    "text": "X!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "c1e545379f90"
+  },
+  "Y": {
+    "text": "Y!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "929d26530f72"
+  },
+  "Z": {
+    "text": "Z!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "a2db30244964"
   }
 }

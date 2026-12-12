@@ -1,0 +1,72 @@
+/* ---- Write your name: a card with a slot for each letter of the player's name ---- */
+
+/* The card sits above the keyboard (the row .choices would put them side by side). */
+.name-lesson {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6vh;
+}
+
+.name-card {
+  /* Slots shrink for a long name, so any name fits in one row (about 92vh at the most). */
+  --n: 6;
+  --slot: min(7.6vh, calc(80vh / var(--n)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 1.6vh 2.4vh 2vh;
+  border: 1.1vh solid #3d9be9;
+  border-radius: 4.5vh;
+  background: #fff;
+  box-shadow: 0 1.3vh 0 rgb(0 0 0 / 0.16);
+  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.name-slots {
+  display: flex;
+  gap: calc(var(--slot) * 0.14);
+}
+
+.name-slot {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--slot);
+  height: calc(var(--slot) * 1.22);
+  border-bottom: 0.8vh solid rgb(59 59 77 / 0.2);
+  border-radius: 1.2vh;
+  color: #3b3b4d;
+  font-size: calc(var(--slot) * 0.92);
+  font-weight: 800;
+  line-height: calc(var(--slot) * 1.1);
+  text-align: center;
+}
+
+/* Level 4 shows the name faintly; level 5 not at all until it is typed. */
+.name-slot.name-faint {
+  color: rgb(59 59 77 / 0.25);
+}
+
+.name-slot.name-hidden {
+  color: transparent;
+}
+
+/* The one to type now: it breathes gently, so the eye finds it. */
+.name-slot.name-next {
+  border-bottom-color: #f2994a;
+  background: rgb(255 214 64 / 0.3);
+  animation: nudge 0.9s ease-in-out infinite alternate;
+}
+
+.name-slot.name-filled {
+  border-bottom-color: #3d9be9;
+  color: #3d9be9;
+  animation: bounce 0.5s both;
+}
+
+.name-slot.name-done {
+  border-bottom-color: #3fae52;
+  background: #5ecb6b;
+  color: #fff;
+}

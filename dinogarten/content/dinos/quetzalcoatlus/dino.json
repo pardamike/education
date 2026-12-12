@@ -20,6 +20,16 @@
     "length": 10,
     "height": 11
   },
+  "lesson": {
+    "type": "type-name",
+    "levels": [
+      { "glowAfter": 0, "show": "full" },
+      { "glowAfter": 1, "show": "full" },
+      { "glowAfter": 2, "show": "full" },
+      { "glowAfter": 2, "show": "faint" },
+      { "glowAfter": 2, "show": "hidden" }
+    ]
+  },
   "look": {
     "height": 2,
     "colors": {
