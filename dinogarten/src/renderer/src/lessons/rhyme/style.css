@@ -1,0 +1,11 @@
+/* "What rhymes?": the tile whose word is being said lifts and lights up. */
+.rhyme .tile.lit {
+  border-color: #ffc933;
+  background: #fff6d6;
+  transform: translateY(-1vh) scale(1.1);
+}
+
+/* A tile that has faded away stays faded even if it was lit a moment ago. */
+.rhyme .tile.tried {
+  background: #fff;
+}
