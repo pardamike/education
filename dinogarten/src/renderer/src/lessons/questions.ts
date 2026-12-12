@@ -2,7 +2,8 @@
 
 /** One question with big tiles: the right one among a few wrong ones. */
 export interface PickQuestion {
-  kind: 'pick'
+  /** Only a kind that has two shapes of question (first-sound) reads this, to tell them apart. Others leave it out. */
+  kind?: 'pick'
   /** What is written on the tiles. */
   right: string | number
   others: Array<string | number>

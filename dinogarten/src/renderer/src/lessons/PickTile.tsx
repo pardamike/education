@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react'
-import { hush, say, sound } from '../voice'
+import { say, sound } from '../voice'
+import { answerWrong, useAsk } from './feedback'
 import { pictureOf } from './pictures'
+import { SpeakerButton } from './SpeakerButton'
 import { Tiles } from './Tiles'
 import type { PickQuestion } from './questions'
 
-// One "pick the right tile" question, for finding a letter, finding a number, finding what comes next and finding a first letter. The dinosaur
-// asks, and the tiles are shown. A wrong tile fades away with a "try again", and when only the
-// right one is left the dinosaur points it out.
+// One "pick the right tile" question, for finding a letter, finding a number, finding what comes next
+// and finding a first letter. The dinosaur asks, and the tiles are shown. A wrong tile fades away with
+// a "try again", and when only the right one is left the dinosaur points it out. It is built on the
+// lesson kit (feedback.ts, SpeakerButton.tsx) and so shows how a lesson reads.
 
 export function PickTile({
   dinosaur,
@@ -21,39 +23,16 @@ export function PickTile({
   locked: boolean
   onRight: () => void
 }) {
-  /** False once he has walked away: a line that finished just then must not start a sound. */
-  const here = useRef(true)
+  /** Says the letter's sound, if the question has one, and otherwise the ask line: what "again" and the speaker repeat. */
+  const hearIt = (): Promise<boolean> => (question.sound ? sound(question.sound) : say(dinosaur, question.ask))
 
-  /** Says the ask line. A question with a letter sound plays it after the line, but only if the line was heard to the end. */
-  const ask = async (): Promise<void> => {
-    if ((await say(dinosaur, question.ask)) && question.sound && here.current) void sound(question.sound)
-  }
-
-  useEffect(() => {
-    here.current = true
-    void ask()
-    return () => {
-      here.current = false
-      hush()
-    }
-  }, [dinosaur, question.ask])
-
-  const wrong = async (lastOne: boolean): Promise<void> => {
-    if (lastOne) {
-      void say(dinosaur, 'show')
-    } else if ((await say(dinosaur, 'again')) && here.current) {
-      // Heard to the end: ask again, or play the letter's sound again. Cut short, he has walked off or tapped something else.
-      if (question.sound) void sound(question.sound)
-      else void say(dinosaur, question.ask)
-    }
-  }
+  // A question with a letter sound plays it after the ask line, but only if the line was heard to the end.
+  const here = useAsk(dinosaur, question.ask, question.sound ? () => sound(question.sound!) : undefined)
 
   const picture = question.picture ? pictureOf(question.picture) : undefined
   return (
     <div className="choices">
-      <button className="again" aria-label="Hear it again" disabled={locked} onClick={() => void (question.sound ? sound(question.sound) : say(dinosaur, question.ask))}>
-        🔊
-      </button>
+      <SpeakerButton disabled={locked} onClick={hearIt} />
       {question.prompt && <div className="prompt">{question.prompt}</div>}
       {picture && (
         <div className="word-card" data-word={question.picture}>
@@ -72,7 +51,7 @@ export function PickTile({
           </span>
         </div>
       )}
-      <Tiles right={question.right} others={question.others} onWrong={(lastOne) => void wrong(lastOne)} onRight={onRight} />
+      <Tiles right={question.right} others={question.others} onWrong={(last) => void answerWrong({ dinosaur, last, here, reask: hearIt })} onRight={onRight} />
     </div>
   )
 }
