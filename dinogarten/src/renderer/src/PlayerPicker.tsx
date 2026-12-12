@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
+import { Egg } from './Egg'
 import { COLOURS, freshProgress, type ColourName, type Player } from './players'
 
 // The first thing on screen: "Who is playing?". Each player is an egg in their own colour with
@@ -7,12 +8,6 @@ import { COLOURS, freshProgress, type ColourName, type Player } from './players'
 
 /** The longest a name can be, so it always fits under its egg. */
 const LONGEST_NAME = 12
-
-/** An egg in one of the player colours. */
-export function Egg({ colour }: { colour: ColourName }) {
-  const { body, belly } = COLOURS[colour]
-  return <span className="egg" style={{ '--shell': body, '--speckle': belly } as CSSProperties} />
-}
 
 export function PlayerPicker({
   players,

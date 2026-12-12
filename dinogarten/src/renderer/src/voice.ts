@@ -30,6 +30,20 @@ for (const [path, url] of Object.entries(soundFiles)) {
 /** How long a dinosaur with no recording for a line stays quiet in its place, in milliseconds. */
 const SILENT_LINE_MS = 900
 
+/** The missing recordings already reported, so each is reported once. */
+const reported = new Set<string>()
+
+/**
+ * A line with no recording is only a short pause for the player, so a typo in a clip name or a level added
+ * without running the voice tool would go unnoticed. While developing, the console says which one it is.
+ * A finished game says nothing: the bundler drops this check.
+ */
+function warnMissing(what: string): void {
+  if (!import.meta.env.DEV || reported.has(what)) return
+  reported.add(what)
+  console.warn(`Missing clip: ${what}`)
+}
+
 /** Whatever is being said right now, and how to tell whoever is waiting how it ended. */
 let speaking: { audio: HTMLAudioElement | null; finish: (heard: boolean) => void } | null = null
 
@@ -73,10 +87,14 @@ function play(url: string | undefined): Promise<boolean> {
  * by `hush` or by another line. Whatever was going to be said next should then be left unsaid.
  */
 export function say(dinosaur: string, line: string): Promise<boolean> {
-  return play(clips.get(`${dinosaur}/${line}`))
+  const url = clips.get(`${dinosaur}/${line}`)
+  if (!url) warnMissing(`${dinosaur} has no recording for "${line}" (content/dinos/${dinosaur}/voice/${line}.ogg)`)
+  return play(url)
 }
 
 /** Plays the sound a letter makes ("c" says "k"), in the same slot as the voices, with the same promise as `say`. */
 export function sound(letter: string): Promise<boolean> {
-  return play(sounds.get(letter))
+  const url = sounds.get(letter)
+  if (!url) warnMissing(`no recording of the sound of "${letter}" (content/sounds/${letter}.ogg)`)
+  return play(url)
 }
