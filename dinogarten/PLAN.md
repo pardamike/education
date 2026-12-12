@@ -28,8 +28,10 @@ description of the game is in `README.md` and `DINOSAURS.md`.
   picture pulses on the scoreboard. No lesson and no "play again".
 - When every animal is finished: the meeting ends, the level celebration plays, the level goes up by one
   and every animal is unfinished again.
-- After level 5: the win party, then `won` is set. From then on nothing is crossed off: every animal
-  plays its lesson at a random level every time, with the "play again" button back.
+- After level 5: the win party, then `won` is saved and a win screen stays up with two big picture
+  buttons: play again (this player starts over at level 1) or change player (a grown-up can add a new
+  one). There is no free play: nobody walks or meets anyone while the win screen is up, and picking a
+  player who has already won shows it again.
 - Old saves: `stars` is ignored. Everyone starts at level 1.
 
 ### Saved shape (`players.json`)
