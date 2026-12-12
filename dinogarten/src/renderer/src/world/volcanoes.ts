@@ -35,7 +35,7 @@ const VOLCANOES: VolcanoSpec[] = [
   { x: 220, z: -162, height: 24, mood: 'sleeping' }
 ]
 
-const GRAVITY = 22
+export const GRAVITY = 22
 const WIND = new THREE.Vector3(1.6, 0, 0)
 
 const rock = new THREE.MeshLambertMaterial({ color: '#8d786c', flatShading: true })
@@ -76,11 +76,11 @@ const lavaFlowMaterial = new THREE.ShaderMaterial({
   side: THREE.DoubleSide
 })
 
-const blobGeometry = new THREE.IcosahedronGeometry(1, 0)
-const puffGeometry = new THREE.IcosahedronGeometry(1, 1)
+export const blobGeometry = new THREE.IcosahedronGeometry(1, 0)
+export const puffGeometry = new THREE.IcosahedronGeometry(1, 1)
 
 let glowTexture: THREE.CanvasTexture | null = null
-function getGlowTexture(): THREE.CanvasTexture {
+export function getGlowTexture(): THREE.CanvasTexture {
   if (glowTexture) return glowTexture
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 128
@@ -97,8 +97,8 @@ function getGlowTexture(): THREE.CanvasTexture {
 
 const between = (low: number, high: number): number => low + Math.random() * (high - low)
 
-const lavaYellow = new THREE.Color('#ffe066')
-const lavaRed = new THREE.Color('#e0401a')
+export const lavaYellow = new THREE.Color('#ffe066')
+export const lavaRed = new THREE.Color('#e0401a')
 
 /** A ribbon of lava lying on the side of a cone, from the crater rim part of the way down. */
 function lavaRiver(height: number, baseRadius: number, craterRadius: number, angle: number, reach: number): THREE.Mesh {
@@ -278,6 +278,20 @@ class Volcano {
       this.glow.material.opacity = Math.min(1, 0.55 * strength)
     }
   }
+}
+
+/** Where each volcano stands and how big it is, for the celebrations that make one of them erupt on cue. */
+export interface VolcanoSite {
+  x: number
+  z: number
+  height: number
+  /** The mouth of the crater, where lava and smoke come out. */
+  top: THREE.Vector3
+  craterRadius: number
+}
+
+export function volcanoSites(): VolcanoSite[] {
+  return VOLCANOES.map(({ x, z, height }) => ({ x, z, height, top: new THREE.Vector3(x, height, z), craterRadius: height * 0.2 }))
 }
 
 /** Builds every volcano. Call `update` once a frame to keep the lava and smoke moving. */

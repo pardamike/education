@@ -7,6 +7,7 @@ import { Flier, type FlySpec } from './Flier'
 import { SeaReptile, type SeaReptileKind, type SwimSpec } from './SeaReptile'
 import { groundHeight, keepInWorld, waterLevel } from './coast'
 import { Hunt, turnToward, type HuntRequest, type HuntState, type HuntView } from './Hunt'
+import { Celebration } from './celebration'
 import { Navigator } from './navigation'
 import { Ripples } from './ripples'
 import { buildScenery, SKY_COLOR, type Obstacle } from './scenery'
@@ -144,6 +145,10 @@ export class World {
   onHuntFound: (dinosaur: string, letter: string) => void = () => {}
   /** The ABC hunt going on, until the flock is back home. */
   private hunt: Hunt | null = null
+  /** The level-up or the party, while one is playing. Nobody walks or meets anyone meanwhile. */
+  private show: Celebration | null = null
+  private showEnded: (() => void) | null = null
+  private showPromise: Promise<void> | null = null
   /** The dinosaur the player is standing with, if any. */
   private meeting: Neighbour | null = null
   private visits = 0
@@ -245,12 +250,15 @@ export class World {
       world: this,
       walkTo: (x, z) => this.walkTo(x, z),
       meet: (id) => this.meetForTest(id),
+      celebrate: (level) => this.celebrateLevel(level),
+      win: () => this.celebrateWin(),
       state: () => ({
         loaded: this.player !== null,
         walking: this.target !== null,
         x: this.player?.root.position.x ?? 0,
         z: this.player?.root.position.z ?? 0,
         meeting: this.meeting?.id ?? null,
+        celebrating: this.show !== null,
         hunt: this.hunt?.locked ? this.hunt.state() : null
       })
     }
@@ -263,7 +271,7 @@ export class World {
    */
   private meetForTest(id: string): boolean {
     const neighbour = this.neighbours.find((n) => n.id === id)
-    if (!neighbour || !this.player) return false
+    if (!neighbour || !this.player || this.show) return false
     if (this.meeting) this.endMeeting()
     this.stopWalking()
     const player = this.player.root.position
@@ -398,6 +406,7 @@ export class World {
   dispose(): void {
     this.disposed = true
     this.hunt?.dispose()
+    this.endShow()
     this.listeners.abort()
     this.resizeObserver.disconnect()
     this.renderer.setAnimationLoop(null)
@@ -432,6 +441,7 @@ export class World {
 
   /** Sends the player walking to a spot on the ground. */
   walkTo(x: number, z: number, showMarker = true): void {
+    if (this.show) return
     const target = new THREE.Vector3(x, 0, z)
     keepInWorld(target)
     // A click on a tree, the pond or a dinosaur means "go there", so aim for the nearest edge.
@@ -564,14 +574,54 @@ export class World {
     return best
   }
 
-  /** Stand-in: the level celebration (the volcano and its smoke). Another builder fills it in. Resolves when it is over. */
-  celebrateLevel(_next: number): Promise<void> {
-    return new Promise((resolve) => window.setTimeout(resolve, 1000))
+  /** A volcano erupts and its smoke writes the new level. Resolves when the camera is back on the player. */
+  celebrateLevel(next: number): Promise<void> {
+    return this.startShow('level', next)
   }
 
-  /** Stand-in: the party for winning the game. Another builder fills it in. Resolves when it is over. */
+  /** The party for winning the game: every volcano, sparks, leaves, everyone jumping. Resolves when it is over. */
   celebrateWin(): Promise<void> {
-    return new Promise((resolve) => window.setTimeout(resolve, 1000))
+    return this.startShow('win')
+  }
+
+  private startShow(kind: 'level' | 'win', level = 2): Promise<void> {
+    const player = this.player
+    if (this.showPromise) return this.showPromise
+    if (!player) return Promise.resolve()
+    // The meeting ends here, so the camera lets go of the animal before it turns to the volcano.
+    if (this.meeting) this.endMeeting()
+    this.stopWalking()
+    this.keysDown.clear()
+    this.show = new Celebration(
+      {
+        scene: this.scene,
+        aspect: this.camera.aspect,
+        home: player.root.position.clone().add(this.cameraOffset),
+        player: player.root.position,
+        jumpPlayer: () => {
+          const length = player.playOnce('jump')
+          this.cheeringUntil = this.timeSeconds + length
+          return length
+        },
+        jumpers: this.neighbours.flatMap((neighbour) => (neighbour.dino instanceof Dino ? [neighbour.dino] : [])),
+        fliers: this.neighbours.filter((neighbour) => neighbour.definition.flies).map((neighbour) => neighbour.dino)
+      },
+      kind,
+      level
+    )
+    this.showPromise = new Promise((resolve) => {
+      this.showEnded = resolve
+    })
+    return this.showPromise
+  }
+
+  /** Clears the show away, and lets whoever is waiting for it carry on. */
+  private endShow(): void {
+    this.show?.dispose()
+    this.show = null
+    this.showPromise = null
+    this.showEnded?.()
+    this.showEnded = null
   }
 
   /** The player pressed the cross: the hunt ends at once, with its found letters kept. */
@@ -628,6 +678,10 @@ export class World {
     this.updateHunt(deltaSeconds)
     this.movePlayer(deltaSeconds)
     this.updateNeighbours(deltaSeconds)
+    if (this.show) {
+      this.show.update(deltaSeconds)
+      if (this.show.done) this.endShow()
+    }
     this.updateScenery(timeMs / 1000, deltaSeconds)
     const level = waterLevel(timeMs / 1000)
     for (const { dino, rings } of this.ripples) {
@@ -678,7 +732,7 @@ export class World {
     const position = player.root.position
     const wading = -groundHeight(position.x, position.z) > WADING_DEPTH
     const pace = this.swimming > 0.5 ? SWIMMING_SPEED : wading ? WADING_SPEED : 1
-    const step = this.wantedStep(position, PLAYER_SPEED * pace * deltaSeconds)
+    const step = this.show ? null : this.wantedStep(position, PLAYER_SPEED * pace * deltaSeconds)
     this.standingStill = step === null
 
     // Fully underwater he swims: lifted just off the sea floor, leaning forward, bobbing gently.
@@ -723,7 +777,7 @@ export class World {
         const dz = looksAt.z - position.z
         player.root.rotation.y = turnToward(player.root.rotation.y, Math.atan2(dx, dz), 6 * deltaSeconds)
         this.secondsStanding += deltaSeconds
-        if (!this.paused && !this.meeting && !this.hunt && !beside.greeted && this.secondsStanding > 0.35) this.startMeeting(beside)
+        if (!this.paused && !this.show && !this.meeting && !this.hunt && !beside.greeted && this.secondsStanding > 0.35) this.startMeeting(beside)
       }
       if (this.timeSeconds > this.cheeringUntil) player.play('idle')
       player.update(deltaSeconds)
@@ -800,7 +854,7 @@ export class World {
       // A flock out on a hunt is moved by the hunt.
       if (this.hunt?.controls(dino)) continue
       if (roams) {
-        dino.attending = this.standingStill
+        dino.attending = this.standingStill && !this.show
         // Once he has moved well away from where it met him, it can greet him again.
         const at = neighbour.greetedAt
         if (at && playerPosition && Math.hypot(playerPosition.x - at.x, playerPosition.z - at.z) > 4) {
@@ -867,6 +921,10 @@ export class World {
       spot.lerp(this.meetingSpot, blend)
       look.lerp(this.meetingLook, blend)
     }
+    if (this.show && this.show.blend > 0.001) {
+      spot.lerp(this.show.spot, this.show.blend)
+      look.lerp(this.show.look, this.show.blend)
+    }
     this.camera.position.copy(spot)
     this.camera.lookAt(look)
     this.sun.position.copy(this.cameraFocus).add(SUN_OFFSET)
@@ -919,7 +977,9 @@ declare global {
       world: World
       walkTo(x: number, z: number): void
       meet(id: string): boolean
-      state(): { loaded: boolean; walking: boolean; x: number; z: number; meeting: string | null; hunt: HuntState | null }
+      celebrate(level: number): Promise<void>
+      win(): Promise<void>
+      state(): { loaded: boolean; walking: boolean; x: number; z: number; meeting: string | null; celebrating: boolean; hunt: HuntState | null }
     }
   }
 }
