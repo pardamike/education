@@ -41,6 +41,66 @@ export function fernFrond(): THREE.BufferGeometry {
 }
 
 /**
+ * Plants and shells that would hide the player or the animal he is meeting. In a meeting the camera sits
+ * low, and a blade of seagrass or a fern frond near the camera can cross the animal's face. So the ones that
+ * stand on the line from the camera to either of them, and the ones right at their feet, shrink away into
+ * the ground while the meeting lasts (`strength` eases from 0 to 1), and grow back when it is over.
+ */
+export const viewClear = {
+  camera: { value: new THREE.Vector3() },
+  // Far away until a meeting or a show says otherwise, so nothing is cleared by accident.
+  aimA: { value: new THREE.Vector3(0, 0, 1e5) },
+  aimB: { value: new THREE.Vector3(0, 0, 1e5) },
+  strength: { value: 0 }
+}
+
+const CLEAR_UNIFORMS = /* glsl */ `
+  uniform vec3 clearCamera;
+  uniform vec3 clearAimA;
+  uniform vec3 clearAimB;
+  uniform float clearStrength;
+  // 1 if a plant standing at base and reaching up to top hides the aim point from the camera, or stands at its feet.
+  float clearOne(vec3 base, float top, vec3 aim) {
+    vec2 line = aim.xz - clearCamera.xz;
+    float along = dot(base.xz - clearCamera.xz, line) / max(dot(line, line), 0.0001);
+    float feet = smoothstep(1.5, 0.9, distance(base.xz, aim.xz));
+    if (along > 1.0) return feet;
+    float onLine = clamp(along, 0.0, 1.0);
+    float aside = distance(clearCamera.xz + line * onLine, base.xz);
+    // The lane is wider near the camera, where a blade covers more of the screen.
+    float lane = 0.5 + (1.0 - onLine) * 0.9;
+    float sightY = mix(clearCamera.y, aim.y, onLine);
+    float inLane = smoothstep(lane + 0.5, lane, aside) * smoothstep(sightY - 0.9, sightY - 0.2, top);
+    return max(inLane, feet);
+  }
+`
+const CLEAR_VERTEX = /* glsl */ `
+  #ifdef USE_INSTANCING
+    vec3 clearBase = instanceMatrix[3].xyz;
+    float clearTop = clearBase.y + length(instanceMatrix[1].xyz) * 0.75;
+    float clearAmount = max(clearOne(clearBase, clearTop, clearAimA), clearOne(clearBase, clearTop, clearAimB));
+    transformed *= 1.0 - clearStrength * clearAmount;
+  #endif
+`
+
+/** Teaches an instanced material to shrink its copies that stand in the way of the camera (see `viewClear`). */
+export function clearsTheView<T extends THREE.Material>(material: T, key: string): T {
+  const before = material.onBeforeCompile
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer)
+    shader.uniforms['clearCamera'] = viewClear.camera
+    shader.uniforms['clearAimA'] = viewClear.aimA
+    shader.uniforms['clearAimB'] = viewClear.aimB
+    shader.uniforms['clearStrength'] = viewClear.strength
+    shader.vertexShader =
+      CLEAR_UNIFORMS + shader.vertexShader.replace('#include <project_vertex>', `${CLEAR_VERTEX}\n#include <project_vertex>`)
+  }
+  const keyBefore = material.customProgramCacheKey
+  material.customProgramCacheKey = () => `${keyBefore.call(material)}-clears-${key}`
+  return material
+}
+
+/**
  * A material for plants that sway. Each point is pushed sideways, more the nearer it is to the tip.
  * `strength` is 1 for the slow, wide swing of plants underwater and much less for a breeze on land.
  */
@@ -66,7 +126,7 @@ export function swayingMaterial(time: { value: number }, strength = 1): THREE.Me
   }
   // Two materials with different strengths must not share one compiled shader.
   material.customProgramCacheKey = () => `sway-${strength}`
-  return material
+  return clearsTheView(material, 'plants')
 }
 
 /** Where one copy of a shape goes. */
@@ -96,5 +156,7 @@ export function scatter(geometry: THREE.BufferGeometry, material: THREE.Material
     if (item.shade) mesh.setColorAt(i, color.set(item.shade))
   })
   mesh.frustumCulled = false
+  // Plants and shells lie in the shadows of the trees, rocks and animals as the ground does.
+  mesh.receiveShadow = true
   return mesh
 }
