@@ -19,6 +19,147 @@
     "speed": 0.9,
     "hash": "3b2b9ed9bd60"
   },
+  "finished": {
+    "text": "You already finished my lesson!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "aae4fad978d6"
+  },
+  "visit-allosaurus": {
+    "text": "Go and visit the Allosaurus!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "f554c5b490b8"
+  },
+  "visit-ankylosaurus": {
+    "text": "Go and visit the Ankylosaurus!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "247541d7e551"
+  },
+  "visit-brachiosaurus": {
+    "text": "Go and visit the Brachiosaurus!",
+    "ipa": "bɹˌækiəsˈɔːɹəs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "cb0c363a7eb9"
+  },
+  "visit-dilophosaurus": {
+    "text": "Go and visit the Dilophosaurus!",
+    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "8be3b2108cb6"
+  },
+  "visit-giganotosaurus": {
+    "text": "Go and visit the Giganotosaurus!",
+    "ipa": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "c14523df80d6"
+  },
+  "visit-microraptor": {
+    "text": "Go and visit the Microraptors!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "fdc8a8f8e7d8"
+  },
+  "visit-mosasaurus": {
+    "text": "Go and visit the Mosasaurus!",
+    "ipa": "mˌoʊzəsˈɔːɹəs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "c545dcbe1a85"
+  },
+  "visit-parasaurolophus": {
+    "text": "Go and visit the Parasaurolophus!",
+    "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "f30dfc421c54"
+  },
+  "visit-plesiosaurus": {
+    "text": "Go and visit the Plesiosaurus!",
+    "ipa": "plˌiːziəsˈɔːɹəs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "2dc16df75650"
+  },
+  "visit-pterodactyl": {
+    "text": "Go and visit the Pterodactyl!",
+    "ipa": "tˌɛɹədˈæktɪl",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "b1c22d3ec298"
+  },
+  "visit-quetzalcoatlus": {
+    "text": "Go and visit the Quetzalcoatlus!",
+    "ipa": "kˌɛtsəlkoʊˈætləs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "0dced90cdcae"
+  },
+  "visit-spinosaurus": {
+    "text": "Go and visit the Spinosaurus!",
+    "ipa": "spˌaɪnəsˈɔɹəs",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "8c461153276b"
+  },
+  "visit-stegosaurus": {
+    "text": "Go and visit the Stegosaurus!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "2e129ea3fce5"
+  },
+  "visit-triceratops": {
+    "text": "Go and visit the Triceratops!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "1527834a43dd"
+  },
+  "visit-velociraptor": {
+    "text": "Go and visit the Velociraptor!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "9752bf7b5fff"
+  },
+  "everyone": {
+    "text": "You visited everyone! Look at the volcano!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "ba1ebba1e72d"
+  },
+  "level-2": {
+    "text": "Level two!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "f18c7eb46423"
+  },
+  "level-3": {
+    "text": "Level three!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "6852dc514535"
+  },
+  "level-4": {
+    "text": "Level four!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "516e52df1411"
+  },
+  "level-5": {
+    "text": "Level five!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "f4ff48783e54"
+  },
+  "won": {
+    "text": "You finished every level! You win!",
+    "voice": "am_michael",
+    "speed": 0.9,
+    "hash": "de328ebb4abb"
+  },
   "back": {
     "text": "Hello again!",
     "voice": "am_michael",

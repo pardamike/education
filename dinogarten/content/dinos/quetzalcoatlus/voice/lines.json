@@ -18,5 +18,146 @@
     "voice": "af_bella",
     "speed": 0.9,
     "hash": "74a2e4c79bb9"
+  },
+  "finished": {
+    "text": "You already finished my lesson!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "24d6fcd4c16c"
+  },
+  "visit-allosaurus": {
+    "text": "Go and visit the Allosaurus!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "4749b3573b3a"
+  },
+  "visit-ankylosaurus": {
+    "text": "Go and visit the Ankylosaurus!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "2008ab412603"
+  },
+  "visit-apatosaurus": {
+    "text": "Go and visit the Apatosaurus!",
+    "ipa": "əpˌætəsˈɔɹəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "7843cf42debe"
+  },
+  "visit-brachiosaurus": {
+    "text": "Go and visit the Brachiosaurus!",
+    "ipa": "bɹˌækiəsˈɔːɹəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "a01def7ec9ce"
+  },
+  "visit-dilophosaurus": {
+    "text": "Go and visit the Dilophosaurus!",
+    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "c903da6e13a3"
+  },
+  "visit-giganotosaurus": {
+    "text": "Go and visit the Giganotosaurus!",
+    "ipa": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "40df3be92b8a"
+  },
+  "visit-microraptor": {
+    "text": "Go and visit the Microraptors!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "ab1cf6fdceef"
+  },
+  "visit-mosasaurus": {
+    "text": "Go and visit the Mosasaurus!",
+    "ipa": "mˌoʊzəsˈɔːɹəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "24a1edac9bc2"
+  },
+  "visit-parasaurolophus": {
+    "text": "Go and visit the Parasaurolophus!",
+    "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "67302097d281"
+  },
+  "visit-plesiosaurus": {
+    "text": "Go and visit the Plesiosaurus!",
+    "ipa": "plˌiːziəsˈɔːɹəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "8fad97068a32"
+  },
+  "visit-pterodactyl": {
+    "text": "Go and visit the Pterodactyl!",
+    "ipa": "tˌɛɹədˈæktɪl",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "970b777a469a"
+  },
+  "visit-spinosaurus": {
+    "text": "Go and visit the Spinosaurus!",
+    "ipa": "spˌaɪnəsˈɔɹəs",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "e0cd10203bc5"
+  },
+  "visit-stegosaurus": {
+    "text": "Go and visit the Stegosaurus!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "248985bed622"
+  },
+  "visit-triceratops": {
+    "text": "Go and visit the Triceratops!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "81a0c3248bd0"
+  },
+  "visit-velociraptor": {
+    "text": "Go and visit the Velociraptor!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "1406beacc410"
+  },
+  "everyone": {
+    "text": "You visited everyone! Look at the volcano!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "4bdc34668fac"
+  },
+  "level-2": {
+    "text": "Level two!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "6047bf9c8be3"
+  },
+  "level-3": {
+    "text": "Level three!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "cec80d3f858b"
+  },
+  "level-4": {
+    "text": "Level four!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "466f67c7922a"
+  },
+  "level-5": {
+    "text": "Level five!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "ebba833fa75a"
+  },
+  "won": {
+    "text": "You finished every level! You win!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "28b136b4ccfe"
   }
 }

@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dinosDir = join(here, "..", "..", "content", "dinos");
@@ -44,8 +44,18 @@ function article(name) {
   return /^[aeiou]/i.test(name) ? "an" : "a";
 }
 
-// The list of clips for one dinosaur: [clipName, text, speedMultiplier, ipaForTheName]
-function buildLines(id, dino) {
+// Every animal, so each one can send the player to all the others.
+const everyone = readdirSync(dinosDir, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(dinosDir, d.name, "dino.json")))
+  .map((d) => ({ id: d.name, name: JSON.parse(readFileSync(join(dinosDir, d.name, "dino.json"), "utf8")).name }))
+  .sort((a, b) => a.id.localeCompare(b.id));
+
+// The Microraptors are a flock, so they are visited in the plural (and have no hand-written sounds).
+const PLURAL = { microraptor: "Microraptors" };
+
+// The list of clips for one dinosaur: [clipName, text, speedMultiplier, ipaForTheName, theNameTheIpaReplaces]
+// The last one is only needed when the name in the text is not this dinosaur's own.
+async function buildLines(id, dino) {
   const name = dino.name;
   const ipa = pronunciations[id]; // hand-written phonemes for the name, if we have them
   const lines = [
@@ -53,6 +63,17 @@ function buildLines(id, dino) {
     ["name", `${name}.`, NAME_CLIP_SPEED, ipa],
     ["eats", `I eat ${dino.eats}.`, 1],
   ];
+  // Lines every animal says, lesson or not.
+  lines.push(["finished", "You already finished my lesson!", 1]);
+  for (const other of everyone) {
+    if (other.id === id) continue;
+    // A name in a sentence is said the way its own "name" clip says it.
+    const said = PLURAL[other.id] ?? other.name;
+    lines.push([`visit-${other.id}`, `Go and visit the ${said}!`, 1, PLURAL[other.id] ? undefined : pronunciations[other.id], said]);
+  }
+  lines.push(["everyone", "You visited everyone! Look at the volcano!", 1]);
+  for (const [level, word] of [[2, "two"], [3, "three"], [4, "four"], [5, "five"]]) lines.push([`level-${level}`, `Level ${word}!`, 1]);
+  lines.push(["won", "You finished every level! You win!", 1]);
   const lesson = dino.lesson;
   if (!lesson) return lines;
   lines.push(
@@ -64,135 +85,13 @@ function buildLines(id, dino) {
   // Everything a level can ask for, so every question has its clips.
   const letters = [...new Set(lesson.levels.flatMap((level) => (level.letters ?? "").split("")))].sort();
   const numbers = [...new Set(lesson.levels.flatMap((level) => range(...(level.numbers ?? level.eggs ?? [1, 0]))))].sort((a, b) => a - b);
-  if (lesson.type === "find-letter") {
-    for (const L of letters) {
-      // The letter the dinosaur's name starts with also says so.
-      const isFirst = name[0].toUpperCase() === L;
-      lines.push(
-        [`ask-${L}`, `Can you find the letter ${L}?`, 1],
-        [`yes-${L}`, `Yes! That is the letter ${L}.${isFirst ? ` ${L} is for ${name}!` : ""}`, 1, isFirst ? ipa : undefined],
-      );
-    }
+  const module = join(here, "lessons", `${lesson.type}.mjs`);
+  if (!existsSync(module)) {
+    console.error(`${id}: there is no lesson file for the type "${lesson.type}". Add tools/voices/lessons/${lesson.type}.mjs (see README.md).`);
+    process.exit(1);
   }
-  if (lesson.type === "find-number") {
-    for (const n of numbers) {
-      lines.push(
-        [`ask-${n}`, `Can you find the number ${NUMBERS[n]}?`, 1],
-        [`yes-${n}`, `Yes! That is the number ${NUMBERS[n]}.`, 1],
-      );
-    }
-  }
-  if (lesson.type === "find-key") {
-    // Every key any level can ask for, as letters and digits.
-    const keys = [...new Set(lesson.levels.flatMap((level) => level.keys.split("")))];
-    const what = (key) => (/\d/.test(key) ? `number ${NUMBERS[Number(key)]}` : `letter ${key}`);
-    for (const key of keys) {
-      lines.push(
-        [`ask-${key}`, `Can you press the ${what(key)}?`, 1],
-        [`yes-${key}`, `Yes! That is the ${what(key)}.`, 1],
-      );
-    }
-    // Any key can be pressed by mistake, so the dinosaur can name all of them.
-    for (const key of [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"]) lines.push([`is-${key}`, `That is the ${what(key)}.`, 1]);
-  }
-  if (lesson.type === "type-it") {
-    // The words and the numbers any level can ask for. The letters and digits are spelled out by name.
-    const words = [...new Set(lesson.levels.flatMap((level) => level.words ?? []))];
-    const spelled = (text) => [...text].map((c) => (/\d/.test(c) ? NUMBERS[Number(c)] : c.toUpperCase())).join(", ");
-    for (const word of words) {
-      lines.push(
-        [`ask-${word}`, `Let's write ${word}. ${spelled(word)}.`, 1],
-        [`yes-${word}`, `Yes! ${spelled(word)}. That spells ${word}!`, 1],
-      );
-    }
-    for (const n of numbers) {
-      if (n > 20) throw new Error(`NUMBERS only goes up to twenty, so ${n} has no words`);
-      lines.push(
-        [`ask-${n}`, `Let's write ${NUMBERS[n]}. ${capital(spelled(String(n)))}.`, 1],
-        [`yes-${n}`, `Yes! ${capital(spelled(String(n)))}. That makes ${NUMBERS[n]}!`, 1],
-      );
-    }
-    // Each letter and digit is said as it is typed: A.ogg says "A!", 7.ogg says "Seven!".
-    for (const L of new Set(words.join("").toUpperCase())) lines.push([L, `${L}!`, 1]);
-    if (numbers.length > 0) for (let d = 0; d <= 9; d++) lines.push([String(d), `${capital(NUMBERS[d])}!`, 1]);
-  }
-  if (lesson.type === "how-many") {
-    // Every sum any level can make: what he had, what he ate or caught, and what he has in the end.
-    const had = new Set(), ate = new Set(), more = new Set(), now = new Set();
-    for (const level of lesson.levels) {
-      if (level.takeAway) {
-        for (const start of range(2, level.takeAway)) {
-          for (const eaten of range(1, start - 1)) [had.add(start), ate.add(eaten), now.add(start - eaten)];
-        }
-      } else {
-        for (const start of range(1, level.add - 1)) {
-          for (const caught of range(1, level.add - start)) [had.add(start), more.add(caught), now.add(start + caught)];
-        }
-      }
-    }
-    const sorted = (set) => [...set].sort((a, b) => a - b);
-    for (const n of sorted(had)) lines.push([`had-${n}`, `I had ${NUMBERS[n]} fish.`, 1]);
-    for (const n of sorted(ate)) lines.push([`ate-${n}`, `I ate ${NUMBERS[n]}.`, 1]);
-    for (const n of sorted(more)) lines.push([`more-${n}`, `Then I caught ${NUMBERS[n]} more.`, 1]);
-    lines.push(["now", "How many do I have now?", 1]);
-    for (const n of sorted(now)) lines.push([`yes-${n}`, `Yes! Now I have ${NUMBERS[n]} fish.`, 1]);
-    // Each number said while counting the fish that are left.
-    for (let n = 1; n <= Math.max(...now); n++) lines.push([String(n), `${capital(NUMBERS[n])}!`, 1]);
-  }
-  if (lesson.type === "what-next") {
-    // Every letter any level can ask for, with the letters before it (up to three) said by name.
-    const alphabet = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-    const asked = [...new Set(lesson.levels.flatMap((level) => level.letters.split("")))].filter((L) => L !== "A").sort();
-    for (const L of asked) {
-      const at = alphabet.indexOf(L);
-      const before = alphabet.slice(Math.max(0, at - 3), at).join(", ");
-      lines.push(
-        [`ask-${L}`, `${before}. What comes next?`, 1],
-        [`yes-${L}`, `Yes! ${before}, ${L}.`, 1],
-      );
-    }
-  }
-  if (lesson.type === "first-sound") {
-    // Every word any level can ask about. The letter is said by name, as in "the letter S".
-    const words = [...new Set(lesson.levels.flatMap((level) => level.words ?? []))];
-    for (const word of words) {
-      lines.push(
-        [`ask-${word}`, `${capital(word)}. What letter does ${word} start with?`, 1],
-        [`yes-${word}`, `Yes! ${capital(word)} starts with the letter ${word[0].toUpperCase()}.`, 1],
-      );
-    }
-    // A level that sounds words out: one line asks for all of them, and each word has its own "yes".
-    const blended = [...new Set(lesson.levels.flatMap((level) => level.blend ?? []))];
-    if (blended.length > 0) lines.push(["listen", "Listen to the sounds. What word do they make?", 1]);
-    for (const word of blended) lines.push([`word-${word}`, `Yes! The word is ${word}.`, 1]);
-  }
-  if (lesson.type === "letter-sound") {
-    // One question line for every letter, and a "yes" for each letter any level can ask. The letter is said by name.
-    lines.push(["ask", "What letter makes this sound?", 1]);
-    for (const L of letters) lines.push([`yes-${L}`, `Yes! The letter ${L} makes that sound.`, 1]);
-  }
-  if (lesson.type === "abc-hunt") {
-    // The call to follow, the thanks at the end, and a pair of lines for every letter any level hides.
-    lines.push(["follow", "Let's go on an ABC hunt! Follow us!", 1], ["thanks", "Thank you! We found them all!", 1]);
-    for (const L of letters) {
-      lines.push(
-        [`seek-${L}`, `The letter ${L} is hiding near here! Can you find it?`, 1],
-        [`found-${L}`, `You found the letter ${L}!`, 1],
-      );
-    }
-  }
-  if (lesson.type === "count-eggs") {
-    // One clip for each number said while counting: 1.ogg says "One!", 2.ogg says "Two!", and so on.
-    for (let n = 1; n <= numbers[numbers.length - 1]; n++) lines.push([String(n), `${capital(NUMBERS[n])}!`, 1]);
-    lines.push(["ask", "Can you count my eggs? Tap them, one by one.", 1]);
-    for (const n of numbers) {
-      const eggs = n === 1 ? "egg" : "eggs";
-      lines.push(
-        [`find-${n}`, `${capital(NUMBERS[n])} ${eggs}! Can you find the number ${NUMBERS[n]}?`, 1],
-        [`yes-${n}`, `Yes! That is the number ${NUMBERS[n]}. I have ${NUMBERS[n]} ${eggs}!`, 1],
-      );
-    }
-  }
+  const { default: lessonLines } = await import(pathToFileURL(module).href);
+  lines.push(...lessonLines({ lesson, dino, id, name, ipa, letters, numbers, NUMBERS, range, capital }));
   return lines;
 }
 
@@ -281,12 +180,12 @@ for (const id of ids) {
   const linesPath = join(voiceDir, "lines.json");
   const old = existsSync(linesPath) ? JSON.parse(readFileSync(linesPath, "utf8")) : {};
   const next = {};
-  for (const [clip, text, mult, ipa] of buildLines(id, dino)) {
+  for (const [clip, text, mult, ipa, nameInText] of await buildLines(id, dino)) {
     const speed = Math.round(voice.speed * mult * 1000) / 1000;
     const hash = hashOf(text, ipa, voice.name, speed);
     next[clip] = { text, ...(ipa ? { ipa } : {}), voice: voice.name, speed, hash };
     const upToDate = old[clip]?.hash === hash && existsSync(join(voiceDir, `${clip}.ogg`));
-    if (!upToDate) todo.push({ id, name: dino.name, ipa, clip, text, voice: voice.name, speed, voiceDir });
+    if (!upToDate) todo.push({ id, name: nameInText ?? dino.name, ipa, clip, text, voice: voice.name, speed, voiceDir });
   }
   // Remove clips that are no longer wanted (e.g. a lesson was taken away).
   for (const clip of Object.keys(old)) {

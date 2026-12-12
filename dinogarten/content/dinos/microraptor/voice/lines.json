@@ -17,6 +17,148 @@
     "speed": 1.15,
     "hash": "06725968b1ad"
   },
+  "finished": {
+    "text": "You already finished my lesson!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "ee2f1d856e6e"
+  },
+  "visit-allosaurus": {
+    "text": "Go and visit the Allosaurus!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "b4120510b197"
+  },
+  "visit-ankylosaurus": {
+    "text": "Go and visit the Ankylosaurus!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "88e90155a8a2"
+  },
+  "visit-apatosaurus": {
+    "text": "Go and visit the Apatosaurus!",
+    "ipa": "əpˌætəsˈɔɹəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "3a238276077e"
+  },
+  "visit-brachiosaurus": {
+    "text": "Go and visit the Brachiosaurus!",
+    "ipa": "bɹˌækiəsˈɔːɹəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "d39e944e6466"
+  },
+  "visit-dilophosaurus": {
+    "text": "Go and visit the Dilophosaurus!",
+    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "51ccf96478e0"
+  },
+  "visit-giganotosaurus": {
+    "text": "Go and visit the Giganotosaurus!",
+    "ipa": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "7e3cd4c109e5"
+  },
+  "visit-mosasaurus": {
+    "text": "Go and visit the Mosasaurus!",
+    "ipa": "mˌoʊzəsˈɔːɹəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "4d86c90fdfaa"
+  },
+  "visit-parasaurolophus": {
+    "text": "Go and visit the Parasaurolophus!",
+    "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "5e5cc6c5f270"
+  },
+  "visit-plesiosaurus": {
+    "text": "Go and visit the Plesiosaurus!",
+    "ipa": "plˌiːziəsˈɔːɹəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "6c6a62648e32"
+  },
+  "visit-pterodactyl": {
+    "text": "Go and visit the Pterodactyl!",
+    "ipa": "tˌɛɹədˈæktɪl",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "91c8896165a9"
+  },
+  "visit-quetzalcoatlus": {
+    "text": "Go and visit the Quetzalcoatlus!",
+    "ipa": "kˌɛtsəlkoʊˈætləs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "1a66c67c5369"
+  },
+  "visit-spinosaurus": {
+    "text": "Go and visit the Spinosaurus!",
+    "ipa": "spˌaɪnəsˈɔɹəs",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "2e893f5b83ab"
+  },
+  "visit-stegosaurus": {
+    "text": "Go and visit the Stegosaurus!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "a6f526ecff24"
+  },
+  "visit-triceratops": {
+    "text": "Go and visit the Triceratops!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "17a0d3f58945"
+  },
+  "visit-velociraptor": {
+    "text": "Go and visit the Velociraptor!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "5c5be5de8f11"
+  },
+  "everyone": {
+    "text": "You visited everyone! Look at the volcano!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "b97c201ad9f4"
+  },
+  "level-2": {
+    "text": "Level two!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "6f4d2aa93b44"
+  },
+  "level-3": {
+    "text": "Level three!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "04c20d977d25"
+  },
+  "level-4": {
+    "text": "Level four!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "3e11355411ba"
+  },
+  "level-5": {
+    "text": "Level five!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "cf21543980db"
+  },
+  "won": {
+    "text": "You finished every level! You win!",
+    "voice": "af_nova",
+    "speed": 1.15,
+    "hash": "bfffe44396f7"
+  },
   "back": {
     "text": "Hello again!",
     "voice": "af_nova",

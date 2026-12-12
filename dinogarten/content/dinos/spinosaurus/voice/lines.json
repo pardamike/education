@@ -79,6 +79,147 @@
     "speed": 0.95,
     "hash": "9b20a21c8461"
   },
+  "finished": {
+    "text": "You already finished my lesson!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "939bc00a8842"
+  },
+  "visit-allosaurus": {
+    "text": "Go and visit the Allosaurus!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "ccb0c6b9c115"
+  },
+  "visit-ankylosaurus": {
+    "text": "Go and visit the Ankylosaurus!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "5565fcdec21c"
+  },
+  "visit-apatosaurus": {
+    "text": "Go and visit the Apatosaurus!",
+    "ipa": "əpˌætəsˈɔɹəs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "66bc836bd0c8"
+  },
+  "visit-brachiosaurus": {
+    "text": "Go and visit the Brachiosaurus!",
+    "ipa": "bɹˌækiəsˈɔːɹəs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "9080086fbf76"
+  },
+  "visit-dilophosaurus": {
+    "text": "Go and visit the Dilophosaurus!",
+    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "f4f24fc495d6"
+  },
+  "visit-giganotosaurus": {
+    "text": "Go and visit the Giganotosaurus!",
+    "ipa": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "0aa56c09fb80"
+  },
+  "visit-microraptor": {
+    "text": "Go and visit the Microraptors!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "247585fcdf28"
+  },
+  "visit-mosasaurus": {
+    "text": "Go and visit the Mosasaurus!",
+    "ipa": "mˌoʊzəsˈɔːɹəs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "1c9daf12c6a8"
+  },
+  "visit-parasaurolophus": {
+    "text": "Go and visit the Parasaurolophus!",
+    "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "701bb806e3f7"
+  },
+  "visit-plesiosaurus": {
+    "text": "Go and visit the Plesiosaurus!",
+    "ipa": "plˌiːziəsˈɔːɹəs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "6a1010af2a04"
+  },
+  "visit-pterodactyl": {
+    "text": "Go and visit the Pterodactyl!",
+    "ipa": "tˌɛɹədˈæktɪl",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "d1d325e1610e"
+  },
+  "visit-quetzalcoatlus": {
+    "text": "Go and visit the Quetzalcoatlus!",
+    "ipa": "kˌɛtsəlkoʊˈætləs",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "822e995969e2"
+  },
+  "visit-stegosaurus": {
+    "text": "Go and visit the Stegosaurus!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "e93ad71649f6"
+  },
+  "visit-triceratops": {
+    "text": "Go and visit the Triceratops!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "fa6fd4ca990e"
+  },
+  "visit-velociraptor": {
+    "text": "Go and visit the Velociraptor!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "8e7f87a719c4"
+  },
+  "everyone": {
+    "text": "You visited everyone! Look at the volcano!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "62d403f82454"
+  },
+  "level-2": {
+    "text": "Level two!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "603fea648fe7"
+  },
+  "level-3": {
+    "text": "Level three!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "edb5b48800cb"
+  },
+  "level-4": {
+    "text": "Level four!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "8dc46dd37833"
+  },
+  "level-5": {
+    "text": "Level five!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "2aea08eba998"
+  },
+  "won": {
+    "text": "You finished every level! You win!",
+    "voice": "am_santa",
+    "speed": 0.95,
+    "hash": "525179a561d0"
+  },
   "back": {
     "text": "Hello again!",
     "voice": "am_santa",
