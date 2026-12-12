@@ -9,3 +9,28 @@
 .rhyme .tile.tried {
   background: #fff;
 }
+
+/* The word being asked about: a round, flat bubble with a dotted edge, apart from the square tiles, and
+   with a wide gap before the speaker and the choices. It has no lift, shadow or colour border like a tile. */
+.rhyme-word {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 15vh;
+  height: 15vh;
+  margin-right: 4vh;
+  border: 0.7vh dotted #c9a227;
+  border-radius: 50%;
+  background: #fff3c4;
+  /* Taps on it do nothing, and it never looks pressable. */
+  pointer-events: none;
+  animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.rhyme-word-picture {
+  display: block;
+  width: 9.5vh;
+  height: 9.5vh;
+}

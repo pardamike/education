@@ -1153,7 +1153,8 @@ body,
   place-items: center;
   border: none;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.92);
+  /* A soft sky tint, not white, so pale animals (the fliers) stand out from the chip. */
+  background: #bfe0ee;
   box-shadow: 0 0.5vh 0 rgb(0 0 0 / 0.14);
   font: inherit;
   font-size: 3.4vh;
@@ -1171,13 +1172,18 @@ body,
   pointer-events: none;
 }
 
+/* The Quetzalcoatlus is nearly white, so its chip is a deeper blue. */
+.score-chip[data-animal='quetzalcoatlus'] {
+  background: #8fc3dc;
+}
+
 /* Finished: the picture is dimmed but still easy to tell, with a big check over it. */
 .score-chip.done {
-  background: rgb(255 255 255 / 0.6);
+  background: #dcebf1;
 }
 
 .score-chip.done img {
-  opacity: 0.6;
+  opacity: 0.75;
   filter: saturate(0.5);
 }
 
