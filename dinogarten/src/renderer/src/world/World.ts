@@ -173,6 +173,9 @@ export class World {
 
   /** The ABC hunt going on, until the flock is back home. */
   private hunt: Hunt | null = null
+  /** The flock's own spots at home, taken out of the way of walking while it is out hunting, and the walking map that goes with them. */
+  private homeSpots: Obstacle[] = []
+  private homeNavigator: Navigator | null = null
   /** The level-up or the party, while one is playing. Nobody walks or meets anyone meanwhile. */
   private show: Celebration | null = null
   private showEnded: (() => void) | null = null
@@ -843,6 +846,7 @@ export class World {
     this.cancelWalk()
     if (this.meeting) this.endMeeting()
     this.canvas.style.cursor = 'default'
+    this.clearHome(flock.map((neighbour) => neighbour.dino.root.position))
     this.hunt = new Hunt(
       {
         camera: this.camera,
@@ -852,6 +856,7 @@ export class World {
         cameraLookHeight: this.cameraRig.lookHeight,
         player,
         navigator: this.navigator,
+        home: this.homeSpots,
         hideouts: this.hideouts,
         others: this.neighbours
           .filter((neighbour) => neighbour.id !== request.id && !neighbour.roams)
@@ -872,6 +877,34 @@ export class World {
     )
   }
 
+  /**
+   * While the flock is away its home is empty, but its spots stay in the walking map as obstacles, and the little
+   * T. rex following it would go all the way round an empty ring. So they come out for the hunt.
+   */
+  private clearHome(flockAt: THREE.Vector3[]): void {
+    this.restoreHome(true)
+    this.homeSpots = this.obstacles.filter((obstacle) => flockAt.some((at) => flatDistance(obstacle, at) < 0.01))
+    if (this.homeSpots.length === 0) return
+    this.homeNavigator = this.navigator
+    for (const spot of this.homeSpots) this.obstacles.splice(this.obstacles.indexOf(spot), 1)
+    this.navigator = new Navigator(this.obstacles, PLAYER_RADIUS + 0.2)
+  }
+
+  /**
+   * Puts the flock's spots back. Not while the player stands in one (it would push him out with a jump), unless
+   * `now`: he walks free of them first.
+   */
+  private restoreHome(now: boolean): void {
+    if (this.homeSpots.length === 0) return
+    const here = this.player?.root.position
+    const inside = here && this.homeSpots.some((spot) => flatDistance(spot, here) < spot.r + PLAYER_RADIUS)
+    if (inside && !now) return
+    this.obstacles.push(...this.homeSpots)
+    this.homeSpots = []
+    this.navigator = this.homeNavigator
+    this.homeNavigator = null
+  }
+
   /** The player pressed the cross: the hunt ends at once, with its found letters kept. */
   stopHunt(): void {
     this.hunt?.stopEarly()
@@ -881,7 +914,10 @@ export class World {
     const hunt = this.hunt
     if (!hunt) return
     hunt.update(deltaSeconds)
-    if (!hunt.locked) this.canvas.style.cursor = ''
+    if (!hunt.locked) {
+      this.canvas.style.cursor = ''
+      this.restoreHome(hunt.over)
+    }
     if (!hunt.over) return
     // Home again. Nobody starts a meeting the moment the flock is back, wherever the player is standing.
     for (const neighbour of this.neighbours) if (hunt.controls(neighbour.dino)) neighbour.greeted = true
