@@ -57,7 +57,7 @@ The pictures on the Type it cards (a cat, a dog, a bus) are pictures on a card, 
 
 Each game has three levels, and each visit is a round of three questions. The number ranges follow the US Common Core kindergarten standards and the sound order follows the UK "Letters and Sounds" programme: [Common Core kindergarten maths](https://ospi.k12.wa.us/sites/default/files/2022-12/mathstandards_kindergarten.pdf), [Letters and Sounds](https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf).
 
-Every other land dinosaur introduces itself (its name, how to say it, what it eats) but has no lesson yet (the Giganotosaurus and the Ankylosaurus). The swimmers and the fliers do not introduce themselves yet: meetings only happen on land.
+Every other land dinosaur introduces itself (its name, how to say it, what it eats) but has no lesson yet (the Giganotosaurus and the Ankylosaurus). The swimmers and the fliers introduce themselves too: a swimmer comes to him under water, and a flier comes down to hover in front of him.
 
 **The eggs.** Every dinosaur hatched from an egg, but for most kinds no eggs have been found. None are known for Parasaurolophus itself, as far as we could find, so the game borrows from Hypacrosaurus, a close relative (both are duck-bills of the hollow-crested group, the lambeosaurines) whose nests, eggs and hatchlings were found in 1987. Its eggs were roughly spherical, about 24 by 18.5 cm, so the eggs in the lesson are drawn nearly round. Their cream colour and speckles are a guess. The egg lesson went to the Parasaurolophus and not the Stegosaurus for this reason: we could find no confirmed Stegosaurus eggs at all.
 
