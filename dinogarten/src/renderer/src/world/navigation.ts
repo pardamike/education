@@ -1,5 +1,40 @@
-import { isInWorld } from './coast'
+import type * as THREE from 'three'
+import { isInWorld, keepInWorld, shoreline } from './coast'
 import type { Obstacle } from './scenery'
+
+/**
+ * The beach reaches to x = +-44, but the rock walls that close it off stand just beyond, and out in the deep sea
+ * they are tall cliffs of boulders. So the further out to sea he goes, the further in from the walls he must stay:
+ * from the beach edge down to `DEEP_X` by the time the sea has a deep floor. Then the camera, which sits to one side
+ * of him in a meeting, never ends up inside a wall.
+ */
+const BEACH_X = 44
+const DEEP_X = 32
+/** How far out from the shore (in units) the squeeze takes to finish. */
+const SQUEEZE_OUT = 22
+
+/** How far east or west of the middle the player may stand, at this spot. */
+function widthAt(x: number, z: number): number {
+  const out = Math.min(1, Math.max(0, (shoreline(x) - z) / SQUEEZE_OUT))
+  const smooth = out * out * (3 - 2 * out)
+  return BEACH_X - (BEACH_X - DEEP_X) * smooth
+}
+
+/** True for a spot the player may stand on: in the world, and not out beyond the squeeze at the ends of the sea. */
+export function inPlayArea(x: number, z: number): boolean {
+  return isInWorld(x, z) && Math.abs(x) <= widthAt(x, z)
+}
+
+/** Moves a point back to where the player may stand, if it has strayed out. */
+export function keepInPlayArea(point: THREE.Vector3): void {
+  keepInWorld(point)
+  // The limit depends on where he is out to sea, so settle it in a couple of steps.
+  for (let pass = 0; pass < 3; pass++) {
+    const limit = widthAt(point.x, point.z)
+    if (Math.abs(point.x) <= limit) return
+    point.x = Math.sign(point.x) * limit
+  }
+}
 
 // Route-finding for click-to-move. The world is laid over with a grid of squares, each marked as
 // open or blocked, and a route is the shortest chain of open squares from the player to the click.
@@ -40,7 +75,7 @@ export class Navigator {
 
   /** True if the player's middle can be at this spot: inside the world and clear of every obstacle. */
   canStand(x: number, z: number): boolean {
-    if (!isInWorld(x, z)) return false
+    if (!inPlayArea(x, z)) return false
     return this.obstacles.every((obstacle) => Math.hypot(x - obstacle.x, z - obstacle.z) > obstacle.r + this.clearance)
   }
 

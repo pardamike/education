@@ -493,15 +493,15 @@ export class SeaReptile implements Creature {
     this.heading += turn
     // Ready to be met once it hangs there nearly still, with its nose toward him.
     this.settled = facePlayer && this.speed < 0.5 && Math.abs(difference) < 0.35
-    this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * Math.min(1, 3 * deltaSeconds)
-    this.speed += (wantedSpeed - this.speed) * Math.min(1, (comingFar ? 4 : 1.5) * deltaSeconds)
+    this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * (1 - Math.exp(-3 * deltaSeconds))
+    this.speed += (wantedSpeed - this.speed) * (1 - Math.exp(-(comingFar ? 4 : 1.5) * deltaSeconds))
 
     position.x += Math.sin(this.heading) * this.speed * deltaSeconds
     position.z += Math.cos(this.heading) * this.speed * deltaSeconds
     // Never scraping the bottom, never breaking the surface.
     const lowest = groundHeight(position.x, position.z) + this.height * 1.4
     const highest = waterLevel(0) - this.height * 1.2
-    const climb = (THREE.MathUtils.clamp(target.y, lowest, highest) - position.y) * Math.min(1, 0.9 * deltaSeconds)
+    const climb = (THREE.MathUtils.clamp(target.y, lowest, highest) - position.y) * (1 - Math.exp(-0.9 * deltaSeconds))
     position.y += climb
 
     // Nose follows the climb, and it banks into its turns.

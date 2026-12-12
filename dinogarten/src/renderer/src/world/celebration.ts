@@ -238,8 +238,9 @@ export class Celebration {
     const { home, player } = this.world
     const { duration } = this
     // The camera swings over to the show at the start and back at the end.
-    const swing = this.win ? 1.2 : 1.4
-    const back = this.win ? 1.2 : 1.1
+    // Long enough that the aim turns gently: the volcanoes are far off, so a short swing whips the view round.
+    const swing = this.win ? 2.2 : 2.4
+    const back = this.win ? 2.0 : 2.2
     this.blend = ease(t / swing) * (1 - ease((t - (duration - back)) / back))
     // A show held while the player is under the sea lifts the camera into the air, where the sky is.
     const minHeight = waterLevel(t) + 2.6
