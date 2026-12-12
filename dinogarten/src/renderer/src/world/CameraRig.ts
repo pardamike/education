@@ -1,11 +1,10 @@
 import * as THREE from 'three'
 import type { Creature } from './Dino'
 import type { Obstacle } from './scenery'
+import { lessonKind } from '../lessons'
 
 /** The camera never comes closer than this to the pair in a meeting, however small they are on screen. */
 const MIN_MEETING_DISTANCE = 4.2
-/** The lessons played on the keyboard. */
-const KEYBOARD_LESSONS = ['type-it', 'type-name', 'find-key']
 /**
  * How the camera swings to and from a meeting. The goal for the swing moves at a steady pace (it takes
  * this long to go all the way), and the camera follows that goal like a heavy, well-oiled door:
@@ -25,6 +24,17 @@ const UP = new THREE.Vector3(0, 1, 0)
 export interface MeetingSubject {
   dino: Creature
   definition: { flies?: unknown; lesson?: { type: string } }
+}
+
+/**
+ * Where the page has put the cards, as fractions of the window (0 to 1), told to the world by the page so
+ * the camera never has to look at the page itself. The name card's left and bottom edges are null while there is
+ * no card to see, and the lesson's top edge is null while there is no lesson.
+ */
+export interface PageLayout {
+  cardLeft: number | null
+  cardBottom: number | null
+  lessonTop: number | null
 }
 
 /** What the camera needs to know about a show: how far it has taken over the view, and where it looks from and at. */
@@ -71,6 +81,8 @@ export class CameraRig {
   private readonly noTurn = new THREE.Quaternion()
   /** Rocks and boulders in the sea and on the shore. A meeting never puts the camera in one or behind one. */
   solids: Obstacle[] = []
+  /** Where the page has put the name card and the lesson, as last told by the page. */
+  pageLayout: PageLayout = { cardLeft: null, cardBottom: null, lessonTop: null }
 
   constructor(private readonly camera: THREE.PerspectiveCamera) {}
 
@@ -185,25 +197,21 @@ export class CameraRig {
     // get a thinner strip. A flier's head hovers well above the player's, and that does not fit in the
     // strip, so for a flier the pair moves into the free space down the left side, where the faces can
     // sit anywhere from the top of the screen to just above the word box.
-    // TODO(waiting for the lesson kinds to say which lessons are keyboard ones): replace this fixed list.
-    const typing = KEYBOARD_LESSONS.includes(neighbour.definition.lesson?.type ?? '')
+    const typing = lessonKind(neighbour.definition.lesson?.type ?? '')?.keyboard === true
     const toTheSide = typing && !!neighbour.definition.flies
     // The name card is as wide as the name, so the free space beside it is whatever is left over. Its measured
     // edges are kept at their biggest, because the card grows into place as it pops in.
-    // TODO(waiting for the meeting card to hand over its edges): replace this page lookup.
-    const card = document.querySelector('.meeting .card')?.getBoundingClientRect()
-    if (card && card.width > 0) {
-      this.cardLeft = Math.min(this.cardLeft, card.left / window.innerWidth)
-      this.cardBottom = Math.max(this.cardBottom, card.bottom / window.innerHeight)
+    const page = this.pageLayout
+    if (page.cardLeft !== null && page.cardBottom !== null) {
+      this.cardLeft = Math.min(this.cardLeft, page.cardLeft)
+      this.cardBottom = Math.max(this.cardBottom, page.cardBottom)
     }
     const beside = toTheSide && this.cardLeft - 0.02 - 0.03 >= 0.2
     // A card too wide to leave room beside it puts the faces below it instead.
     const topEdge = beside ? 0.05 : toTheSide ? Math.max(0.3, this.cardBottom + 0.02) : 0.3
     // Whatever the lesson on screen really is (a word and three pictures stand taller than three tiles), the faces
     // stay above its top edge, and never in a band thinner than a tenth of the screen.
-    // TODO(waiting for the meeting card to hand over its top edge): replace this page lookup.
-    const lessonTop = document.querySelector('.meeting .lesson')?.getBoundingClientRect().top
-    const lessonEdge = lessonTop === undefined ? 1 : (lessonTop - window.innerHeight * 0.02) / window.innerHeight
+    const lessonEdge = page.lessonTop === null ? 1 : page.lessonTop - 0.02
     const bottomEdge = Math.max(topEdge + 0.1, Math.min(typing ? 0.42 : 0.67, lessonEdge))
     const leftEdge = beside ? 0.03 : 0.06
     const rightEdge = beside ? this.cardLeft - 0.02 : toTheSide ? 0.6 : 0.82

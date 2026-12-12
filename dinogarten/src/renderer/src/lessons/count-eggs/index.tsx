@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { say } from '../../voice'
 import { answerWrong, useAsk } from '../feedback'
-import { between, pickNear, pickSome } from '../random'
+import { range, pickNear, pickSome } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
@@ -26,7 +26,7 @@ interface EggQuestion {
 
 /** The questions for one level. Each has a different number of eggs. */
 function eggQuestions(level: Level, count: number): EggQuestion[] {
-  return pickSome(between(...level.eggs), count).map((eggs) => ({
+  return pickSome(range(...level.eggs), count).map((eggs) => ({
     kind: 'eggs',
     count: eggs,
     // Wrong tiles that are close, so he has to count properly and cannot just guess a far-off number.

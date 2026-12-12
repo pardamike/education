@@ -298,12 +298,6 @@
     "speed": 0.95,
     "hash": "ce9c57562f33"
   },
-  "had-10": {
-    "text": "I had ten fish.",
-    "voice": "am_santa",
-    "speed": 0.95,
-    "hash": "2bc7c1511ccf"
-  },
   "ate-1": {
     "text": "I ate one.",
     "voice": "am_santa",
@@ -345,18 +339,6 @@
     "voice": "am_santa",
     "speed": 0.95,
     "hash": "1666d0f0573c"
-  },
-  "ate-8": {
-    "text": "I ate eight.",
-    "voice": "am_santa",
-    "speed": 0.95,
-    "hash": "1da099dc0faa"
-  },
-  "ate-9": {
-    "text": "I ate nine.",
-    "voice": "am_santa",
-    "speed": 0.95,
-    "hash": "3c25067751e7"
   },
   "more-1": {
     "text": "Then I caught one more.",

@@ -8,7 +8,7 @@ import { SeaReptile, type SeaReptileKind, type SwimSpec } from './SeaReptile'
 import { shortestTurn } from './angles'
 import { groundHeight, shoreline, waterLevel } from './coast'
 import { Hunt, turnToward, type HuntRequest, type HuntView } from './Hunt'
-import { CameraRig } from './CameraRig'
+import { CameraRig, type PageLayout } from './CameraRig'
 import { Celebration } from './celebration'
 import { inPlayArea, keepInPlayArea, Navigator } from './navigation'
 import { drawPortraits } from './portraits'
@@ -740,6 +740,11 @@ export class World {
       })),
       request
     )
+  }
+
+  /** The page tells the world where its name card and lesson sit (fractions of the window), so the camera can keep the faces clear of them. */
+  setPageLayout(layout: PageLayout): void {
+    this.cameraRig.pageLayout = layout
   }
 
   /**
