@@ -159,5 +159,239 @@
     "voice": "am_michael",
     "speed": 0.95,
     "hash": "dbee4614fb46"
+  },
+  "back": {
+    "text": "Hello again!",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "90d00a01f187"
+  },
+  "again": {
+    "text": "Try again!",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "3e9c6b589f2e"
+  },
+  "show": {
+    "text": "Here it is!",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "bd5f05224821"
+  },
+  "done": {
+    "text": "Well done! You did it!",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "06ad98fc6817"
+  },
+  "ask": {
+    "text": "What letters make this sound?",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "853de4a916c5"
+  },
+  "yes-sh": {
+    "text": "Yes! S and H make that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "49664303396e"
+  },
+  "yes-ch": {
+    "text": "Yes! C and H make that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "fc9d74f446ab"
+  },
+  "yes-wh": {
+    "text": "Yes! W and H make that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "7f3f8d12bd63"
+  },
+  "ask-picture": {
+    "text": "Which one starts with this sound?",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "57d5d6a809a2"
+  },
+  "say-sheep": {
+    "text": "The sheep.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "86cee255b9f1"
+  },
+  "say-ship": {
+    "text": "The ship.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "64a4d1c6eebc"
+  },
+  "say-shell": {
+    "text": "The shell.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "2948cbbf5540"
+  },
+  "say-shoe": {
+    "text": "The shoe.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "f1facedc1476"
+  },
+  "say-chair": {
+    "text": "The chair.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "76f8342d06bd"
+  },
+  "say-cheese": {
+    "text": "The cheese.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "48bcf928e2e3"
+  },
+  "say-cherry": {
+    "text": "The cherry.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "5dae0362bb68"
+  },
+  "say-chick": {
+    "text": "The chick.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "ff68c8e8e900"
+  },
+  "say-whale": {
+    "text": "The whale.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "4815f8914c52"
+  },
+  "say-wheel": {
+    "text": "The wheel.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "f4868848117c"
+  },
+  "say-dog": {
+    "text": "The dog.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "798836a4e219"
+  },
+  "say-pig": {
+    "text": "The pig.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "a7a096a3d85b"
+  },
+  "say-bed": {
+    "text": "The bed.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "2cacf632f089"
+  },
+  "say-box": {
+    "text": "The box.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "738cac5646fe"
+  },
+  "say-moon": {
+    "text": "The moon.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "f0ed8fd865c2"
+  },
+  "say-nest": {
+    "text": "The nest.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "bcfada7eae54"
+  },
+  "say-key": {
+    "text": "The key.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "db2d94c7c464"
+  },
+  "say-goat": {
+    "text": "The goat.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "78814c2cf437"
+  },
+  "say-cup": {
+    "text": "The cup.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "ef7125804135"
+  },
+  "say-egg": {
+    "text": "The egg.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "b99c43d3088e"
+  },
+  "yes-sheep": {
+    "text": "Yes! Sheep starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "26b47b35c8ba"
+  },
+  "yes-ship": {
+    "text": "Yes! Ship starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "a86e1fb759b7"
+  },
+  "yes-shell": {
+    "text": "Yes! Shell starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "25a1e0fff8ef"
+  },
+  "yes-shoe": {
+    "text": "Yes! Shoe starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "b0a9b8741331"
+  },
+  "yes-chair": {
+    "text": "Yes! Chair starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "c369c88ff744"
+  },
+  "yes-cheese": {
+    "text": "Yes! Cheese starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "4a021fdac84b"
+  },
+  "yes-cherry": {
+    "text": "Yes! Cherry starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "9566143064cf"
+  },
+  "yes-chick": {
+    "text": "Yes! Chick starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "a21c4e521041"
+  },
+  "yes-whale": {
+    "text": "Yes! Whale starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "f00048f47f11"
+  },
+  "yes-wheel": {
+    "text": "Yes! Wheel starts with that sound.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "153d9d3834c3"
   }
 }

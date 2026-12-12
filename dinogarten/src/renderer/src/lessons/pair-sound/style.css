@@ -1,0 +1,12 @@
+/* Sounds made by two letters. The tiles come from the shared styles; these only add what is special here. */
+
+/* One size for a pair and for the single letters beside it, so the longer tile does not look like the answer. */
+.tile.letters {
+  font-size: 11vh;
+}
+
+/* The picture whose word is being said: it lifts and lights up. */
+.tile.lit {
+  background: #fff3b0;
+  transform: translateY(-0.8vh) scale(1.08);
+}

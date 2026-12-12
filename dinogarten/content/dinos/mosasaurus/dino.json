@@ -2,6 +2,19 @@
   "name": "Mosasaurus",
   "sayIt": "MOH-zuh-SORE-us",
   "eats": "fish",
+  "lesson": {
+    "type": "pair-sound",
+    "levels": [
+      { "pairs": ["sh"] },
+      { "pairs": ["ch"] },
+      { "pairs": ["wh"] },
+      { "pairs": ["sh", "ch", "wh"] },
+      {
+        "words": ["sheep", "ship", "shell", "shoe", "chair", "cheese", "cherry", "chick", "whale", "wheel"],
+        "others": ["dog", "pig", "bed", "box", "moon", "nest", "key", "goat", "cup", "egg"]
+      }
+    ]
+  },
   "voice": {
     "name": "am_michael",
     "speed": 0.95
