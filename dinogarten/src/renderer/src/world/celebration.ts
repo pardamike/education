@@ -262,7 +262,9 @@ export class Celebration {
     this.spot.set(home.x, Math.max(home.y + 0.8, minHeight), home.z)
     // Aim between the middle of the cone and the top of the writing, so both are on screen.
     const aimY = (site.height * 0.3 + words.topY) / 2
-    this.look.set(site.x, aimY, site.z)
+    // The camera looks a little to the right of the volcano, so the volcano stands on the left of the
+    // screen and the lettering has the rest of the width to itself, clear of the rising smoke.
+    this.look.set(site.x, aimY, site.z).addScaledVector(words.right, words.lookShift)
 
     // The ground shakes while the mountain rumbles, then settles.
     const rumble = ease((t - 1.1) / 0.8) * (1 - ease((t - 4.3) / 1.4))
@@ -374,7 +376,7 @@ export class Celebration {
     }
     this.sparks?.update(dt, -Infinity)
     const fade = 1 - ease((t - (this.duration - 1.6)) / 1.4)
-    this.leaves?.update(t, dt, player, t > 0.6 && t < this.duration - 5.5, fade)
+    this.leaves?.update(t, dt, player, this.spot, t > 0.6 && t < this.duration - 5.5, fade)
 
     // The fliers are drawn into a wide circle above the player, and let go again at the end.
     const pull = ease((t - 0.3) / 1.6) * (1 - ease((t - (this.duration - 1.8)) / 1.6))
@@ -412,6 +414,9 @@ class SmokeWords {
   readonly mesh: THREE.InstancedMesh
   /** The height of the top of the writing, for the camera. */
   readonly topY: number
+  /** Which way is right on the screen, and how far right of the volcano the camera should look. */
+  readonly right = new THREE.Vector3()
+  readonly lookShift: number
   private readonly target: THREE.Vector3[] = []
   private readonly start: THREE.Vector3[] = []
   private readonly away: THREE.Vector3[] = []
@@ -428,12 +433,18 @@ class SmokeWords {
     const toward = new THREE.Vector3(site.x - home.x, 0, site.z - home.z)
     const distance = toward.length()
     toward.normalize()
-    const right = new THREE.Vector3(-toward.z, 0, toward.x)
+    const right = this.right.set(-toward.z, 0, toward.x)
     // How much of the sky shows at that distance, and how big the digit may be: a third of the screen, but never wider than the screen allows.
     const seenHeight = 2 * distance * Math.tan(THREE.MathUtils.degToRad(25))
     const seenWidth = seenHeight * aspect
-    const digitWorld = Math.min(seenHeight * 0.34, (seenWidth * 0.72 * digitHeight) / width)
+    const digitWorld = Math.min(seenHeight * 0.34, (seenWidth * 0.56 * digitHeight) / width)
     const unit = digitWorld / digitHeight
+    // The volcano stands a fifth of the way across the screen and the writing is centred at 0.63 of it.
+    // The column of smoke leans right on the wind, but only a few metres, far less than the gap left.
+    const volcanoAt = 0.2
+    const writingAt = 0.64
+    this.lookShift = (0.5 - volcanoAt) * seenWidth
+    const writingShift = (writingAt - volcanoAt) * seenWidth
     const bottom = site.height + seenHeight * 0.17
     this.topY = bottom + digitWorld
 
@@ -445,7 +456,7 @@ class SmokeWords {
     dots.forEach((dot, index) => {
       this.target.push(
         new THREE.Vector3(site.x, bottom + dot.y * unit, site.z).addScaledVector(toward, -site.craterRadius * 3)
-          .addScaledVector(right, dot.x * unit + between(-0.12, 0.12) * dot.step * unit)
+          .addScaledVector(right, writingShift + dot.x * unit + between(-0.12, 0.12) * dot.step * unit)
           .addScaledVector(toward, between(-0.5, 0.5) * dot.step * unit)
       )
       this.start.push(site.top.clone().add(new THREE.Vector3(between(-1, 1), 0, between(-1, 1)).multiplyScalar(site.craterRadius * 0.6)))
@@ -527,13 +538,13 @@ class Leaves {
       this.sway[i] = between(0.6, 1.4)
       this.spin[i] = between(1.2, 3)
       this.phase[i] = between(0, 6.3)
-      this.size[i] = between(0.8, 1.4)
+      this.size[i] = between(0.7, 1.1)
     }
     scene.add(this.mesh)
     added.push(this.mesh)
   }
 
-  update(t: number, dt: number, around: THREE.Vector3, spawning: boolean, fade: number): void {
+  update(t: number, dt: number, around: THREE.Vector3, eye: THREE.Vector3, spawning: boolean, fade: number): void {
     const place = this.placer
     for (let i = 0; i < this.count; i++) {
       const position = this.position[i]!
@@ -556,7 +567,10 @@ class Leaves {
         place.position.copy(position)
         const spin = t * this.spin[i]! + this.phase[i]!
         place.rotation.set(spin, spin * 0.7, Math.sin(spin * 0.5) * 1.2)
-        place.scale.setScalar(this.size[i]! * fade)
+        // A leaf that drifts close to the camera shrinks away before it can fill the view, so the air stays
+        // full of leaves out in the scene but none ever looms over the lens.
+        const near = THREE.MathUtils.smoothstep(position.distanceTo(eye), 4, 9)
+        place.scale.setScalar(this.size[i]! * fade * near)
       }
       place.updateMatrix()
       this.mesh.setMatrixAt(i, place.matrix)
