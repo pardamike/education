@@ -1,12 +1,29 @@
 /* ---- A picture of a keyboard to press or click ---- */
 
+/* Keep the controls in one low row. The longest combination fits inside the meeting's side padding. */
+.choices.keyboard-choices {
+  --keyboard-unit: min(1vh, 0.66vw);
+  gap: calc(3.2 * var(--keyboard-unit));
+}
+
+.choices.keyboard-choices.find-key {
+  --keyboard-unit: min(1vh, 0.69vw);
+}
+
+.keyboard-choices > .again {
+  flex: none;
+  width: calc(11 * var(--keyboard-unit));
+  height: calc(11 * var(--keyboard-unit));
+  font-size: calc(5 * var(--keyboard-unit));
+}
+
 .keyboard {
-  --key: 7.6vh;
-  --key-gap: 0.8vh;
+  --key: calc(7.6 * var(--keyboard-unit, 1vh));
+  --key-gap: calc(0.8 * var(--keyboard-unit, 1vh));
   display: flex;
   flex-direction: column;
   gap: var(--key-gap);
-  padding: 1.2vh;
+  padding: calc(1.2 * var(--keyboard-unit, 1vh));
   border-radius: var(--radius-small);
   background: rgb(255 255 255 / 0.55);
   box-shadow: var(--shadow-large);
@@ -25,11 +42,11 @@
   height: var(--key);
   padding: 0;
   border: none;
-  border-radius: 1.6vh;
+  border-radius: calc(1.6 * var(--keyboard-unit, 1vh));
   background: #fff;
   box-shadow: 0 0.7vh 0 rgb(0 0 0 / 0.2);
   color: var(--ink);
-  font-size: 3.6vh;
+  font-size: calc(3.6 * var(--keyboard-unit, 1vh));
   font-weight: 800;
   transition:
     transform 0.12s,

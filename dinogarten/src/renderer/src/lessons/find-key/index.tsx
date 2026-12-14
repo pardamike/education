@@ -73,7 +73,7 @@ function FindKey({ dinosaur, question, locked, onRight }: QuestionProps<KeyQuest
 
   const isLetter = /[A-Z]/.test(key)
   return (
-    <div className="choices" data-type={key}>
+    <div className="choices keyboard-choices find-key" data-type={key}>
       <SpeakerButton disabled={locked} onClick={() => say(dinosaur, question.ask)} />
       <div className="card-shell key-card" data-target={key}>
         {key}

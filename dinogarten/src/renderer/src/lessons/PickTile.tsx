@@ -4,6 +4,7 @@ import { pictureOf } from './pictures'
 import { SpeakerButton } from './SpeakerButton'
 import { Tiles } from './Tiles'
 import type { PickQuestion } from './questions'
+import { useAnswerFlight } from './useAnswerFlight'
 import './PickTile.css'
 
 // One "pick the right tile" question, for finding a letter, finding a number, finding what comes next
@@ -31,8 +32,14 @@ export function PickTile({
   const here = useAsk(dinosaur, question.ask, question.sound ? () => sound(question.sound!) : undefined)
 
   const picture = question.picture ? pictureOf(question.picture) : undefined
+  const flight = useAnswerFlight<HTMLSpanElement>()
+  const right = (tile: HTMLButtonElement): void => {
+    if (question.sequence) flight.from(tile)
+    onRight()
+  }
+
   return (
-    <div className="choices">
+    <div className={`choices${question.sequence ? ' sequence-pick' : ''}`}>
       <SpeakerButton disabled={locked} onClick={hearIt} />
       {question.prompt && <div className="prompt">{question.prompt}</div>}
       {picture && (
@@ -41,18 +48,25 @@ export function PickTile({
         </div>
       )}
       {question.sequence && (
-        <div className="sequence" data-sequence={question.sequence.join('')}>
+        <div className={`sequence answer-sequence${locked ? ' complete' : ''}`} data-sequence={question.sequence.join('')}>
           {question.sequence.map((letter, place) => (
             <span key={letter} className="seq-card" style={{ animationDelay: `${place * 0.08}s` }}>
               {letter}
             </span>
           ))}
-          <span className="seq-card seq-empty" style={{ animationDelay: `${question.sequence.length * 0.08}s` }}>
-            ?
+          <span className="answer-slot">
+            <span className="seq-card seq-empty answer-placeholder" aria-hidden={locked} style={locked ? undefined : { animationDelay: `${question.sequence.length * 0.08}s` }}>
+              ?
+            </span>
+            {locked && (
+              <span ref={flight.destination} className="seq-card seq-answer">
+                {question.right}
+              </span>
+            )}
           </span>
         </div>
       )}
-      <Tiles right={question.right} others={question.others} onWrong={(last) => void answerWrong({ dinosaur, last, here, reask: hearIt })} onRight={onRight} />
+      <Tiles right={question.right} others={question.others} onWrong={(last) => void answerWrong({ dinosaur, last, here, reask: hearIt })} onRight={right} />
     </div>
   )
 }

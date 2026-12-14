@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useEffect, useRef, useState } from 'react'
 import { HUNT, huntLetters, turnsNeeded } from './animals'
 import { useLeave } from './leave'
@@ -15,7 +16,7 @@ import './MeetingCard.css'
 // player to the nearest animal that is not. Everything is spoken, because the player cannot read yet.
 // The words on screen are there for him to look at and for a grown-up to read along.
 
-const FOOD_PICTURES: Record<string, string> = { plants: '🌿', meat: '🍖', fish: '🐟' }
+const food = (diet: string) => diet === 'meat' || diet === 'fish' ? diet : 'plants'
 
 type Step = 'hello' | 'name' | 'eats' | 'lesson'
 
@@ -28,6 +29,7 @@ export function MeetingCard({
   playerName,
   level,
   turns,
+  nextVisit,
   onCheer,
   onTurn,
   onSayNext,
@@ -43,6 +45,8 @@ export function MeetingCard({
   level: number
   /** How many turns of this dinosaur's lesson are done at this level. */
   turns: number
+  /** Offered once this animal has suggested the next visit. */
+  nextVisit?: React.ReactNode
   /** A right answer: both dinosaurs jump for joy. */
   onCheer: () => void
   /** A turn was answered right: how many turns are now done. Saved at once. */
@@ -153,15 +157,15 @@ export function MeetingCard({
 
   return (
     <div className="meeting" ref={root}>
-      <div className="card">
+      <div className={round ? 'card compact' : 'card'}>
         <div className="name">
           <span className="first-letter">{meeting.name.slice(0, 1)}</span>
           {meeting.name.slice(1)}
         </div>
-        {step !== 'hello' && <div className="say-it">{meeting.sayIt}</div>}
-        {(step === 'eats' || step === 'lesson') && (
+        {!round && step !== 'hello' && <div className="say-it">{meeting.sayIt}</div>}
+        {!round && (step === 'eats' || step === 'lesson') && (
           <div className="eats">
-            <span className="food">{FOOD_PICTURES[meeting.eats] ?? '🍽️'}</span> {meeting.eats}
+            <span className="food"><Icon name={food(meeting.eats)} /></span> {meeting.eats}
           </div>
         )}
       </div>
@@ -173,6 +177,7 @@ export function MeetingCard({
           level={level}
           startTurn={Math.min(startTurn, TURNS)}
           context={{ playerName }}
+          nextVisit={over ? nextVisit : undefined}
           onCheer={onCheer}
           onTurn={onTurn}
           onDone={() => {
@@ -182,8 +187,9 @@ export function MeetingCard({
         />
       ) : (
         <div className="choices">
+          {nextVisit}
           <button className="again" aria-label="Hear it again" onClick={() => setReplays((count) => count + 1)}>
-            🔊
+            <Icon name="speaker" />
           </button>
         </div>
       )}

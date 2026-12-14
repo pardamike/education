@@ -4,15 +4,15 @@
 :root {
   --font: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
   /* The dark ink of every word and number. */
-  --ink: #3b3b4d;
-  --blue: #3d9be9;
-  --orange: #f2994a;
+  --ink: #213957;
+  --blue: #248bd9;
+  --orange: #ee832a;
   --yellow: #ffc933;
-  --green: #5ecb6b;
-  --green-dark: #3fae52;
+  --green: #30b879;
+  --green-dark: #149267;
   /* The flat drop shadows: the big one under a card, a tile or a panel, the small one under a chip or a button. */
-  --shadow-large: 0 1.2vh 0 rgb(0 0 0 / 0.16);
-  --shadow-small: 0 0.6vh 0 rgb(0 0 0 / 0.14);
+  --shadow-large: 0 0.82vh 0 #254f664d, 0 1.2vh 2vh #254f6630;
+  --shadow-small: 0 0.48vh 0 #1d475b42, 0 0.8vh 1.4vh #254f6625;
   --text-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.16);
   /* The round corners: a card, a tile or a panel, and a chip or a button. */
   --radius: 4.5vh;
@@ -41,7 +41,7 @@
 .card-shell {
   border: 1.1vh solid var(--edge, var(--blue));
   border-radius: var(--radius);
-  background: #fff;
+  background: linear-gradient(#fff 65%, #f5f9fd);
   box-shadow: var(--shadow-large);
   animation: var(--pop);
 }
@@ -133,4 +133,12 @@ body,
   75% {
     transform: translateY(-1.2vh) scale(1.04);
   }
+}
+
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+  pointer-events: none;
 }

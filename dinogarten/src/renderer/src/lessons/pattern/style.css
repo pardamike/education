@@ -53,3 +53,7 @@
 .pattern-tile {
   padding: 1.6vh;
 }
+
+.pattern-tile.found .plate-svg {
+  visibility: hidden;
+}

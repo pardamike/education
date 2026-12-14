@@ -3,6 +3,7 @@ import { answerWrong, useAsk } from '../feedback'
 import { pickSome, shuffled } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
+import { useAnswerFlight } from '../useAnswerFlight'
 import { useTries } from '../useTries'
 import './style.css'
 
@@ -106,10 +107,14 @@ function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<Patt
   const tries = useTries<number>(wrongCount)
   const here = useAsk(dinosaur, question.ask)
   const ask = (): Promise<boolean> => say(dinosaur, question.ask)
+  const flight = useAnswerFlight<HTMLSpanElement>()
+  const answer = question.tiles[question.right]!
 
-  const pick = (place: number): void => {
+  const pick = (place: number, tile: HTMLButtonElement): void => {
     if (tries.found || locked) return
     if (place === question.right) {
+      const shape = tile.querySelector('svg')
+      if (shape) flight.from(shape)
       tries.markFound()
       onRight()
       return
@@ -123,13 +128,20 @@ function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<Patt
     <div className="choices pattern">
       <SpeakerButton disabled={locked} onClick={ask} />
       <div className="pattern-body">
-        <div className="pattern-row" style={{ '--count': question.row.length + 1 } as React.CSSProperties}>
+        <div className={`pattern-row answer-sequence${tries.found ? ' complete' : ''}`} style={{ '--count': question.row.length + 1 } as React.CSSProperties}>
           {question.row.map((plate, place) => (
             <span key={place} className="plate" data-plate={key(plate)}>
               <PlateShape plate={plate} />
             </span>
           ))}
-          <span className="plate plate-gap">?</span>
+          <span className="answer-slot">
+            <span className="plate plate-gap answer-placeholder" aria-hidden={tries.found}>?</span>
+            {tries.found && (
+              <span ref={flight.destination} className="plate" data-plate={key(answer)}>
+                <PlateShape plate={answer} />
+              </span>
+            )}
+          </span>
         </div>
         <div className="pattern-tiles">
           {question.tiles.map((plate, place) => {
@@ -141,7 +153,7 @@ function PatternGame({ dinosaur, question, locked, onRight }: QuestionProps<Patt
                 data-choice={key(plate)}
                 data-right={isRight ? 'true' : undefined}
                 disabled={locked || tries.isOut(place, isRight)}
-                onClick={() => pick(place)}
+                onClick={(event) => pick(place, event.currentTarget)}
               >
                 <PlateShape plate={plate} />
               </button>

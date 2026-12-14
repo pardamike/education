@@ -4,12 +4,13 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 0.6vh;
-  min-width: 19vh;
+  gap: calc(0.6 * var(--keyboard-unit));
+  min-width: calc(19 * var(--keyboard-unit));
   box-sizing: border-box;
-  padding: 2vh 2vh 2.4vh;
+  padding: calc(2 * var(--keyboard-unit)) calc(2 * var(--keyboard-unit)) calc(2.4 * var(--keyboard-unit));
+  border-width: calc(1.1 * var(--keyboard-unit));
   color: var(--blue);
-  font-size: 12vh;
+  font-size: calc(12 * var(--keyboard-unit));
   font-weight: 800;
   line-height: 1;
 }

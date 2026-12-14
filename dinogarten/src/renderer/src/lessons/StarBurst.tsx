@@ -1,3 +1,4 @@
+import { Icon } from '../Icon'
 import './StarBurst.css'
 
 // The stars that fly off whatever was found. Put it inside the found button or slot, which is
@@ -51,7 +52,7 @@ export function StarBurst({ kind, place = 0 }: { kind: 'tile' | 'key' | 'slot'; 
           className={`star${EXTRA_CLASS[kind]}`}
           style={{ '--across': across, '--up': up, animationDelay: `${firstDelay + i * STAGGER_MS}ms` } as React.CSSProperties}
         >
-          ⭐
+          <Icon name="star" />
         </span>
       ))}
     </>

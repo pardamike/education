@@ -26,6 +26,8 @@ export interface QuestionProps<Q> {
   /** The dinosaur asking, by its folder name. Its voice says the lines. */
   dinosaur: string
   question: Q
+  /** True for the last question in this round, even when it was resumed partway through. */
+  finalTurn: boolean
   /** True while the right answer is being celebrated: the speaker must not cut that short. */
   locked: boolean
   /** Call once, when the question has been answered right. The round says "yes!" and moves on. */

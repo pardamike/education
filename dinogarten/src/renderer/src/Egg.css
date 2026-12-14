@@ -20,3 +20,17 @@
     inset calc(var(--egg, 12vh) * -0.08) calc(var(--egg, 12vh) * -0.1) 0 rgb(0 0 0 / 0.1),
     0 calc(var(--egg, 12vh) * 0.07) 0 rgb(0 0 0 / 0.16);
 }
+
+.picker .egg {
+  background:
+    radial-gradient(ellipse at 31% 25%, #ffffffe0 0 5%, transparent 7%),
+    radial-gradient(ellipse at 28% 28%, #ffffff61 0 10%, transparent 17%),
+    radial-gradient(ellipse at 67% 37%, var(--speckle) 0 8%, transparent 9%),
+    radial-gradient(ellipse at 40% 62%, var(--speckle) 0 10%, transparent 11%),
+    radial-gradient(ellipse at 69% 76%, var(--speckle) 0 5%, transparent 6%),
+    linear-gradient(140deg, color-mix(in srgb, var(--shell) 62%, white), var(--shell) 57%, color-mix(in srgb, var(--shell) 72%, #344638));
+  box-shadow:
+    inset 0 0 0 calc(var(--egg) * 0.026) #354d342c,
+    inset calc(var(--egg) * -0.045) calc(var(--egg) * -0.062) 0 #2f3a372b,
+    0 calc(var(--egg) * 0.065) calc(var(--egg) * 0.046) #51533940;
+}

@@ -64,7 +64,7 @@ function TypeIt({ dinosaur, question, locked, onRight }: QuestionProps<TypeQuest
 
   const picture = question.picture ? pictureOf(text) : undefined
   return (
-    <div className="choices" data-type={text.toUpperCase()}>
+    <div className="choices keyboard-choices" data-type={text.toUpperCase()}>
       <SpeakerButton disabled={locked || done} onClick={() => say(dinosaur, question.ask)} />
       <div className="card-shell type-card" data-word={text}>
         {picture && <img className="type-picture" src={picture} alt="" draggable={false} />}

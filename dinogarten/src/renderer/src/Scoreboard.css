@@ -3,7 +3,7 @@
 .scoreboard {
   position: fixed;
   top: 50%;
-  right: 1vh;
+  right: 1.75vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,24 +33,25 @@
   font-size: 3.4vh;
 }
 
-/* Sixteen animals make eight rows of two. At 6.2vh a row, the whole board is about 62vh tall. */
+/* Sixteen animals make eight rows of two. At 6.55vh a row, the whole board is about 62vh tall. */
 .score-chips {
   display: grid;
   grid-template-columns: repeat(2, auto);
-  gap: 0.9vh;
+  gap: 1.18vh;
 }
 
 .score-chip {
   position: relative;
   display: grid;
-  width: 6.2vh;
-  height: 6.2vh;
+  width: max(6.55vh, 40px);
+  height: max(6.55vh, 40px);
   padding: 0;
   place-items: center;
   border: none;
   border-radius: 50%;
   /* A soft sky tint, not white, so pale animals (the fliers) stand out from the chip. */
-  background: #bfe0ee;
+  background: linear-gradient(#f1fcff, #b2d9ee);
+  outline: 0.32vh solid #f7fcff;
   box-shadow: var(--shadow-small);
   font: inherit;
   font-size: 3.4vh;
@@ -118,6 +119,18 @@
 
 @keyframes score-pulse {
   50% {
-    transform: scale(1.25);
+    transform: scale(1.13);
   }
+}
+
+.score-chip.suggested {
+  outline-color: white;
+  z-index: 1;
+}
+.score-chip:hover {
+  background: #fff1aa;
+  outline-color: #ffd057;
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-chip.suggested { animation: none }
 }

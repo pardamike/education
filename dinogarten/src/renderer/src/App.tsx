@@ -49,7 +49,7 @@ export function App() {
   /** True while a level celebration is going on, so it never starts twice. */
   const celebrating = useRef(false)
   /** The visit of the meeting that last sent the player somewhere ("go and visit X"), so that suggestion outlives the meeting. */
-  const sentDuring = useRef<number | null>(null)
+  const [sentDuring, setSentDuring] = useState<number | null>(null)
   /** The visit of the latest meeting, kept after it ends so the end can be told from a lesson that sent him on. */
   const lastVisit = useRef<number | null>(null)
   if (meeting) lastVisit.current = meeting.visit
@@ -95,7 +95,7 @@ export function App() {
     const world = worldRef.current
     if (!player || !world || !worldReady || player.won) return
     const left = unfinishedIds(player)
-    const kept = sentDuring.current !== null && sentDuring.current === lastVisit.current && !meeting
+    const kept = sentDuring !== null && sentDuring === lastVisit.current && !meeting
     if (kept && suggestedRef.current && left.includes(suggestedRef.current)) return
     setSuggested(left.length > 0 ? (world.nearest(left) ?? left[0]!) : null)
   }, [meeting === null, shown?.id, levelNow, won, worldReady])
@@ -131,7 +131,7 @@ export function App() {
     const left = unfinishedIds(player)
     const target = left.length > 0 ? (worldRef.current?.nearest(left) ?? left[0]!) : null
     if (target) {
-      sentDuring.current = meetingRef.current?.visit ?? null
+      setSentDuring(meetingRef.current?.visit ?? null)
       setSuggested(target)
       await say(speaker, `visit-${target}`)
       return
@@ -157,9 +157,17 @@ export function App() {
 
   /** A picture on the scoreboard was tapped: the player is taken to that animal, and it says its name on the way. */
   const visit = (id: string): void => {
+    // Let the previous lesson unmount and stop its voice before starting the new name.
+    flushSync(() => worldRef.current?.walkToAnimal(id))
     void say(id, 'name')
-    worldRef.current?.walkToAnimal(id)
   }
+
+  const nextAnimal = meeting && meeting.visit === sentDuring && suggested
+    ? lessonAnimals.find((animal) => animal.id === suggested)
+    : null
+  useEffect(() => {
+    worldRef.current?.suggest(!meeting && !hunt && !showing && shown && !won ? suggested : null)
+  }, [meeting, hunt, showing, shown, won, suggested, worldReady])
 
   const startOver = (): void => {
     setSuggested(null)
@@ -178,6 +186,12 @@ export function App() {
             playerName={shown.name}
             level={shown.level}
             turns={shown.turns[meeting.id] ?? 0}
+            nextVisit={nextAnimal && portraits?.[nextAnimal.id] && (
+              <button className="next-visit" aria-label={'Visit ' + nextAnimal.name} onClick={() => visit(nextAnimal.id)}>
+                <img src={portraits[nextAnimal.id]} alt="" draggable={false} />
+                <svg aria-hidden="true" viewBox="0 0 40 40"><path fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" d="M7 20h25M22 9l11 11-11 11" /></svg>
+              </button>
+            )}
             onCheer={() => worldRef.current?.cheer()}
             onTurn={(done) => saveTurn(meeting.id, done)}
             onSayNext={sayNext}
@@ -195,7 +209,7 @@ export function App() {
           suggested={suggested}
           level={shown.level}
           portraits={portraits}
-          canAsk={() => !meeting && !hunt && !celebrating.current && !showing}
+          canAsk={() => (!meeting || !!nextAnimal) && !hunt && !celebrating.current && !showing}
           onVisit={visit}
         />
       )}

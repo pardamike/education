@@ -69,3 +69,49 @@
   /* A near miss between two tiles lands here and does nothing, instead of sending him walking off. */
   pointer-events: auto;
 }
+
+.card.compact {
+  border-radius: 6vh;
+  padding: 1.25vh 3.2vh;
+  box-shadow: var(--shadow-small);
+  animation: var(--fade-in);
+}
+.compact .name {
+  font-size: 4.6vh;
+}
+.compact .first-letter {
+  color: inherit;
+}
+.with-next {
+  position: relative;
+}
+.with-next .big-star {
+  position: absolute;
+  top: -1.2vh;
+  left: -3.8vh;
+  font-size: 8vh;
+  pointer-events: none;
+  transform: rotate(-14deg);
+  animation: var(--pop);
+}
+.next-visit {
+  display: flex;
+  align-items: center;
+  gap: 0.7vh;
+  padding: 0.4vh 2.6vh 0.4vh 0.4vh;
+  border: 0.65vh solid white;
+  border-radius: 10vh;
+  background: #118966;
+  box-shadow: 0 0.65vh 0 #175a50, 0 1.2vh 2vh #15384c4d;
+  color: white;
+  animation: var(--pop);
+  transition: transform 150ms;
+}
+.next-visit:hover { transform: scale(1.06) }
+.next-visit img {
+  width: 12.5vh;
+  height: 12.5vh;
+  border-radius: 50%;
+  background: #ffe388;
+}
+.next-visit svg { width: 6.5vh }

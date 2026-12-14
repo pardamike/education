@@ -2,15 +2,15 @@
 
 /*
  * The field the bubbles float in: below the name card at the top, above the speaker button at the
- * bottom, and clear of the scoreboard down the right edge. It does not take clicks itself, so the
+ * bottom, and clear of the two faces. It does not take clicks itself, so the
  * player can still walk away by clicking the world.
  */
 .bubble-field {
   position: fixed;
-  top: 34vh;
-  bottom: 20vh;
-  left: 4vw;
-  right: 24vh;
+  top: 50vh;
+  bottom: 28vh;
+  left: 7vw;
+  right: 7vw;
   pointer-events: none;
 }
 

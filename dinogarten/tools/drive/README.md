@@ -44,3 +44,9 @@ Several can run at once if each has its own `--data` name.
     pnpm smoke --data smoke2                     # another folder prefix, to run two at once
 
 The right answer is read from the page: `data-right` on the element to click or pop, `data-type` on the question for what to type. The table at the top of `smoke.mjs` says how each kind of lesson is answered; a new kind of lesson needs a line there.
+
+## Lesson feedback and layout (`pnpm check:lessons`)
+
+This optional check opens six lessons at level 4. It checks that the selected answers fill the sequence gaps, the matching picture joins the word, and the final egg hatches with the counts still visible after resuming a round. It follows the next portrait to the suggested animal and verifies that the round stayed complete. It also checks the speaker, prompt, and keyboard bounds at 1024×768 and 960×600, including a 44 px minimum target size.
+
+Run `pnpm build` in `dinogarten`, then run `pnpm check:lessons` in `tools/drive`. The check uses a fresh made-up player in `.data/lesson-checks-<pid>` and removes that folder when it finishes.

@@ -1,6 +1,8 @@
+import { Icon } from './Icon'
 import { useRef, useState } from 'react'
 import { Egg } from './Egg'
 import { useLeave } from './leave'
+import { Mascot } from './Mascot'
 import { COLOURS, freshProgress, type ColourName, type Player } from './players'
 import './PlayerPicker.css'
 
@@ -10,6 +12,15 @@ import './PlayerPicker.css'
 
 /** The longest a name can be, so it always fits under its egg. */
 const LONGEST_NAME = 12
+
+function PickerBrand({ colour }: { colour: ColourName }) {
+  return (
+    <header className="picker-brand">
+      <Mascot key={colour} colour={colour} />
+      <h1><span>Dino</span><span>garten</span></h1>
+    </header>
+  )
+}
 
 export function PlayerPicker({
   players,
@@ -42,7 +53,7 @@ export function PlayerPicker({
   if (adding || players.length === 0) {
     return (
       <div ref={root} className="picker">
-        <h1>Dinogarten</h1>
+        <PickerBrand colour={colour} />
         <form
           className="new-player"
           onSubmit={(event) => {
@@ -81,7 +92,7 @@ export function PlayerPicker({
               </button>
             )}
             <button type="submit" className="go" disabled={!name.trim()}>
-              Play ▶
+              Play <span className="picker-play-arrow" aria-hidden="true" />
             </button>
           </div>
         </form>
@@ -91,7 +102,7 @@ export function PlayerPicker({
 
   return (
     <div ref={root} className="picker">
-      <h1>Dinogarten</h1>
+      <PickerBrand colour="green" />
       <h2>Who is playing?</h2>
       <div className="players">
         {players.map((player) =>
@@ -119,7 +130,7 @@ export function PlayerPicker({
               <button className="play" data-player={player.name} onClick={() => onPick(player.id)}>
                 <Egg colour={player.colour} />
                 <span className="player-name">{player.name}</span>
-                <span className="player-level">{player.won ? '🏆' : `Level ${player.level}`}</span>
+                <span className="player-level">{player.won ? <Icon name="trophy" /> : `Level ${player.level}`}</span>
               </button>
               <button className="remove" aria-label={`Remove ${player.name}`} onClick={() => setRemoving(player.id)}>
                 ✕

@@ -5,6 +5,7 @@ import { range, pickNear, pickSome } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
+import { Hatchling } from './Hatchling'
 import './style.css'
 
 // "Count the eggs": a nest of eggs to touch one at a time. Each egg touched shows its number and the
@@ -48,7 +49,7 @@ function nestShape(count: number, tucked: boolean): { columns: number; egg: numb
   return count <= 10 ? { columns: Math.ceil(count / 2), egg: 6.4 } : { columns: 7, egg: 5 }
 }
 
-function CountEggs({ dinosaur, question, locked, onRight }: QuestionProps<EggQuestion>) {
+function CountEggs({ dinosaur, question, finalTurn, locked, onRight }: QuestionProps<EggQuestion>) {
   /** The eggs touched so far, in the order they were touched. */
   const [counted, setCounted] = useState<number[]>([])
   /** True once the last number has been said: the tiles come out. */
@@ -56,6 +57,8 @@ function CountEggs({ dinosaur, question, locked, onRight }: QuestionProps<EggQue
   const { count } = question
   const allCounted = counted.length >= count
   const { columns, egg: eggSize } = nestShape(count, asking)
+  // A front-row hatchling could cover a number behind it, so hatch the rightmost egg in the back row.
+  const hatchEgg = Math.min(columns, count) - 1
 
   const here = useAsk(dinosaur, 'ask')
 
@@ -86,7 +89,8 @@ function CountEggs({ dinosaur, question, locked, onRight }: QuestionProps<EggQue
               disabled={number > 0}
               onClick={() => void touch(egg)}
             >
-              {number || ''}
+              {finalTurn && locked && egg === hatchEgg && <Hatchling />}
+              <span className="egg-number">{number || ''}</span>
             </button>
           )
         })}

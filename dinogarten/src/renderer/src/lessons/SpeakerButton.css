@@ -23,3 +23,12 @@
 .again:active:not(:disabled) {
   transform: translateY(0.5vh);
 }
+
+.again {
+  color: #1b77a9;
+  padding: 0;
+  border: 0.6vh solid white;
+  background: linear-gradient(#fff, #dcf6ff);
+  font-size: 6vh;
+  box-shadow: 0 0.7vh 0 #75bad4, 0 1vh 1.5vh #19496640;
+}

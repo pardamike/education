@@ -16,6 +16,7 @@
 }
 
 .nest-egg {
+  position: relative;
   font-family: inherit;
   font-size: calc(var(--egg, 12vh) * 0.62);
   font-weight: 800;
@@ -50,4 +51,63 @@
 .nest.tucked {
   gap: 0.9vh;
   padding: 1vh 1.6vh 1.6vh;
+}
+
+.egg-number {
+  position: relative;
+}
+
+.egg-hatch {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 70%;
+  width: calc(var(--egg) * 1.62);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.nest-egg:has(.egg-hatch) {
+  z-index: 1;
+}
+
+.hatch-dino {
+  animation: hatch-rise 440ms var(--bounce) both;
+}
+
+.hatch-cap {
+  transform-origin: 44px 70px;
+  animation: hatch-shell 360ms ease-out both;
+}
+
+@keyframes hatch-rise {
+  from {
+    transform: translateY(61px);
+  }
+}
+
+@keyframes hatch-shell {
+  0% {
+    opacity: 1;
+  }
+
+  42% {
+    opacity: 1;
+    transform: translate(-10px, -12px) rotate(-24deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-32px, 14px) rotate(-96deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hatch-dino {
+    animation: none;
+  }
+
+  .hatch-cap {
+    display: none;
+  }
 }

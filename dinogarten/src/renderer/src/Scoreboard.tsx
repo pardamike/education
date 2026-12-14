@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useRef } from 'react'
 import { useLeave } from './leave'
 import './Scoreboard.css'
@@ -41,7 +42,7 @@ export function Scoreboard({
   return (
     <div ref={root} className="scoreboard">
       <div className="score-level" aria-label={`Level ${level}`}>
-        <span className="score-volcano">🌋</span>
+        <span className="score-volcano"><Icon name="volcano" /></span>
         {level}
       </div>
       <div className="score-chips">

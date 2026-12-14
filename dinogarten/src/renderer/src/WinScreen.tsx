@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useRef } from 'react'
 import { Egg } from './Egg'
 import { useLeave } from './leave'
@@ -13,7 +14,7 @@ export function WinScreen({ colour, onPlayAgain, onChangePlayer }: { colour: Col
   return (
     <div ref={root} className="win">
       <div className="win-trophy" aria-label="You win!">
-        🏆
+        <Icon name="trophy" />
       </div>
       <div className="win-title">You win!</div>
       <div className="win-buttons">

@@ -27,18 +27,19 @@ export function Tiles<Choice extends string | number>({
   pictures?: boolean
   /** A wrong tile was picked. `lastOne` is true when that leaves only the right tile. */
   onWrong: (lastOne: boolean) => void
-  onRight: () => void
+  /** A right tile was picked. The lesson can animate from the tile's position. */
+  onRight: (tile: HTMLButtonElement) => void
 }) {
   // The order is mixed up once and then kept, so tiles do not jump about mid-lesson.
   const [choices] = useState(() => shuffled([right, ...others]))
   // With every wrong tile tried, only the right one is left, and it is pointed out.
   const tries = useTries<Choice>(others.length)
 
-  const pick = (choice: Choice): void => {
+  const pick = (choice: Choice, tile: HTMLButtonElement): void => {
     if (tries.found || waiting) return
     if (choice === right) {
       tries.markFound()
-      onRight()
+      onRight(tile)
       return
     }
     onWrong(tries.tryWrong(choice) >= others.length)
@@ -55,7 +56,7 @@ export function Tiles<Choice extends string | number>({
             data-choice={choice}
             data-right={isRight ? 'true' : undefined}
             disabled={waiting || tries.isOut(choice, isRight)}
-            onClick={() => pick(choice)}
+            onClick={(event) => pick(choice, event.currentTarget)}
           >
             {pictures ? <img className="tile-picture" src={pictureOf(String(choice))} alt="" draggable={false} /> : choice}
             {isRight && tries.found && <StarBurst kind="tile" />}

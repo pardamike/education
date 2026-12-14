@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { sound } from '../../voice'
 import { answerWrong, useAsk } from '../feedback'
+import { pictureOf } from '../pictures'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
+import { useAnswerFlight } from '../useAnswerFlight'
 import type { QuestionProps } from '../types'
 import './style.css'
 
@@ -32,6 +34,7 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
   const [lit, setLit] = useState<number | null>(null)
   /** Counts the times the sounds were started or given up on: an older run sees it has changed and stops. */
   const run = useRef(0)
+  const flight = useAnswerFlight<HTMLImageElement>()
 
   // The sounds follow the ask line only if it was heard to the end.
   const here = useAsk(dinosaur, question.ask, () => spell())
@@ -60,9 +63,11 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
     void answerWrong({ dinosaur, last, here, reask: () => spell() })
   }
 
-  const right = (): void => {
+  const right = (tile: HTMLButtonElement): void => {
     run.current++
     setLit(null)
+    const image = tile.querySelector('img')
+    if (image) flight.from(image)
     onRight()
   }
 
@@ -70,7 +75,12 @@ export function SoundItOut({ dinosaur, question, locked, onRight }: QuestionProp
     <div className="choices blend">
       <div className="blend-top">
         <SpeakerButton label="Hear the sounds again" disabled={locked} onClick={() => spell()} />
-        <div className="card-shell blend-card" data-word={word}>
+        <div className={`card-shell blend-card${locked ? ' blend-matched' : ''}`} data-word={word}>
+          {locked && (
+            <span className="blend-match">
+              <img ref={flight.destination} className="blend-match-picture" src={pictureOf(word)} alt="" draggable={false} />
+            </span>
+          )}
           {[...word].map((letter, place) => (
             <button
               key={place}

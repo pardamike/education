@@ -50,6 +50,9 @@
   font-size: 6.6vh;
   font-weight: 800;
   line-height: 1;
+}
+
+.seq-card:not(.seq-answer) {
   animation: var(--pop);
 }
 
@@ -59,4 +62,13 @@
   border-color: var(--orange);
   background: rgb(255 255 255 / 0.6);
   color: var(--orange);
+}
+
+.sequence-pick .tile.found {
+  color: transparent;
+}
+
+.seq-card.seq-answer {
+  border-color: var(--green-dark);
+  color: #287b3c;
 }

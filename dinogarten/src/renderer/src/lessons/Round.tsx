@@ -1,3 +1,4 @@
+import { Icon } from '../Icon'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLeave } from '../leave'
 import { hush, say } from '../voice'
@@ -25,6 +26,7 @@ export function Round({
   level,
   startTurn,
   context,
+  nextVisit,
   onCheer,
   onTurn,
   onDone
@@ -37,6 +39,8 @@ export function Round({
   /** How many turns are already done, saved from last time. Read once, when the round starts. */
   startTurn: number
   context: LessonContext
+  /** Optional portrait button linking a completed round to the next animal. */
+  nextVisit?: ReactNode
   /** Called on every right answer: both dinosaurs jump for joy. */
   onCheer: () => void
   /** Called at once on every right answer, with how many turns are now done. This is what gets saved. */
@@ -111,13 +115,14 @@ export function Round({
       </div>
       {finished ? (
         <Slot key="done">
-          <div className="choices">
-            <span className="big-star">⭐</span>
+          <div className={nextVisit ? 'choices with-next' : 'choices'}>
+            {nextVisit}
+            <span className="big-star"><Icon name="star" /></span>
           </div>
         </Slot>
       ) : (
         <Slot key={current}>
-          <Question dinosaur={dinosaur} question={question} locked={celebrating} onRight={() => void right(question.yes)} />
+          <Question dinosaur={dinosaur} question={question} finalTurn={current + 1 === questions.length} locked={celebrating} onRight={() => void right(question.yes)} />
         </Slot>
       )}
     </div>
