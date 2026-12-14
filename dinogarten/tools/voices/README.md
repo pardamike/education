@@ -16,6 +16,14 @@ voice and speed did not change, so it finishes in a fraction of a second.
 
 `pnpm make triceratops velociraptor` only handles the dinosaurs you name.
 
+## Listen to the game
+
+Run `pnpm listen ~/Downloads/Dinogarten-voices.html` to build a self-contained listening page with
+the current dinosaur lines and human letter sounds. Use a fresh output filename each time.
+Open it in Chrome or Firefox, choose the speaker and line type, then use the arrow keys to step
+through the clips. Press F to flag a line. **Save notes** downloads a text file with the filenames
+and any comments. Save before closing the tab. Nothing is sent anywhere.
+
 ## The clips
 
 | clip | says |
@@ -37,13 +45,13 @@ voice and speed did not change, so it finishes in a fraction of a second.
 | `listen`, `word-cat`, ... | `first-sound`, for a level with `blend` words: "Listen to the sounds. What word do they make?", then for each such word "Yes! The word is cat." |
 | `ask`, `yes-S`, ... | `letter-sound`: "What letter makes this sound?", then a "yes" for each letter any level can ask: "Yes! The letter S makes that sound." The sound itself is a recording from `content/sounds/` |
 | `follow`, `thanks`, `seek-B`, `found-B`, ... | `abc-hunt`: "Let's go on an ABC hunt! Follow us!" and "Thank you! We found them all!", then for each letter any level hides "The letter B is hiding near here! Can you find it?" and "You found the letter B!" |
-| `A`, `B`, ..., `0`, `1`, ..., `9` | `type-it`: the name of each letter used by any word ("A!") and of each digit ("Seven!"), said as the key is typed |
+| `A`, `B`, ..., `0`, `1`, ..., `9` | `type-it`: the name of each letter used by any word ("Letter A.") and of each digit ("Number seven."), said as the key is typed |
 | `ask-bigger`, `yes-bigger`, ... | `bigger`: a pair for each wording any level asks (`bigger`, `smaller`, `biggest`, `smallest`, `more`, `fewer`): "Which one is bigger?" and "Yes! That one is bigger!" |
 | `pop`, `ask-red-circle`, `ask-red`, `ask-circle`, ... | `bubbles`: "Pop! You got it!", then one ask for each question any level can make. "Can you pop the red circle?" when a level mixes colours and shapes, "Can you pop the red bubble?" for colours alone, "Can you pop the circle?" for shapes alone |
 | `ask`, `yes` | `pattern`: "Look at my pattern. What comes next?" and "Yes! That is what comes next!", the same for every question |
 | `ask`, `yes-sh`, `ask-picture`, `say-ship`, `yes-ship`, ... | `pair-sound`: "What letters make this sound?" and "Yes! S and H make that sound." for each pair any level asks. For a level of pictures: "Which one starts with this sound?", "The ship." as each picture lights up, and "Yes! Ship starts with that sound." for each right word. The sound itself is a recording from `content/sounds/` |
 | `word-cat`, `ask-cat`, `yes-cat-hat`, ... | `rhyme`: each word said by name ("Cat."), "What rhymes with cat?" for each word in a family, and "Yes! Cat, hat. They rhyme!" for each ordered pair within a family |
-| `ask`, `yes`, `A`, `B`, ..., `Z` | `type-name`: "Can you write your name?", "Yes! You wrote your name!", and each letter said as it is typed ("A!"). The player's name is never spoken |
+| `ask`, `yes`, `A`, `B`, ..., `Z` | `type-name`: "Can you write your name?", "Yes! You wrote your name!", and each letter said as it is typed ("Letter A."). The player's name is never spoken |
 | `finished` | every animal: "You already finished my lesson!" |
 | `visit-<id>` | every animal, one for each other animal: "Go and visit the Triceratops!" (the Microraptors are a flock: "Go and visit the Microraptors!"). A name is said as its own `name` clip says it, so `pronunciations.json` applies inside these lines too |
 | `everyone` | every animal: "You visited everyone! Look at the volcano!" |
@@ -65,14 +73,18 @@ missing file if there is none. The file has one default export:
       return lines;
     }
 
-It returns an array of clips, each `[clip, text, speed, ipa?, nameInText?]`:
+It returns an array of clips, each `[clip, text, speed, ipa?, wordInText?, recording?]`:
 
 - `clip` is the file name without `.ogg`. It must not clash with the clips every animal gets, nor with the others in the file.
 - `text` is exactly what is said.
 - `speed` is a multiplier on the animal's own speed in `dino.json` (use `1`).
-- `ipa` and `nameInText` are only for putting a dinosaur's name inside the text with hand-written sounds: pass the
-  `ipa` from `pronunciations.json` and, if the name in the text is not this animal's own, that name as `nameInText`.
-  The name must come last before punctuation.
+- `ipa` supplies hand-written sounds for the first occurrence of `wordInText`.
+  When `wordInText` is omitted, it defaults to the speaking dinosaur's name. Use the
+  entry from `pronunciations.json` for a name, or `"ˈeɪ"` with `"A"` to say the letter A.
+- `recording` can supply an approved US `voice` for one clip. Pterodactyl uses `af_bella` for isolated picture names and keeps `af_alloy` for the rest of the dialogue.
+  Use `{ prompt, trim: [start, end] }` when a word sounds clearer within a phrase.
+  The time range selects the word from the raw reading of `prompt`, in seconds. Audition the result
+  after changing the voice or speed, as either change can move the word within the phrase.
 
 What the function is given:
 
@@ -118,7 +130,7 @@ Kokoro only takes plain text and works out the sounds itself, which can go wrong
 dinosaur names. To override one, add the sounds (IPA, the same symbols Kokoro uses)
 for that dinosaur to `pronunciations.json`, for example
 `"mosasaurus": "mˌoʊzəsˈɔːɹəs"`. `ˈ` marks the main stressed syllable and `ˌ` a lighter
-one. The name must come last before punctuation in its line (it does in every line today).
+one.
 Dinosaurs not listed use Kokoro's own guess.
 
 ## Check the clips

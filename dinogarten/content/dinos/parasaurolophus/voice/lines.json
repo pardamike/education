@@ -117,9 +117,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
+    "ipa": "æŋkˌaɪləsˈɔːɹəs",
     "voice": "af_bella",
     "speed": 1.05,
-    "hash": "6995336ea7d5"
+    "hash": "3fbe069ca234"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",

@@ -33,9 +33,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
+    "ipa": "æŋkˌaɪləsˈɔːɹəs",
     "voice": "af_sarah",
     "speed": 0.9,
-    "hash": "7485b71f04a7"
+    "hash": "91daf71a9c3b"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
@@ -192,9 +193,10 @@
   },
   "yes-A": {
     "text": "Yes! The letter A makes that sound.",
+    "ipa": "ˈeɪ",
     "voice": "af_sarah",
     "speed": 0.9,
-    "hash": "8b5c9f3bc62c"
+    "hash": "012f0484fe31"
   },
   "yes-B": {
     "text": "Yes! The letter B makes that sound.",

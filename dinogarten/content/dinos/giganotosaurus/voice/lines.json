@@ -33,9 +33,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
+    "ipa": "æŋkˌaɪləsˈɔːɹəs",
     "voice": "am_fenrir",
     "speed": 0.9,
-    "hash": "0ed2a57fe43c"
+    "hash": "db7b12a06bfd"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",

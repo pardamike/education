@@ -33,9 +33,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
+    "ipa": "æŋkˌaɪləsˈɔːɹəs",
     "voice": "af_bella",
     "speed": 0.9,
-    "hash": "2008ab412603"
+    "hash": "7c80aa71ce3f"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
@@ -197,159 +198,159 @@
     "hash": "2a5133c49e75"
   },
   "A": {
-    "text": "A!",
+    "text": "Letter A.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "1a51bdf11c43"
+    "speed": 1.05,
+    "hash": "7e407a1f61f4"
   },
   "B": {
-    "text": "B!",
+    "text": "Letter B.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "d97bd0636c74"
+    "speed": 1.05,
+    "hash": "2f80b596403a"
   },
   "C": {
-    "text": "C!",
+    "text": "Letter C.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "ea20fe44f929"
+    "speed": 1.05,
+    "hash": "24b4d2ebedd9"
   },
   "D": {
-    "text": "D!",
+    "text": "Letter D.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "82568c4ee539"
+    "speed": 1.05,
+    "hash": "87298c072ca1"
   },
   "E": {
-    "text": "E!",
+    "text": "Letter E.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "9b1d8e5df9e0"
+    "speed": 1.05,
+    "hash": "761ac5a9f275"
   },
   "F": {
-    "text": "F!",
+    "text": "Letter F.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "daa5863f781e"
+    "speed": 1.05,
+    "hash": "30908fafca0a"
   },
   "G": {
-    "text": "G!",
+    "text": "Letter G.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "f7470bb0e061"
+    "speed": 1.05,
+    "hash": "16452211c922"
   },
   "H": {
-    "text": "H!",
+    "text": "Letter H.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "0f951ef819fc"
+    "speed": 1.05,
+    "hash": "deef64bb568f"
   },
   "I": {
-    "text": "I!",
+    "text": "Letter I.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "78abf5ab0807"
+    "speed": 1.05,
+    "hash": "0af13abae398"
   },
   "J": {
-    "text": "J!",
+    "text": "Letter J.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "7c07afe930f7"
+    "speed": 1.05,
+    "hash": "bd869c4caba8"
   },
   "K": {
-    "text": "K!",
+    "text": "Letter K.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "adb4f77292ba"
+    "speed": 1.05,
+    "hash": "7c1df16f5c9c"
   },
   "L": {
-    "text": "L!",
+    "text": "Letter L.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "eed5eea12852"
+    "speed": 1.05,
+    "hash": "a7d547e94c1e"
   },
   "M": {
-    "text": "M!",
+    "text": "Letter M.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "558780fa5233"
+    "speed": 1.05,
+    "hash": "c589d222a69f"
   },
   "N": {
-    "text": "N!",
+    "text": "Letter N.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "5fff2721670b"
+    "speed": 1.05,
+    "hash": "cbc9bb8cffb0"
   },
   "O": {
-    "text": "O!",
+    "text": "Letter O.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "42df5c4746f9"
+    "speed": 1.05,
+    "hash": "aeaffba660f9"
   },
   "P": {
-    "text": "P!",
+    "text": "Letter P.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "280d65574252"
+    "speed": 1.05,
+    "hash": "b032d3e05bcd"
   },
   "Q": {
-    "text": "Q!",
+    "text": "Letter Q.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "ebfa5cad2440"
+    "speed": 1.05,
+    "hash": "73020e73641a"
   },
   "R": {
-    "text": "R!",
+    "text": "Letter R.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "40f402d56287"
+    "speed": 1.05,
+    "hash": "7da31589c5d3"
   },
   "S": {
-    "text": "S!",
+    "text": "Letter S.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "8fa6ce60a5a2"
+    "speed": 1.05,
+    "hash": "1154e757dd79"
   },
   "T": {
-    "text": "T!",
+    "text": "Letter T.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "fec3c2619b4c"
+    "speed": 1.05,
+    "hash": "56edbda39a0c"
   },
   "U": {
-    "text": "U!",
+    "text": "Letter U.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "a0b44deb5ce6"
+    "speed": 1.05,
+    "hash": "e78edae6ba49"
   },
   "V": {
-    "text": "V!",
+    "text": "Letter V.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "50495096b378"
+    "speed": 1.05,
+    "hash": "4bacfa3831cb"
   },
   "W": {
-    "text": "W!",
+    "text": "Letter W.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "858dea70c763"
+    "speed": 1.05,
+    "hash": "e4ef62c3adbf"
   },
   "X": {
-    "text": "X!",
+    "text": "Letter X.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "c1e545379f90"
+    "speed": 1.05,
+    "hash": "7e02fe76c0e8"
   },
   "Y": {
-    "text": "Y!",
+    "text": "Letter Y.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "929d26530f72"
+    "speed": 1.05,
+    "hash": "d83a244666ad"
   },
   "Z": {
-    "text": "Z!",
+    "text": "Letter Z.",
     "voice": "af_bella",
-    "speed": 0.9,
-    "hash": "a2db30244964"
+    "speed": 1.05,
+    "hash": "2e3d03c40697"
   }
 }

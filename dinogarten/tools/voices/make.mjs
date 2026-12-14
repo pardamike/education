@@ -53,8 +53,8 @@ const everyone = readdirSync(dinosDir, { withFileTypes: true })
 // The Microraptors are a flock, so they are visited in the plural (and have no hand-written sounds).
 const PLURAL = { microraptor: "Microraptors" };
 
-// The list of clips for one dinosaur: [clipName, text, speedMultiplier, ipaForTheName, theNameTheIpaReplaces]
-// The last one is only needed when the name in the text is not this dinosaur's own.
+// The list of clips for one dinosaur: [clipName, text, speedMultiplier, ipa, wordInText, recording]
+// With IPA and no wordInText, the sounds replace the speaking dinosaur's name.
 async function buildLines(id, dino) {
   const name = dino.name;
   const ipa = pronunciations[id]; // hand-written phonemes for the name, if we have them
@@ -95,8 +95,10 @@ async function buildLines(id, dino) {
   return lines;
 }
 
-function hashOf(text, ipa, voice, speed) {
-  return createHash("sha1").update(JSON.stringify([PIPELINE_VERSION, text, ipa, voice, speed])).digest("hex").slice(0, 12);
+function hashOf(text, ipa, voice, speed, recording) {
+  const settings = [PIPELINE_VERSION, text, ipa, voice, speed];
+  if (recording) settings.push(recording);
+  return createHash("sha1").update(JSON.stringify(settings)).digest("hex").slice(0, 12);
 }
 
 // Turn text into phonemes the same way kokoro-js does: punctuation is kept,
@@ -112,16 +114,16 @@ async function phonemes(text) {
   return out.join("");
 }
 
-// Say a line. When we have hand-written phonemes (IPA) for the dinosaur name,
-// the text is split at the name: the words around it go through espeak and the
-// name uses our phonemes. The name must be the last word before punctuation.
-async function speak(tts, text, name, ipa, voice, speed) {
+// Say a line with hand-written phonemes for a word and espeak for the surrounding text.
+async function speak(tts, text, word, ipa, voice, speed) {
   if (!ipa) return tts.generate(text, { voice, speed });
-  const at = text.indexOf(name);
+  const at = text.indexOf(word);
   const before = text.slice(0, at);
-  const after = text.slice(at + name.length);
-  const space = before.endsWith(" ") ? " " : ""; // espeak drops the space after "a", so put it back
-  const phonemeString = ((await phonemes(before)) + space + ipa + (await phonemes(after))).trim();
+  const after = text.slice(at + word.length);
+  // espeak drops space at either edge of a phrase.
+  const beforeSpace = before.endsWith(" ") ? " " : "";
+  const afterSpace = after.startsWith(" ") ? " " : "";
+  const phonemeString = ((await phonemes(before)) + beforeSpace + ipa + afterSpace + (await phonemes(after))).trim();
   const { input_ids } = tts.tokenizer(phonemeString, { truncation: true });
   return tts.generate_from_ids(input_ids, { voice, speed });
 }
@@ -180,12 +182,14 @@ for (const id of ids) {
   const linesPath = join(voiceDir, "lines.json");
   const old = existsSync(linesPath) ? JSON.parse(readFileSync(linesPath, "utf8")) : {};
   const next = {};
-  for (const [clip, text, mult, ipa, nameInText] of await buildLines(id, dino)) {
+  for (const [clip, text, mult, ipa, wordInText, recording] of await buildLines(id, dino)) {
+    const { voice: clipVoice = voice.name, ...source } = recording ?? {};
+    const crop = source.trim ? source : undefined;
     const speed = Math.round(voice.speed * mult * 1000) / 1000;
-    const hash = hashOf(text, ipa, voice.name, speed);
-    next[clip] = { text, ...(ipa ? { ipa } : {}), voice: voice.name, speed, hash };
+    const hash = hashOf(text, ipa, clipVoice, speed, crop);
+    next[clip] = { text, ...(ipa ? { ipa } : {}), ...(crop ? { recording: crop } : {}), voice: clipVoice, speed, hash };
     const upToDate = old[clip]?.hash === hash && existsSync(join(voiceDir, `${clip}.ogg`));
-    if (!upToDate) todo.push({ id, name: nameInText ?? dino.name, ipa, clip, text, voice: voice.name, speed, voiceDir });
+    if (!upToDate) todo.push({ id, word: wordInText ?? dino.name, ipa, clip, text, recording: crop, voice: clipVoice, speed, voiceDir });
   }
   // Remove clips that are no longer wanted (e.g. a lesson was taken away).
   for (const clip of Object.keys(old)) {
@@ -209,11 +213,17 @@ console.log(`Making ${todo.length} clip(s). Loading the model (first run downloa
 const tts = await KokoroTTS.from_pretrained(MODEL, { dtype: "q8", device: "cpu" });
 const tmp = mkdtempSync(join(tmpdir(), "dino-voice-"));
 
-for (const { id, name, ipa, clip, text, voice, speed, voiceDir } of todo) {
-  const audio = await speak(tts, text, name, ipa, voice, speed);
+for (const { id, word, ipa, clip, text, recording, voice, speed, voiceDir } of todo) {
+  const audio = await speak(tts, recording?.prompt ?? text, word, ipa, voice, speed);
   const wav = join(tmp, "clip.wav");
   await audio.save(wav);
-  encodeClip(wav, join(voiceDir, `${clip}.ogg`));
+  let source = wav;
+  if (recording) {
+    const [start, end] = recording.trim;
+    source = join(tmp, "trimmed.wav");
+    ffmpeg(["-i", wav, "-af", `atrim=start=${start}:end=${end},asetpts=PTS-STARTPTS`, source]);
+  }
+  encodeClip(source, join(voiceDir, `${clip}.ogg`));
   console.log(`  ${id}/${clip}  (${voice} x${speed})  "${text}"`);
 }
 

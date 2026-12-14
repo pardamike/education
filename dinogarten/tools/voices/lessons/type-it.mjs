@@ -1,5 +1,8 @@
 // Lines for the "type-it" lesson. See "Add a new kind of lesson" in README.md.
-export default function lines({ lesson, name, letters, numbers, NUMBERS, capital }) {
+// Give the key labels some context and say them a little faster than the lesson lines.
+const KEY_SPEED = 8 / 7;
+
+export default function lines({ lesson, numbers, NUMBERS, capital }) {
   const lines = [];
   // The words and the numbers any level can ask for. The letters and digits are spelled out by name.
   const words = [...new Set(lesson.levels.flatMap((level) => level.words ?? []))];
@@ -17,8 +20,10 @@ export default function lines({ lesson, name, letters, numbers, NUMBERS, capital
       [`yes-${n}`, `Yes! ${capital(spelled(String(n)))}. That makes ${NUMBERS[n]}!`, 1],
     );
   }
-  // Each letter and digit is said as it is typed: A.ogg says "A!", 7.ogg says "Seven!".
-  for (const L of new Set(words.join("").toUpperCase())) lines.push([L, `${L}!`, 1]);
-  if (numbers.length > 0) for (let d = 0; d <= 9; d++) lines.push([String(d), `${capital(NUMBERS[d])}!`, 1]);
+  // These three labels sound clearer when synthesized without a final period.
+  for (const L of new Set(words.join("").toUpperCase())) lines.push([L, `Letter ${L}${L === "N" ? "" : "."}`, KEY_SPEED]);
+  if (numbers.length > 0) {
+    for (let d = 0; d <= 9; d++) lines.push([String(d), `Number ${NUMBERS[d]}${d === 3 || d === 8 ? "" : "."}`, KEY_SPEED]);
+  }
   return lines;
 }

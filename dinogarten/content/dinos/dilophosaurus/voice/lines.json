@@ -1,63 +1,63 @@
 {
   "0": {
-    "text": "Zero!",
+    "text": "Number zero.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "2ddb69b7433a"
+    "speed": 1.2,
+    "hash": "84e5026efb05"
   },
   "1": {
-    "text": "One!",
+    "text": "Number one.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "826c763af9ba"
+    "speed": 1.2,
+    "hash": "ad7a73c71587"
   },
   "2": {
-    "text": "Two!",
+    "text": "Number two.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "69383b8b06b3"
+    "speed": 1.2,
+    "hash": "919d5cffb945"
   },
   "3": {
-    "text": "Three!",
+    "text": "Number three",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "8f79689370d9"
+    "speed": 1.2,
+    "hash": "2a43f869344e"
   },
   "4": {
-    "text": "Four!",
+    "text": "Number four.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "c3c950103fe4"
+    "speed": 1.2,
+    "hash": "cfb3a5e43495"
   },
   "5": {
-    "text": "Five!",
+    "text": "Number five.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "0fe45b6a5532"
+    "speed": 1.2,
+    "hash": "f3e5480b81d9"
   },
   "6": {
-    "text": "Six!",
+    "text": "Number six.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "fa31328f31cb"
+    "speed": 1.2,
+    "hash": "73b49bb9a464"
   },
   "7": {
-    "text": "Seven!",
+    "text": "Number seven.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "fa4c3313825d"
+    "speed": 1.2,
+    "hash": "0d435b8168e3"
   },
   "8": {
-    "text": "Eight!",
+    "text": "Number eight",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "ec3511c76050"
+    "speed": 1.2,
+    "hash": "3ae2c63e3782"
   },
   "9": {
-    "text": "Nine!",
+    "text": "Number nine.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "320daca968ec"
+    "speed": 1.2,
+    "hash": "659376e4404f"
   },
   "hello": {
     "text": "Hello! I am a Dilophosaurus.",
@@ -93,9 +93,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
+    "ipa": "æŋkˌaɪləsˈɔːɹəs",
     "voice": "af_sky",
     "speed": 1.05,
-    "hash": "b14a4e5b835c"
+    "hash": "feee5e27c5fc"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
@@ -569,105 +570,105 @@
     "hash": "8f25dbcaba47"
   },
   "C": {
-    "text": "C!",
+    "text": "Letter C.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "ffd7dd444735"
+    "speed": 1.2,
+    "hash": "d1ddef80dc77"
   },
   "A": {
-    "text": "A!",
+    "text": "Letter A.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "31b63e816775"
+    "speed": 1.2,
+    "hash": "d2c1d9df60f3"
   },
   "T": {
-    "text": "T!",
+    "text": "Letter T.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "9a22ace686e6"
+    "speed": 1.2,
+    "hash": "d42dfe2ea8df"
   },
   "D": {
-    "text": "D!",
+    "text": "Letter D.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "4c65ed347efa"
+    "speed": 1.2,
+    "hash": "66012245c8e3"
   },
   "O": {
-    "text": "O!",
+    "text": "Letter O.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "e8c56279e11d"
+    "speed": 1.2,
+    "hash": "f469215a87af"
   },
   "G": {
-    "text": "G!",
+    "text": "Letter G.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "a8edf335a38b"
+    "speed": 1.2,
+    "hash": "805fde7907e8"
   },
   "S": {
-    "text": "S!",
+    "text": "Letter S.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "5354d9586632"
+    "speed": 1.2,
+    "hash": "150e231facdc"
   },
   "U": {
-    "text": "U!",
+    "text": "Letter U.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "2bcd9a870966"
+    "speed": 1.2,
+    "hash": "3dfeb1e5b936"
   },
   "N": {
-    "text": "N!",
+    "text": "Letter N",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "0c6f362d38d4"
+    "speed": 1.2,
+    "hash": "981adef519c5"
   },
   "H": {
-    "text": "H!",
+    "text": "Letter H.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "5e56d25bb465"
+    "speed": 1.2,
+    "hash": "7ccde8a896d9"
   },
   "E": {
-    "text": "E!",
+    "text": "Letter E.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "0534ade30aab"
+    "speed": 1.2,
+    "hash": "be7ecdebc52c"
   },
   "P": {
-    "text": "P!",
+    "text": "Letter P.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "d67e5fa1a1c4"
+    "speed": 1.2,
+    "hash": "7e858e946195"
   },
   "I": {
-    "text": "I!",
+    "text": "Letter I.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "373c63633d30"
+    "speed": 1.2,
+    "hash": "c6e22b268ae8"
   },
   "B": {
-    "text": "B!",
+    "text": "Letter B.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "02f70148b6d4"
+    "speed": 1.2,
+    "hash": "7bdcc90a3d0a"
   },
   "F": {
-    "text": "F!",
+    "text": "Letter F.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "4330e3f2c015"
+    "speed": 1.2,
+    "hash": "30b50b562566"
   },
   "X": {
-    "text": "X!",
+    "text": "Letter X.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "25da0df702ce"
+    "speed": 1.2,
+    "hash": "69d19b1c98e8"
   },
   "V": {
-    "text": "V!",
+    "text": "Letter V.",
     "voice": "af_sky",
-    "speed": 1.05,
-    "hash": "e0a0859d1b6d"
+    "speed": 1.2,
+    "hash": "d3752dc7aab4"
   }
 }

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-US">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinogarten · Voice review</title>
+<style>
+  * { box-sizing: border-box }
+  body { font: 16px system-ui, sans-serif; color: #173e3a; background: #f6f7ed; margin: 0 auto; max-width: 850px; padding: 5vh 20px }
+  header, nav, section { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+  header { justify-content: space-between }
+  h1 { margin: 0; font-size: 24px }
+  small, p { color: #416660 }
+  small { letter-spacing: .08em; text-transform: uppercase; font-weight: 750 }
+  nav { margin: 24px 0 14px }
+  select, button, input { padding: 12px; border-radius: 12px; border: 1px solid #c1d5c8; color: inherit; background: white; font: inherit; min-width: 0 }
+  button, select { cursor: pointer; font-weight: 650 }
+  select, input { flex: 1 1 150px }
+  button:disabled { opacity: .5; cursor: default }
+  main { border-radius: 24px; padding: clamp(16px, 4vw, 36px); background: white; box-shadow: 0 6px 24px #173e3a0f }
+  #line { font-size: clamp(24px, 4vw, 36px); margin: 12px 0 8px; line-height: 1.25 }
+  #detail { margin: 0; overflow-wrap: anywhere }
+  #flag { margin-left: auto }
+  #flag[aria-pressed=true] { background: #ffe09d; color: #644300 }
+  #play { color: white; background: #106852; padding-inline: 24px }
+  audio { width: 100%; margin: 26px 0 18px }
+  label { display: block; margin-top: 20px }
+  label input[type=text] { display: block; width: 100%; margin-top: 6px }
+  input[type=checkbox] { accent-color: #106852 }
+  footer { margin-top: 20px; font-size: 14px; line-height: 1.5 }
+</style>
+<header><h1>Dinogarten · Voice review</h1><button id="save">Save notes</button></header>
+<nav>
+  <select id="speaker" aria-label="Speaker"><option value="">All speakers</option></select>
+  <select id="kind" aria-label="Line type">
+    <option value="name">Names</option><option value="">All clips</option>
+    <option value="hello">Introductions</option><option value="key">Typing keys</option>
+    <option value="ask">Questions</option><option value="word">Picture words</option>
+    <option value="visit">Directions</option><option value="yes">Answers</option>
+    <option value="flag">Flagged</option>
+  </select>
+  <input type="search" id="search" placeholder="Find a word or clip" aria-label="Find a word or clip">
+</nav>
+<main>
+  <small id="position" aria-live="polite"></small>
+  <h2 id="line"></h2>
+  <p id="detail"></p>
+  <audio id="audio" controls preload="metadata"></audio>
+  <section>
+    <button id="prev">← Back</button><button id="play">Replay</button><button id="next">Next →</button>
+    <button id="flag" aria-pressed="false">Flag</button>
+  </section>
+  <label><input type="checkbox" id="advance"> Play the next clip automatically</label>
+  <label>Listening note<input type="text" id="note" placeholder="What sounded off?"></label>
+</main>
+<footer>
+  Use the arrow keys to step through clips. Press Space to replay and F to flag.
+  Notes stay in this tab. Save them before closing to get a text file with the exact clip names.
+</footer>
+<script>
+  const clips = /* recordings */[]
+  const get = id => document.getElementById(id)
+  const player = get('audio')
+  let list = [], current = 0
+  for (const name of new Set(clips.map(c => c.name))) get('speaker').add(new Option(name, name))
+  function filter() {
+    const speaker = get('speaker').value, kind = get('kind').value, query = get('search').value.toLowerCase().trim()
+    list = clips.filter(c => {
+      if (speaker && speaker !== c.name) return false
+      if (query && ![c.name, c.key, c.text].some(s => s.toLowerCase().includes(query))) return false
+      if (kind === 'flag') return c.flag || c.note
+      if (kind === 'key') return /^[A-Z0-9]$/.test(c.key) && ['Dilophosaurus', 'Quetzalcoatlus'].includes(c.name)
+      return !kind || c.key.split('-')[0] === kind
+    })
+    show(0)
+  }
+  function mark() {
+    const c = list[current]
+    get('flag').setAttribute('aria-pressed', String(!!c?.flag))
+    get('flag').textContent = c?.flag ? 'Flagged' : 'Flag'
+    const n = clips.filter(c => c.flag || c.note).length
+    get('save').disabled = !n
+    get('save').textContent = 'Save notes (' + n + ')'
+  }
+  function show(i, play = false) {
+    current = i
+    const c = list[i]
+    player.pause()
+    player.removeAttribute('src')
+    get('position').textContent = c ? [c.name, (i + 1) + ' of ' + list.length].join('   ·   ') : 'No matches'
+    get('line').textContent = c?.text ?? 'Try a different filter'
+    get('detail').textContent = c ? [c.guide, c.voice, c.key + '.ogg'].filter(Boolean).join('   ·   ') : ''
+    get('note').value = c?.note ?? ''
+    get('prev').disabled = i === 0
+    get('next').disabled = i + 1 >= list.length
+    for (const key of ['play', 'flag', 'note']) get(key).disabled = !c
+    mark()
+    if (c) player.src = 'data:audio/ogg;base64,' + c.audio
+    player.load()
+    if (c && play) get('play').click()
+  }
+  get('speaker').onchange = () => { if (get('speaker').value === 'Phonics') get('kind').value = ''; filter() }
+  get('kind').onchange = get('search').oninput = filter
+  get('prev').onclick = () => show(current - 1, true)
+  get('next').onclick = () => show(current + 1, true)
+  get('play').onclick = () => { player.currentTime = 0; player.play().catch(() => {}) }
+  player.onended = () => { if (get('advance').checked) get('next').click() }
+  player.onerror = () => { if (player.hasAttribute('src')) get('detail').textContent = 'This browser could not play the Ogg clip. Try Chrome or Firefox.' }
+  get('flag').onclick = () => { const c = list[current]; c.flag = !c.flag; mark() }
+  get('note').oninput = e => { list[current].note = e.target.value; mark() }
+  get('save').onclick = () => {
+    const lines = clips.filter(c => c.flag || c.note).map(c => [c.name, c.key + '.ogg', c.text, c.note || 'Review'].join('  |  '))
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }))
+    link.download = 'Dinogarten-notes.txt'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,select,audio')) return
+    const action = { ArrowLeft: 'prev', ArrowRight: 'next', ' ': 'play', f: 'flag' }[e.key]
+    if (action && !(e.key === ' ' && e.target.matches('button'))) { e.preventDefault(); get(action).click() }
+  })
+  filter()
+</script>
+</html>

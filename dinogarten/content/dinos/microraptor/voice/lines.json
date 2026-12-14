@@ -31,9 +31,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
+    "ipa": "æŋkˌaɪləsˈɔːɹəs",
     "voice": "af_nova",
     "speed": 1.15,
-    "hash": "88e90155a8a2"
+    "hash": "f3c88bf8763e"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
@@ -197,9 +198,10 @@
   },
   "seek-A": {
     "text": "The letter A is hiding near here! Can you find it?",
+    "ipa": "ˈeɪ",
     "voice": "af_nova",
     "speed": 1.15,
-    "hash": "1a15e68dc9b7"
+    "hash": "f1778298f1ad"
   },
   "found-A": {
     "text": "You found the letter A!",

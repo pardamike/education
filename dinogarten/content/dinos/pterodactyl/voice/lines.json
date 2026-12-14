@@ -33,9 +33,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
+    "ipa": "æŋkˌaɪləsˈɔːɹəs",
     "voice": "af_alloy",
     "speed": 1.1,
-    "hash": "96642856c4c1"
+    "hash": "371ae9a795c2"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
@@ -186,297 +187,325 @@
   },
   "word-cat": {
     "text": "Cat.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "571c5ed3a7bc"
+    "hash": "a0b67e0a86b0"
   },
   "word-hat": {
     "text": "Hat.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "182fb14c800d"
+    "hash": "e2a5894b864a"
   },
   "word-bat": {
     "text": "Bat.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "1bc8d728ee7d"
+    "hash": "b2abd30aa6b7"
   },
   "word-dog": {
     "text": "Dog.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "c85aa0d76c68"
+    "hash": "002078c41fb4"
   },
   "word-frog": {
     "text": "Frog.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "db52f06502d7"
+    "hash": "702846c7df14"
   },
   "word-log": {
     "text": "Log.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "29bed0ba256e"
+    "hash": "d4eecefb4cfe"
   },
   "word-fox": {
     "text": "Fox.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "93c87d65c38a"
+    "hash": "900d8886284f"
   },
   "word-box": {
     "text": "Box.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "46c14a9bdae2"
+    "hash": "8eedd5f07d5a"
   },
   "word-moon": {
     "text": "Moon.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "9593b51399b0"
+    "hash": "c83dca78eaf0"
   },
   "word-spoon": {
     "text": "Spoon.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "dab2c633bb58"
+    "hash": "b837b8f30843"
   },
   "word-key": {
     "text": "Key.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "6ce3aece29f1"
+    "hash": "0df4e98ea331"
   },
   "word-bee": {
     "text": "Bee.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "eb7bafcf72f3"
+    "hash": "8c15079adb53"
   },
   "word-tree": {
     "text": "Tree.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "430f421c4022"
+    "hash": "f3347ae54a37"
   },
   "word-star": {
     "text": "Star.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "4b9bb47b5a44"
+    "hash": "9cfb26e29bf0"
   },
   "word-car": {
     "text": "Car.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "3eb11b508e55"
+    "hash": "42dcba309161"
   },
   "word-duck": {
     "text": "Duck.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "df26ea1ab005"
+    "hash": "276b8bff0ade"
   },
   "word-truck": {
     "text": "Truck.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "91f4a65d8b81"
+    "hash": "e3e6b8e600ca"
   },
   "word-bell": {
     "text": "Bell.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "68b0c18093b8"
+    "hash": "7b52e281530d"
   },
   "word-shell": {
     "text": "Shell.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "a8657c6589dd"
+    "hash": "5929ac88a446"
   },
   "word-nose": {
     "text": "Nose.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "28f07daeac18"
+    "hash": "44c271ffc08b"
   },
   "word-rose": {
     "text": "Rose.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "136d1de2368e"
+    "hash": "0ae18ced883d"
   },
   "word-goat": {
     "text": "Goat.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "690828713c6d"
+    "hash": "ab145f7743dd"
   },
   "word-boat": {
     "text": "Boat.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "e928e870d852"
+    "hash": "f7739c23fbb2"
   },
   "word-coat": {
     "text": "Coat.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "7faaee843af7"
+    "hash": "4662e0284689"
   },
   "word-bear": {
     "text": "Bear.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "eefb2576d896"
+    "hash": "42e78f3e52ac"
   },
   "word-pear": {
     "text": "Pear.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "d4306ea0d13a"
+    "hash": "61c2deeadce8"
   },
   "word-chair": {
     "text": "Chair.",
-    "voice": "af_alloy",
+    "recording": {
+      "prompt": "Say chair.",
+      "trim": [
+        0.565,
+        1.305
+      ]
+    },
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "5e0a9c01be70"
+    "hash": "02eb6a84d2ea"
   },
   "word-mouse": {
     "text": "Mouse.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "9e02c10f05d6"
+    "hash": "6605dab01d0c"
   },
   "word-house": {
     "text": "House.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "9062d207ae7b"
+    "hash": "aec284be0d15"
   },
   "word-snake": {
     "text": "Snake.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "0d3280fb1b93"
+    "hash": "eba61d3b9693"
   },
   "word-cake": {
     "text": "Cake.",
-    "voice": "af_alloy",
+    "recording": {
+      "prompt": "Say cake.",
+      "trim": [
+        0.565,
+        1.28
+      ]
+    },
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "d72ce452e8fd"
+    "hash": "6854e26088e6"
   },
   "word-sock": {
     "text": "Sock.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "f215c7ec4b5f"
+    "hash": "73edb72fef0d"
   },
   "word-clock": {
     "text": "Clock.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "efd99fe332f3"
+    "hash": "00312b94d66c"
   },
   "word-rock": {
     "text": "Rock.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "2e7481f103fd"
+    "hash": "a608f60f7d08"
   },
   "word-cow": {
     "text": "Cow.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "7294cf4aa1ee"
+    "hash": "64f65bbacdf2"
   },
   "word-cup": {
     "text": "Cup.",
-    "voice": "af_alloy",
+    "recording": {
+      "prompt": "Say cup.",
+      "trim": [
+        0.565,
+        1.205
+      ]
+    },
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "a280cde85200"
+    "hash": "39d06939b468"
   },
   "word-bed": {
     "text": "Bed.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "de9a94b40451"
+    "hash": "a1b92e0688f0"
   },
   "word-bug": {
     "text": "Bug.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "bcc8e1fe0bd4"
+    "hash": "72237a638971"
   },
   "word-bus": {
     "text": "Bus.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "e1b2e6644284"
+    "hash": "57332a092ab1"
   },
   "word-hen": {
     "text": "Hen.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "fbaaffe7f800"
+    "hash": "b12248037e7f"
   },
   "word-kite": {
     "text": "Kite.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "2f78b0aac0ab"
+    "hash": "a6e477c17c30"
   },
   "word-sun": {
     "text": "Sun.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "841c483b56ff"
+    "hash": "1483a26d92f6"
   },
   "word-tent": {
     "text": "Tent.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "b091bfbaf810"
+    "hash": "b702fd6b3291"
   },
   "word-nest": {
     "text": "Nest.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "66a4864dae17"
+    "hash": "c009373f654b"
   },
   "word-pig": {
     "text": "Pig.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "285111cf0be2"
+    "hash": "edad8431edde"
   },
   "word-fish": {
     "text": "Fish.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "0ed4e9a9c2a8"
+    "hash": "f995eac57298"
   },
   "word-lion": {
     "text": "Lion.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "73ee96f88231"
+    "hash": "4930f91eff9b"
   },
   "word-leaf": {
     "text": "Leaf.",
-    "voice": "af_alloy",
+    "recording": {
+      "prompt": "Say leaf.",
+      "trim": [
+        0.66,
+        1.355
+      ]
+    },
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "6eb2f1d4b34a"
+    "hash": "35079754b49a"
   },
   "word-rabbit": {
     "text": "Rabbit.",
-    "voice": "af_alloy",
+    "voice": "af_bella",
     "speed": 1.1,
-    "hash": "5db710381aa6"
+    "hash": "d2352805b0cd"
   },
   "ask-cat": {
     "text": "What rhymes with cat?",

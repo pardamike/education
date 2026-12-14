@@ -5,6 +5,7 @@
   "scripts": {
     "make": "node make.mjs",
     "check": "node check.mjs",
+    "listen": "node listen.mjs",
     "sounds": "node sounds.mjs"
   },
   "dependencies": {
