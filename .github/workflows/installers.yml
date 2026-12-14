@@ -1,53 +1,137 @@
 name: Installers
 
-# Builds the Dinogarten installers for Mac and Windows on GitHub's own computers,
-# so nobody needs to own both kinds of machine.
-# Start it by hand: Actions tab, "Installers", "Run workflow".
-# The two installers appear at the bottom of the finished run's page.
+# Build downloads on demand. Each signing path is opt-in and fails if credentials are missing.
 on:
   workflow_dispatch:
+    inputs:
+      sign_mac:
+        description: 'Sign and notarize the Mac package with Apple Developer ID'
+        required: true
+        type: boolean
+        default: false
+      sign_windows:
+        description: 'Sign Windows binaries with Azure Artifact Signing'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-jobs:
-  build:
-    name: ${{ matrix.name }}
-    strategy:
-      # One installer failing should not stop the other.
-      fail-fast: false
-      matrix:
-        include:
-          - name: Mac
-            os: macos-latest
-            installer: Dinogarten-mac.dmg
-          - name: Windows
-            os: windows-latest
-            installer: Dinogarten-windows.exe
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: dinogarten
-    steps:
-      - uses: actions/checkout@v7
+defaults:
+  run:
+    working-directory: dinogarten
 
-      # Not one of GitHub's own steps, so it is pinned to an exact commit (v6.1.1).
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+jobs:
+  mac:
+    name: Mac
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: dinogarten/package.json
-
-      - uses: actions/setup-node@v7
+      - &node
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm dist
-
-      # Uploaded as the plain file, not zipped, so it downloads ready to open.
+      - &prepare
+        name: Prepare game and installer tests
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --dir tools/drive install --frozen-lockfile
+          pnpm typecheck
+      - name: Build local-test PKG
+        if: ${{ !inputs.sign_mac }}
+        run: pnpm dist
+      - name: Build, sign, notarize and verify PKG
+        if: inputs.sign_mac
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          CSC_INSTALLER_LINK: ${{ secrets.CSC_INSTALLER_LINK }}
+          CSC_INSTALLER_KEY_PASSWORD: ${{ secrets.CSC_INSTALLER_KEY_PASSWORD }}
+        run: pnpm run dist:mac:signed
+      - name: Install, launch, reinstall and resume a saved game
+        timeout-minutes: 8
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: bash tools/installers/test-mac.sh
       - uses: actions/upload-artifact@v7
         with:
-          path: dinogarten/release/${{ matrix.installer }}
+          path: dinogarten/release/Dinogarten-mac.pkg
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dinogarten/release/mac-game.png
+          archive: false
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *prepare
+      - name: Build local-test EXE
+        if: ${{ !inputs.sign_windows }}
+        run: pnpm dist
+      - name: Authenticate to Azure with GitHub OIDC
+        if: inputs.sign_windows
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build, sign and verify EXE
+        if: inputs.sign_windows
+        env:
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+          AZURE_SIGNING_PUBLISHER: ${{ vars.AZURE_SIGNING_PUBLISHER }}
+        run: pnpm run dist:windows:signed
+      # A hosted runner may lack an interactive desktop. The install test below is mandatory.
+      - name: Capture the setup wizard when a desktop is available
+        id: wizard
+        continue-on-error: true
+        timeout-minutes: 2
+        run: ./tools/installers/test-wizard.ps1 -InstallerPath release/Dinogarten-windows.exe -ScreenshotPath "$PWD/release/windows-welcome.png"
+      - uses: actions/upload-artifact@v7
+        if: steps.wizard.outcome == 'success'
+        with:
+          path: dinogarten/release/windows-welcome.png
+          archive: false
+          if-no-files-found: error
+      - name: Install, launch, reinstall, resume a saved game and uninstall
+        timeout-minutes: 8
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          CHECK_WINDOWS_SIGNATURES: ${{ inputs.sign_windows }}
+        run: ./tools/installers/test-windows.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dinogarten/release/Dinogarten-windows.exe
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dinogarten/release/windows-game.png
           archive: false
           if-no-files-found: error

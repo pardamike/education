@@ -17,15 +17,29 @@ publish: null
 mac:
   category: public.app-category.educational-games
   target:
-    - target: dmg
+    - target: pkg
       arch: universal
-  # "-" means ad-hoc sign: no certificate, but a valid signature, so
-  # Apple Silicon says "cannot verify" rather than "is damaged".
+  # Keep the default build usable before Developer ID enrollment.
   identity: "-"
   notarize: false
-  # Hardened runtime needs a real team ID for library validation; ad-hoc apps fail to launch with it.
   hardenedRuntime: false
+  minimumSystemVersion: "13.0"
+
+pkg:
   artifactName: Dinogarten-mac.${ext}
+  installLocation: /Applications
+  allowAnywhere: false
+  allowCurrentUserHome: false
+  isRelocatable: false
+  mustClose:
+    - com.dinogarten.app
+  scripts: null
+  welcome: build/mac/welcome.rtf
+  conclusion: build/mac/conclusion.rtf
+  background:
+    file: build/mac/mascot.png
+    alignment: bottomleft
+    scaling: none
 
 win:
   target:
@@ -34,5 +48,15 @@ win:
   artifactName: Dinogarten-windows.${ext}
 
 nsis:
-  oneClick: true
+  oneClick: false
   perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: false
+  createStartMenuShortcut: true
+  createDesktopShortcut: false
+  deleteAppDataOnUninstall: false
+  installerLanguages:
+    - en_US
+  include: build/windows/installer.nsh
+  installerHeader: build/windows/installerHeader.bmp
+  installerSidebar: build/windows/installerSidebar.bmp
