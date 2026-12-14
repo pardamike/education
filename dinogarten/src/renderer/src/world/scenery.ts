@@ -4,7 +4,7 @@ import { buildCoast, isCoast, WORLD_RADIUS } from './coast'
 import { clearsTheView, fernFrond, patches, scatter, swayingMaterial, type Placement } from './plants'
 import { moss, wildflowers } from './meadow'
 import { lilyPond } from './pond'
-import { buildSeabed } from './seabed'
+import { buildSeabed, type ReefRock } from './seabed'
 import { buildVolcanoes } from './volcanoes'
 
 /** A circle on the ground the player cannot walk through. */
@@ -162,6 +162,7 @@ function mountain(radius: number, height: number, color: string): THREE.Mesh {
 export function buildScenery(keepClear: Obstacle[]): {
   group: THREE.Group
   obstacles: Obstacle[]
+  reef: ReefRock[]
   /** Every tree, with half its width and its height. Trees are tall enough to hide the player from the camera. */
   trees: Array<{ object: THREE.Object3D; radius: number; height: number }>
   /** The trees and rocks scattered over the meadow, which something can hide behind. `r` is how far each reaches out. */
@@ -354,6 +355,7 @@ export function buildScenery(keepClear: Obstacle[]): {
       box.setFromObject(tree).getSize(size)
       return { object: tree, radius: Math.max(size.x, size.z) / 2, height: box.max.y }
     }),
+    reef: [...coast.obstacles, ...seabed.reef, ...volcanoes.obstacles],
     blowBubble: seabed.blowBubble,
     setWaterOpacity: coast.setWaterOpacity,
     update(timeSeconds, deltaSeconds) {

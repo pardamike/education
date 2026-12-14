@@ -68,6 +68,8 @@ export interface Creature {
   readonly settled?: boolean
   /** Only for animals with no head bone: where the face is, measured from the animal, for the camera to frame. */
   readonly face?: THREE.Vector3
+  /** A swimmer’s tail in local space. Its long body must fit alongside the player. */
+  readonly tail?: THREE.Vector3
   /** Plays a greeting as a meeting begins. */
   greet?(): void
   /** Gives a little cheer after a right answer. */

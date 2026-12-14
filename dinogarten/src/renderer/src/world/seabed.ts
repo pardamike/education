@@ -16,6 +16,12 @@ import type { Obstacle } from './scenery'
 // The shapes are all rounded and smoothly shaded, unlike the faceted trees and rocks on land:
 // things worn by water look right soft.
 
+/** The actual footprint and top of a rotated rock. Walking uses the smaller base at sand level. */
+export interface ReefRock extends Obstacle {
+  /** Omitted for cliffs and other obstacles that reach the surface. */
+  top?: number
+}
+
 /** The stretch of sea that gets scenery: between these x values, and this far out from the shoreline. */
 const ZONE = { west: -42, east: 42, slope: SEA.dropStart + 2, deep: SEA.dropEnd - 6, far: SEA.reach + 12 }
 
@@ -229,12 +235,14 @@ export function buildSeabed(
 ): {
   group: THREE.Group
   obstacles: Obstacle[]
+  reef: ReefRock[]
   /** Lets the player blow a bubble from wherever his head is. */
   blowBubble: (from: THREE.Vector3) => void
   update: (timeSeconds: number, deltaSeconds: number) => void
 } {
   const group = new THREE.Group()
   const obstacles: Obstacle[] = []
+  const reef: ReefRock[] = []
   const blocked = [...keepClear]
   const pick = <T>(list: T[]): T => list[Math.floor(random() * list.length)]!
   const floor = (x: number, z: number): number => groundHeight(x, z)
@@ -265,6 +273,17 @@ export function buildSeabed(
     rock.position.set(spot.x, floor(spot.x, spot.z) + size * 0.25, spot.z)
     rock.castShadow = rock.receiveShadow = true
     group.add(rock)
+    rock.updateMatrix()
+    const vertex = new THREE.Vector3()
+    const vertices = rockGeometry.getAttribute('position')
+    let top = -Infinity
+    let r = 0
+    for (let j = 0; j < vertices.count; j++) {
+      vertex.fromBufferAttribute(vertices, j).applyMatrix4(rock.matrix)
+      top = Math.max(top, vertex.y)
+      r = Math.max(r, Math.hypot(vertex.x - spot.x, vertex.z - spot.z))
+    }
+    reef.push({ ...spot, top, r })
     const obstacle = { x: spot.x, z: spot.z, r: size * 0.95 }
     obstacles.push(obstacle)
     blocked.push(obstacle)
@@ -274,6 +293,7 @@ export function buildSeabed(
   const swaying = swayingMaterial(swayTime)
   const solid = new THREE.MeshLambertMaterial()
   const painted = new THREE.MeshLambertMaterial({ vertexColors: true })
+  const reefLife = clearsTheView(new THREE.MeshLambertMaterial(), 'reef')
 
   // Seagrass meadows: hundreds of short blades in patches.
   const grass: Placement[] = []
@@ -350,7 +370,7 @@ export function buildSeabed(
       })
     }
   }
-  const rudistMesh = scatter(rudistShape(), solid, rudists)
+  const rudistMesh = scatter(rudistShape(), reefLife, rudists)
   rudistMesh.castShadow = true
   group.add(rudistMesh)
 
@@ -369,7 +389,7 @@ export function buildSeabed(
       shade: pick(CORAL_COLORS)
     })
   }
-  const coralMesh = scatter(coralShape(), solid, corals)
+  const coralMesh = scatter(coralShape(), reefLife, corals)
   coralMesh.castShadow = true
   group.add(coralMesh)
 
@@ -387,7 +407,7 @@ export function buildSeabed(
       rotation: [(random() - 0.5) * 0.15, random() * Math.PI * 2, 0]
     })
   }
-  const clamMesh = scatter(platterClam(), painted, clams)
+  const clamMesh = scatter(platterClam(), clearsTheView(painted.clone(), 'clams'), clams)
   clamMesh.castShadow = true
   group.add(clamMesh)
 
@@ -492,6 +512,7 @@ export function buildSeabed(
   return {
     group,
     obstacles,
+    reef,
     blowBubble,
     update(timeSeconds, deltaSeconds) {
       swayTime.value = timeSeconds

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { ReefRock } from './seabed'
 import { Blink } from './Blink'
 import { shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
@@ -244,6 +245,8 @@ export class SeaReptile implements Creature {
   attending = false
   /** Its snout, so the camera frames the face and not the middle of a very long body. */
   readonly face: THREE.Vector3
+  readonly tail: THREE.Vector3
+  private bearing: number | null = null
 
   private readonly design: Design
   private readonly bones: THREE.Bone[] = []
@@ -261,7 +264,8 @@ export class SeaReptile implements Creature {
   constructor(
     kind: SeaReptileKind,
     look: DinoLook,
-    private readonly swims: SwimSpec
+    private readonly swims: SwimSpec,
+    private readonly reef: readonly ReefRock[]
   ) {
     const design = (this.design = DESIGNS[kind])
     const length = look.length ?? 12
@@ -273,6 +277,7 @@ export class SeaReptile implements Creature {
     const back = new THREE.Color(look.colors?.['Back'] ?? design.backColor)
     const belly = new THREE.Color(look.colors?.['Belly'] ?? design.bellyColor)
     const zAt = (at: number): number => (at - design.pivot) * length
+    this.tail = new THREE.Vector3(0, 0, zAt(0))
     this.greetingDistance = zAt(1) + design.greetingGap
     const segment = (design.headFrom * length) / SEGMENTS
 
@@ -455,6 +460,41 @@ export class SeaReptile implements Creature {
     return eye
   }
 
+  /**
+   * Pick a clear direction from the player once per stop. Look along the entire swimmer,
+   * including its paddles. Prefer its natural approach, then the nearest open stretch of water.
+   */
+  private greetingBearing(player: THREE.Vector3, from: number): number {
+    const nose = this.design.greetingGap
+    const tail = nose + this.radius * 2
+    const width = this.radius * 0.55
+    let best = from
+    let bestRoom = -Infinity
+    for (let i = 0; i < 36; i++) {
+      const angle = from + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * (Math.PI / 18)
+      const x = Math.sin(angle)
+      const z = Math.cos(angle)
+      // Stay inside the two cliff walls and avoid turning back up the shallow shelf.
+      let room = 39 - Math.abs(player.x + tail * x)
+      const floor = groundHeight(player.x + tail * x, player.z + tail * z)
+      room = Math.min(room, player.y + this.design.greetingHeight - floor - this.height * 0.65)
+      for (const rock of this.reef) {
+        if (rock.top !== undefined && rock.top < player.y - 0.5) continue
+        const dx = rock.x - player.x
+        const dz = rock.z - player.z
+        const along = THREE.MathUtils.clamp(dx * x + dz * z, nose, tail)
+        const reach = Math.abs(along - this.greetingDistance) < this.radius * 0.75 ? width : 0.85
+        room = Math.min(room, Math.hypot(dx - along * x, dz - along * z) - rock.r - reach)
+      }
+      if (room >= 0) return angle
+      if (room > bestRoom) {
+        bestRoom = room
+        best = angle
+      }
+    }
+    return best
+  }
+
   celebrate(): void {
     if (this.celebrationLeft === 0) this.celebrationLeft = CELEBRATION_SECONDS
   }
@@ -482,7 +522,14 @@ export class SeaReptile implements Creature {
     const awayX = visit ? position.x - visit.x : 0
     const awayZ = visit ? position.z - visit.z : 0
     const away = Math.hypot(awayX, awayZ)
+    let sideStep = 0
+    if (!visit) this.bearing = null
     if (visit) {
+      // Start rounding the player while slowing down. Keep the chosen side as the tail swings.
+      const bearing = away > 0.001 ? Math.atan2(awayX, awayZ) : this.heading + Math.PI
+      this.bearing ??= this.greetingBearing(visit, bearing)
+      const limit = (design.approachSpeed * deltaSeconds) / Math.max(away, this.greetingDistance)
+      sideStep = THREE.MathUtils.clamp(shortestTurn(bearing, this.bearing), -limit, limit)
       target.set(visit.x, visit.y + design.greetingHeight, visit.z)
       room = away - this.greetingDistance
       // Ease to a stop in front of him. From farther away it swims faster and turns quicker.
@@ -512,10 +559,24 @@ export class SeaReptile implements Creature {
       position.x += Math.sin(this.heading) * step
       position.z += Math.cos(this.heading) * step
     }
+    if (visit && sideStep !== 0) {
+      const dx = position.x - visit.x
+      const dz = position.z - visit.z
+      position.x = visit.x + dx * Math.cos(sideStep) + dz * Math.sin(sideStep)
+      position.z = visit.z + dz * Math.cos(sideStep) - dx * Math.sin(sideStep)
+    }
     const facePlayer = room <= 0.6
-    this.settled = facePlayer && room > -0.15 && this.speed < 0.5 && Math.abs(difference) < 0.35
+    this.settled = facePlayer && Math.abs(sideStep) < 0.00001 && room > -0.15 && this.speed < 0.5 && Math.abs(difference) < 0.35
     // Never scraping the bottom, never breaking the surface.
-    const lowest = groundHeight(position.x, position.z) + this.height * 1.4
+    let lowest = groundHeight(position.x, position.z) + this.height * 1.4
+    // Rise over a boulder on the way in. The landing direction keeps the final pose clear.
+    for (const rock of this.reef) {
+      if (rock.top === undefined) continue
+      const gap = Math.hypot(rock.x - position.x, rock.z - position.z) - rock.r
+      if (gap > this.radius) continue
+      const lift = 1 - THREE.MathUtils.smoothstep(gap, 0, this.radius)
+      lowest = Math.max(lowest, THREE.MathUtils.lerp(lowest, rock.top + this.height, lift))
+    }
     const highest = waterLevel(0) - this.height * 1.2
     const climb = (THREE.MathUtils.clamp(target.y, lowest, highest) - position.y) * (1 - Math.exp(-0.9 * deltaSeconds))
     position.y += climb

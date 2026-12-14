@@ -4,6 +4,7 @@ import playerLook from '@content/player/player.json'
 import type { Lesson } from '../lessons/types'
 import { Dino, type Creature } from './Dino'
 import { Flier } from './Flier'
+import type { ReefRock } from './seabed'
 import { SeaReptile } from './SeaReptile'
 import { flatDistance, shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
@@ -130,6 +131,7 @@ export class World {
   private readonly resizeObserver: ResizeObserver
   private readonly keysDown = new Set<string>()
   private readonly obstacles: Obstacle[]
+  private readonly reef: ReefRock[]
   private readonly updateScenery: (timeSeconds: number, deltaSeconds: number) => void
   private readonly blowBubble: (from: THREE.Vector3) => void
   /** Turns everything blue and misty when the camera dips under the sea. */
@@ -238,8 +240,8 @@ export class World {
     this.blowBubble = scenery.blowBubble
     this.waterTint = new WaterTint(this.fog, this.background, this.skyLight, this.sun, scenery.setWaterOpacity)
     // The rocks of the shore and the boulders of the sea floor. The camera keeps out of them in a meeting.
-    // (Trees fade when they are in the way, and the pond and volcanoes are too big to be in the way.)
-    this.cameraRig.solids = scenery.obstacles.filter((o) => o.z < -28 && o.r <= 4.2)
+    this.reef = scenery.reef
+    this.cameraRig.solids = this.reef
 
     this.marker = new THREE.Mesh(
       new THREE.RingGeometry(0.45, 0.68, 32),
@@ -319,7 +321,8 @@ export class World {
           : new SeaReptile(
               definition.madeInCode ?? 'mosasaurus',
               definition.look,
-              definition.swims ?? { around: definition.position, width: 20, length: 8, depth: 6 }
+              definition.swims ?? { around: definition.position, width: 20, length: 8, depth: 6 },
+              this.reef
             )
       )
     ])
@@ -512,8 +515,10 @@ export class World {
     viewClear.aimA.value.set(player.x, player.y + 1, player.z)
     const other = this.meeting?.dino
     if (other) viewClear.aimB.value.set(other.root.position.x, other.root.position.y + other.height * 0.6, other.root.position.z)
-    // A show has nobody to meet. While the clearing fades out the second face is left where it was.
-    else if (wanted === 1) viewClear.aimB.value.copy(viewClear.aimA.value)
+    // A long neck can put the face several meters away from the body.
+    viewClear.swimmer.value = !!other?.tail
+    if (other?.tail && other.face) other.root.localToWorld(viewClear.snout.value.copy(other.face))
+    if (!other && wanted === 1) viewClear.aimB.value.copy(viewClear.aimA.value)
   }
 
   // --- Input: the mouse and the keys ------------------------------------------------------------------

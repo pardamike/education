@@ -58,6 +58,8 @@ export const viewClear = {
   // Far away until a meeting or a show says otherwise, so nothing is cleared by accident.
   aimA: { value: new THREE.Vector3(0, 0, 1e5) },
   aimB: { value: new THREE.Vector3(0, 0, 1e5) },
+  swimmer: { value: false },
+  snout: { value: new THREE.Vector3() },
   strength: { value: 0 }
 }
 
@@ -65,6 +67,8 @@ const CLEAR_UNIFORMS = /* glsl */ `
   uniform vec3 clearCamera;
   uniform vec3 clearAimA;
   uniform vec3 clearAimB;
+  uniform bool swimmer;
+  uniform vec3 snout;
   uniform float clearStrength;
   // 1 if a plant standing at base and reaching up to top hides the aim point from the camera, or stands at its feet.
   float clearOne(vec3 base, float top, vec3 aim) {
@@ -75,7 +79,7 @@ const CLEAR_UNIFORMS = /* glsl */ `
     float onLine = clamp(along, 0.0, 1.0);
     float aside = distance(clearCamera.xz + line * onLine, base.xz);
     // The lane is wider near the camera, where a blade covers more of the screen.
-    float lane = 0.5 + (1.0 - onLine) * 0.9;
+    float lane = (swimmer ? 1.35 : 0.5) + (1.0 - onLine) * 0.9;
     float sightY = mix(clearCamera.y, aim.y, onLine);
     float inLane = (1.0 - smoothstep(lane, lane + 0.5, aside)) * smoothstep(sightY - 0.9, sightY - 0.2, top);
     return max(inLane, feet);
@@ -87,6 +91,7 @@ const CLEAR_VERTEX = /* glsl */ `
     vec3 clearBase = instanceMatrix[3].xyz;
     float clearTop = clearBase.y + length(instanceMatrix[1].xyz) * 0.75;
     float clearAmount = max(clearOne(clearBase, clearTop, clearAimA), clearOne(clearBase, clearTop, clearAimB));
+    if (swimmer) clearAmount = max(clearAmount, clearOne(clearBase, clearTop, snout));
     transformed *= 1.0 - clearStrength * clearAmount;
     }
   #endif
@@ -100,6 +105,8 @@ export function clearsTheView<T extends THREE.Material>(material: T, key: string
     shader.uniforms['clearCamera'] = viewClear.camera
     shader.uniforms['clearAimA'] = viewClear.aimA
     shader.uniforms['clearAimB'] = viewClear.aimB
+    shader.uniforms['swimmer'] = viewClear.swimmer
+    shader.uniforms['snout'] = viewClear.snout
     shader.uniforms['clearStrength'] = viewClear.strength
     shader.vertexShader =
       CLEAR_UNIFORMS + shader.vertexShader.replace('#include <project_vertex>', `${CLEAR_VERTEX}\n#include <project_vertex>`)

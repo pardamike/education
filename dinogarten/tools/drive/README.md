@@ -50,3 +50,7 @@ The right answer is read from the page: `data-right` on the element to click or 
 This optional check opens six lessons at level 4. It checks that the selected answers fill the sequence gaps, the matching picture joins the word, and the final egg hatches with the counts still visible after resuming a round. It follows the next portrait to the suggested animal and verifies that the round stayed complete. It also checks the speaker, prompt, and keyboard bounds at 1024×768 and 960×600, including a 44 px minimum target size.
 
 Run `pnpm build` in `dinogarten`, then run `pnpm check:lessons` in `tools/drive`. The check uses a fresh made-up player in `.data/lesson-checks-<pid>` and removes that folder when it finishes.
+
+## Underwater lessons (`pnpm check:swimmers`)
+
+After building, run `pnpm check:swimmers` here to visit both sea reptiles and follow Plesiosaurus's portrait from the meadow. The check projects each swimmer's face, chest, tail and the player's eyes into the lesson view and checks the sight lines against the boulder meshes. It removes its temporary save when done.

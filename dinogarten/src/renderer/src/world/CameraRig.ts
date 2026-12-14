@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Creature } from './Dino'
-import type { Obstacle } from './scenery'
+import type { ReefRock } from './seabed'
+import { groundHeight } from './coast'
 import { lessonKind } from '../lessons'
 
 /** The camera never comes closer than this to the pair in a meeting, however small they are on screen. */
@@ -77,7 +78,7 @@ export class CameraRig {
   private readonly turnBy = new THREE.Quaternion()
   private readonly noTurn = new THREE.Quaternion()
   /** Rocks and boulders in the sea and on the shore. A meeting never puts the camera in one or behind one. */
-  solids: Obstacle[] = []
+  solids: ReefRock[] = []
   /** Where the page has put the name card and the lesson, as last told by the page. */
   pageLayout: PageLayout = { cardLeft: null, cardBottom: null, lessonTop: null }
 
@@ -165,7 +166,8 @@ export class CameraRig {
     const face = dino.localToWorld(this.faceInDino.clone())
     const eyes = player.root.position.clone()
     eyes.y += player.height * 0.8
-    const middle = eyes.clone().lerp(face, 0.5)
+    const tail = neighbour.dino.tail && dino.localToWorld(neighbour.dino.tail.clone())
+    const middle = eyes.clone().lerp(tail ?? face, 0.5)
     const span = eyes.distanceTo(face)
 
     // The line from the player to the dinosaur, seen from above, and the direction square to it.
@@ -205,8 +207,11 @@ export class CameraRig {
     // Bubbles float independently of the speaker row. Keep the faces above them.
     const floats = playing && neighbour.definition.lesson?.type === 'bubbles'
     const bottomEdge = Math.max(topEdge + 0.12, Math.min(floats ? 0.48 : typing ? 0.49 : 0.67, lessonEdge))
-    const leftEdge = beside ? 0.03 : playing ? 0.12 : 0.06
-    const rightEdge = beside ? cardLeft - 0.02 : playing ? 0.87 : 0.82
+    const leftEdge = beside ? 0.03 : tail ? 0.095 : playing ? 0.12 : 0.06
+    const rightEdge = beside ? cardLeft - 0.02 : playing ? (tail ? 0.905 : 0.87) : 0.82
+    // Frame the whole swimmer horizontally, while keeping its face above the controls.
+    const body = tail ? [dino.position, tail] : []
+    const sightLines = [eyes, face, ...body]
 
     const probe = this.fitCamera
     probe.fov = this.camera.fov
@@ -223,7 +228,7 @@ export class CameraRig {
       const distance = Math.max(5.5, span * 1.5 + 2.5, Math.abs(face.y - eyes.y) * 2.4 + 2)
       const offset = new THREE.Vector3()
         .addScaledVector(sideways, side * distance * 0.88)
-        .addScaledVector(toDino, -distance * 0.42)
+        .addScaledVector(toDino, -distance * (tail ? 0.29 : 0.42))
       offset.applyAxisAngle(UP, turn)
       offset.y = 0.8 + span * 0.12
       const look = middle.clone()
@@ -233,6 +238,7 @@ export class CameraRig {
       // Each pass moves the aim so the two faces sit in the middle of that band, and backs the camera
       // off if they are too far apart to fit.
       for (let pass = 0; pass < 10; pass++) {
+        if (tail) offset.y = Math.min(offset.y, -1.8 - middle.y)
         probe.position.copy(middle).add(offset)
         probe.lookAt(look)
         probe.updateMatrixWorld(true)
@@ -248,6 +254,11 @@ export class CameraRig {
           maxX = Math.max(maxX, x)
           minY = Math.min(minY, y)
           maxY = Math.max(maxY, y)
+        }
+        for (const point of body) {
+          const x = (screen.copy(point).project(probe).x + 1) / 2
+          minX = Math.min(minX, x)
+          maxX = Math.max(maxX, x)
         }
         const fitsY = minY >= topEdge && maxY <= bottomEdge
         const fitsX = minX >= leftEdge && maxX <= rightEdge
@@ -281,12 +292,14 @@ export class CameraRig {
     // Keep the camera out of the rocks. Where it would sit inside one, or have one between it and the pair, it
     // goes round to another place instead. This is settled when the meeting starts, and looked at again only
     // if the camera's place later turns out to be bad, so it does not hop about.
-    const roomAt = (spot: THREE.Vector3): number => this.clearance(spot, [eyes, face], dino.position)
+    const roomAt = (spot: THREE.Vector3): number => this.clearance(spot, sightLines, tail ? null : dino.position)
     let chosen = frame(this.meetingSide, this.meetingTurn)
     if (!this.meetingFitted || roomAt(chosen.spot) < 0) {
       const sideNow = this.meetingSide
       // The least change first: the usual side, then the other, then each a little further round.
-      const tries = SWING_ROUND.flatMap((turn) => [
+      // Avoid looking straight down a swimmer’s neck and hiding its flippers behind its head.
+      const turns = tail ? [0, 0.32, -0.32, 0.62, -0.62] : SWING_ROUND
+      const tries = turns.flatMap((turn) => [
         { side: sideNow, turn, cost: Math.abs(turn) },
         { side: -sideNow, turn: -turn, cost: Math.abs(turn) + 0.5 }
       ]).sort((a, b) => a.cost - b.cost)
@@ -322,11 +335,14 @@ export class CameraRig {
    * the pair (how far into the rock the line goes).
    * `animal` is where the animal stands, so a rock the pair stand right beside is not mistaken for one in the way.
    */
-  private clearance(spot: THREE.Vector3, ends: THREE.Vector3[], animal: THREE.Vector3): number {
+  private clearance(spot: THREE.Vector3, ends: THREE.Vector3[], animal: THREE.Vector3 | null): number {
     let room = Infinity
     if (spot.z < -22) room = WALL_X - Math.abs(spot.x)
+    if (!animal) room = Math.min(room, spot.y - groundHeight(spot.x, spot.z) - 0.7)
     for (const rock of this.solids) {
-      room = Math.min(room, Math.hypot(spot.x - rock.x, spot.z - rock.z) - rock.r - CLEAR_OF_ROCK)
+      if (rock.top === undefined || spot.y < rock.top + 0.5) {
+        room = Math.min(room, Math.hypot(spot.x - rock.x, spot.z - rock.z) - rock.r - CLEAR_OF_ROCK)
+      }
       for (const end of ends) {
         // The closest the line from the camera to this end comes to the rock's middle, seen from above.
         const lx = end.x - spot.x
@@ -335,9 +351,10 @@ export class CameraRig {
         if (lengthSquared < 0.01) continue
         const along = THREE.MathUtils.clamp(((rock.x - spot.x) * lx + (rock.z - spot.z) * lz) / lengthSquared, 0, 1)
         // A rock right at the end of the line is the one the pair stand beside, not one in the way.
-        if (along > 0.97 || Math.hypot(rock.x - animal.x, rock.z - animal.z) < rock.r * 0.5) continue
+        if (animal && (along > 0.97 || Math.hypot(rock.x - animal.x, rock.z - animal.z) < rock.r * 0.5)) continue
+        if (rock.top !== undefined && spot.y + along * (end.y - spot.y) > rock.top + 0.75) continue
         const closest = Math.hypot(spot.x + lx * along - rock.x, spot.z + lz * along - rock.z)
-        room = Math.min(room, closest - rock.r * 0.9)
+        room = Math.min(room, closest - (animal ? rock.r * 0.9 : rock.r + 0.8))
       }
     }
     return room
