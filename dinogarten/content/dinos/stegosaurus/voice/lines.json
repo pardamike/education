@@ -1,439 +1,439 @@
 {
   "hello": {
     "text": "Hello! I am a Stegosaurus.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "67bd7596a797"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "91e0cdfbefe4"
   },
   "name": {
     "text": "Stegosaurus.",
-    "voice": "af_kore",
-    "speed": 0.76,
-    "hash": "978ab1d75902"
+    "voice": "am_puck",
+    "speed": 0.8,
+    "hash": "dfa9edbc54d5"
   },
   "eats": {
     "text": "I eat plants.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "a1eff1f5f3ae"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "285d8051ba2c"
   },
   "finished": {
     "text": "You already finished my lesson!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "039f5e0ae652"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "6ea9da9e63c9"
   },
   "visit-allosaurus": {
     "text": "Go and visit the Allosaurus!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "561d0725cb0e"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "ad3ceb35c284"
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
-    "ipa": "æŋkˌaɪləsˈɔːɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "e6bf950f8c9d"
+    "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "f97e98ac9c0c"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
     "ipa": "əpˌætəsˈɔɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "dac1abaadc97"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "eb561e6835fa"
   },
   "visit-brachiosaurus": {
     "text": "Go and visit the Brachiosaurus!",
     "ipa": "bɹˌækiəsˈɔːɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "67bec79f3d0f"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "fa8f60f0d627"
   },
   "visit-dilophosaurus": {
     "text": "Go and visit the Dilophosaurus!",
-    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "f502ffe5e93a"
+    "ipa": "daɪlˈoʊf əsˌɔːɹəs",
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "abf215efbb9c"
   },
   "visit-giganotosaurus": {
     "text": "Go and visit the Giganotosaurus!",
     "ipa": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "d098d2e9db25"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "43c216cb0812"
   },
   "visit-microraptor": {
     "text": "Go and visit the Microraptors!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "518c954b566d"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "18032714a360"
   },
   "visit-mosasaurus": {
     "text": "Go and visit the Mosasaurus!",
     "ipa": "mˌoʊzəsˈɔːɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "b0324bc0eb9d"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "31abd43e1e61"
   },
   "visit-parasaurolophus": {
     "text": "Go and visit the Parasaurolophus!",
     "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "730774fdcd69"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "8986c589f7d3"
   },
   "visit-plesiosaurus": {
     "text": "Go and visit the Plesiosaurus!",
     "ipa": "plˌiːziəsˈɔːɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "951601ab4859"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "fb0e7135b90c"
   },
   "visit-pterodactyl": {
     "text": "Go and visit the Pterodactyl!",
     "ipa": "tˌɛɹədˈæktɪl",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "6562c2995b3c"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "2279c31ee5a4"
   },
   "visit-quetzalcoatlus": {
     "text": "Go and visit the Quetzalcoatlus!",
-    "ipa": "kˌɛtsəlkoʊˈætləs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "788c3b73b0e5"
+    "ipa": "kwˌɛtzəlkoʊˈætləs",
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "8c082458a8fc"
   },
   "visit-spinosaurus": {
     "text": "Go and visit the Spinosaurus!",
     "ipa": "spˌaɪnəsˈɔɹəs",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "e290c4cc62d1"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "8e36c460a986"
   },
   "visit-triceratops": {
     "text": "Go and visit the Triceratops!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "3d17687c3d39"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "db3e9973f682"
   },
   "visit-velociraptor": {
     "text": "Go and visit the Velociraptor!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "152ca2e4c8d1"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "4ca5b43fa4d5"
   },
   "everyone": {
     "text": "You visited everyone! Look at the volcano!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "dacd608de6a4"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "c80d03d3c8ac"
   },
   "level-2": {
     "text": "Level two!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "5b498fbea88b"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "64d30f129433"
   },
   "level-3": {
     "text": "Level three!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "5b57a040f91c"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "f3d4ab1b9b69"
   },
   "level-4": {
     "text": "Level four!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "3803858acde4"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "23ad71aeb039"
   },
   "level-5": {
     "text": "Level five!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "a31e6b56f7f1"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "b7d09acfe26f"
   },
   "won": {
     "text": "You finished every level! You win!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "5aae3635f21a"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "70394389cc46"
   },
   "back": {
     "text": "Hello again!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "b39733677e25"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "74cbc39140d9"
   },
   "again": {
     "text": "Try again!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "322a8a40c826"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "91a8470169b4"
   },
   "show": {
     "text": "Here it is!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "ba8d2fb7708e"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "5765af04f526"
   },
   "done": {
     "text": "Well done! You did it!",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "c21dcb7bdb41"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "e9a618dbba55"
   },
   "ask-0": {
     "text": "Can you find the number zero?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "3e5b910f9f56"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "4a7757b0271f"
   },
   "yes-0": {
     "text": "Yes! That is the number zero.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "e666a0366a4d"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "b3dc88199632"
   },
   "ask-1": {
     "text": "Can you find the number one?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "b22cb78f494e"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "38ab09f9fd37"
   },
   "yes-1": {
     "text": "Yes! That is the number one.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "3e67a6cdb1ee"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "7078e45ba01e"
   },
   "ask-2": {
     "text": "Can you find the number two?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "bfd63d494c18"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "a2f732873e96"
   },
   "yes-2": {
     "text": "Yes! That is the number two.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "1da09b6aff95"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "e5bb21c1d1fd"
   },
   "ask-3": {
     "text": "Can you find the number three?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "f71e4883ecbe"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "86fc9d2d0315"
   },
   "yes-3": {
     "text": "Yes! That is the number three.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "3177e8484af0"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "8d5c67ceafc1"
   },
   "ask-4": {
     "text": "Can you find the number four?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "f03ddb3e3b9c"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "1e2db4dce042"
   },
   "yes-4": {
     "text": "Yes! That is the number four.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "23cfb2722e55"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "b6c5a90ad0fe"
   },
   "ask-5": {
     "text": "Can you find the number five?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "56e63521e622"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "e2c5c233df29"
   },
   "yes-5": {
     "text": "Yes! That is the number five.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "20a1bb5c9772"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "279b8be4e8e6"
   },
   "ask-6": {
     "text": "Can you find the number six?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "9463563aee2a"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "1ddcc5d09d74"
   },
   "yes-6": {
     "text": "Yes! That is the number six.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "d704c2b1a819"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "ae88631b73d2"
   },
   "ask-7": {
     "text": "Can you find the number seven?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "71c90cdc528d"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "c9ceaa837d42"
   },
   "yes-7": {
     "text": "Yes! That is the number seven.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "acd82c56b9d2"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "507ce467b67d"
   },
   "ask-8": {
     "text": "Can you find the number eight?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "66e5faa2e493"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "b05a9b2f6597"
   },
   "yes-8": {
     "text": "Yes! That is the number eight.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "e22208b02688"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "f209cf3b5986"
   },
   "ask-9": {
     "text": "Can you find the number nine?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "a2ca175bff0b"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "360860843ac2"
   },
   "yes-9": {
     "text": "Yes! That is the number nine.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "e4eee6d749c2"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "8adc31feacd2"
   },
   "ask-10": {
     "text": "Can you find the number ten?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "81661ff10b18"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "6142977ddea5"
   },
   "yes-10": {
     "text": "Yes! That is the number ten.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "107921ce5113"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "d735b774e68b"
   },
   "ask-11": {
     "text": "Can you find the number eleven?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "88bee84cb219"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "267ae4fe17cc"
   },
   "yes-11": {
     "text": "Yes! That is the number eleven.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "4f6e1f32d8e2"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "4c38fb1e8428"
   },
   "ask-12": {
     "text": "Can you find the number twelve?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "ef7cf46717bc"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "66920fa554e9"
   },
   "yes-12": {
     "text": "Yes! That is the number twelve.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "bf2340d01525"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "c41bdd56b3b4"
   },
   "ask-13": {
     "text": "Can you find the number thirteen?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "549c6de4a8a1"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "5a4c2abf1234"
   },
   "yes-13": {
     "text": "Yes! That is the number thirteen.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "6fffac2cbc37"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "88614ffa2d1a"
   },
   "ask-14": {
     "text": "Can you find the number fourteen?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "6ca8e49ae4d6"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "07e5046f1e39"
   },
   "yes-14": {
     "text": "Yes! That is the number fourteen.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "388674412fe6"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "e70950fb07ff"
   },
   "ask-15": {
     "text": "Can you find the number fifteen?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "75c22332ff3d"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "5b307df258e2"
   },
   "yes-15": {
     "text": "Yes! That is the number fifteen.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "f2505b8385d2"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "a8365c9f693e"
   },
   "ask-16": {
     "text": "Can you find the number sixteen?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "0d0d0332b761"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "4f73b2653d58"
   },
   "yes-16": {
     "text": "Yes! That is the number sixteen.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "0fea546e7548"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "edceef859ab3"
   },
   "ask-17": {
     "text": "Can you find the number seventeen?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "e3826f4aa505"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "216b92456efa"
   },
   "yes-17": {
     "text": "Yes! That is the number seventeen.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "0f743fa203b5"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "89fe47c14bf8"
   },
   "ask-18": {
     "text": "Can you find the number eighteen?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "8a867c72c252"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "6311b056b6cc"
   },
   "yes-18": {
     "text": "Yes! That is the number eighteen.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "ba6b3380ad72"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "abcfd35dbad2"
   },
   "ask-19": {
     "text": "Can you find the number nineteen?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "385b590f1d6a"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "488b4f18d060"
   },
   "yes-19": {
     "text": "Yes! That is the number nineteen.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "2091447622f7"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "beda96ea5af6"
   },
   "ask-20": {
     "text": "Can you find the number twenty?",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "ebf993ce9771"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "c47ac637ab34"
   },
   "yes-20": {
     "text": "Yes! That is the number twenty.",
-    "voice": "af_kore",
-    "speed": 0.95,
-    "hash": "9d5b40276557"
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "1d8ef29eab80"
   }
 }

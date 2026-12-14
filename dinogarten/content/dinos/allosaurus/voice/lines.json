@@ -25,10 +25,10 @@
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
-    "ipa": "æŋkˌaɪləsˈɔːɹəs",
+    "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
     "voice": "am_echo",
     "speed": 1,
-    "hash": "24f2c5cfe6b1"
+    "hash": "6c7d2e2911e3"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
@@ -46,10 +46,10 @@
   },
   "visit-dilophosaurus": {
     "text": "Go and visit the Dilophosaurus!",
-    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
+    "ipa": "daɪlˈoʊf əsˌɔːɹəs",
     "voice": "am_echo",
     "speed": 1,
-    "hash": "b1cabf643c8b"
+    "hash": "5f32dc0ff364"
   },
   "visit-giganotosaurus": {
     "text": "Go and visit the Giganotosaurus!",
@@ -94,10 +94,10 @@
   },
   "visit-quetzalcoatlus": {
     "text": "Go and visit the Quetzalcoatlus!",
-    "ipa": "kˌɛtsəlkoʊˈætləs",
+    "ipa": "kwˌɛtzəlkoʊˈætləs",
     "voice": "am_echo",
     "speed": 1,
-    "hash": "f1eaa44954c6"
+    "hash": "404128f2a485"
   },
   "visit-spinosaurus": {
     "text": "Go and visit the Spinosaurus!",

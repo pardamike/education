@@ -2,350 +2,350 @@
   "hello": {
     "text": "Hello! I am a Brachiosaurus.",
     "ipa": "bɹˌækiəsˈɔːɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "c3a829595fd8"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "45abd6e60846"
   },
   "name": {
     "text": "Brachiosaurus.",
     "ipa": "bɹˌækiəsˈɔːɹəs",
-    "voice": "af_sarah",
-    "speed": 0.72,
-    "hash": "046ecbbda63d"
+    "voice": "af_bella",
+    "speed": 0.776,
+    "hash": "52ddc9a51b98"
   },
   "eats": {
     "text": "I eat plants.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "7595c83113ad"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "36641b37f931"
   },
   "finished": {
     "text": "You already finished my lesson!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "148fb291ca9f"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "5c4f957917ff"
   },
   "visit-allosaurus": {
     "text": "Go and visit the Allosaurus!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "c4c15dea2343"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "cded31455cdc"
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
-    "ipa": "æŋkˌaɪləsˈɔːɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "91daf71a9c3b"
+    "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "97c019ffa4e0"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
     "ipa": "əpˌætəsˈɔɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "11f7f7682003"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "96a6b5d99cb7"
   },
   "visit-dilophosaurus": {
     "text": "Go and visit the Dilophosaurus!",
-    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "644624993e0f"
+    "ipa": "daɪlˈoʊf əsˌɔːɹəs",
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "0ec3c8c157ae"
   },
   "visit-giganotosaurus": {
     "text": "Go and visit the Giganotosaurus!",
     "ipa": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "4929e55993cf"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "bacba3830362"
   },
   "visit-microraptor": {
     "text": "Go and visit the Microraptors!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "520ffca20c61"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "632fbf34529a"
   },
   "visit-mosasaurus": {
     "text": "Go and visit the Mosasaurus!",
     "ipa": "mˌoʊzəsˈɔːɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "57db9b82effc"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "e28b4c694551"
   },
   "visit-parasaurolophus": {
     "text": "Go and visit the Parasaurolophus!",
     "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "711ba997ccce"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "69d4974c6444"
   },
   "visit-plesiosaurus": {
     "text": "Go and visit the Plesiosaurus!",
     "ipa": "plˌiːziəsˈɔːɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "ec51a4aa6619"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "43b5b301007a"
   },
   "visit-pterodactyl": {
     "text": "Go and visit the Pterodactyl!",
     "ipa": "tˌɛɹədˈæktɪl",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "71bbfcdc2f57"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "2cb764928964"
   },
   "visit-quetzalcoatlus": {
     "text": "Go and visit the Quetzalcoatlus!",
-    "ipa": "kˌɛtsəlkoʊˈætləs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "7c5ec50d99cc"
+    "ipa": "kwˌɛtzəlkoʊˈætləs",
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "46eeb338d11f"
   },
   "visit-spinosaurus": {
     "text": "Go and visit the Spinosaurus!",
     "ipa": "spˌaɪnəsˈɔɹəs",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "dd2ea57a209b"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "7ba107e03cf9"
   },
   "visit-stegosaurus": {
     "text": "Go and visit the Stegosaurus!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "7eb9ab967bd9"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "d53f61d3db2f"
   },
   "visit-triceratops": {
     "text": "Go and visit the Triceratops!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "8ffe98baae30"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "86ccec4c9157"
   },
   "visit-velociraptor": {
     "text": "Go and visit the Velociraptor!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "a120876e762a"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "046e829d4992"
   },
   "everyone": {
     "text": "You visited everyone! Look at the volcano!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "198b13e60870"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "37adf424ef43"
   },
   "level-2": {
     "text": "Level two!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "9117725666f3"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "e34cb6310d3f"
   },
   "level-3": {
     "text": "Level three!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "2efd17f8e493"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "081c5aa6502b"
   },
   "level-4": {
     "text": "Level four!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "f2b6a84896b9"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "4dc7f44eed90"
   },
   "level-5": {
     "text": "Level five!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "65e5cfcdf83d"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "f94b727b14cd"
   },
   "won": {
     "text": "You finished every level! You win!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "1052f4b309c7"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "3156b0159139"
   },
   "back": {
     "text": "Hello again!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "d556c05e1408"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "362709dfdb8b"
   },
   "again": {
     "text": "Try again!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "aea7cf7c6edf"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "fcb15ede18fc"
   },
   "show": {
     "text": "Here it is!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "60348bf43ca0"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "71e5acdb7923"
   },
   "done": {
     "text": "Well done! You did it!",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "b22f907ed1cb"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "22d95f96fdd9"
   },
   "ask": {
     "text": "What letter makes this sound?",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "db6541b0f828"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "1398d84c387a"
   },
   "yes-A": {
     "text": "Yes! The letter A makes that sound.",
     "ipa": "ˈeɪ",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "012f0484fe31"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "8d09f4dc8421"
   },
   "yes-B": {
     "text": "Yes! The letter B makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "7cbfcd884927"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "ac07f68a9a05"
   },
   "yes-C": {
     "text": "Yes! The letter C makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "79605e25fce9"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "9bbe1519ee9a"
   },
   "yes-D": {
     "text": "Yes! The letter D makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "a6740533d72a"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "272f8a69e8a0"
   },
   "yes-E": {
     "text": "Yes! The letter E makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "0cb068cda7c8"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "ef5a980a8b0a"
   },
   "yes-F": {
     "text": "Yes! The letter F makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "f03df0840d8e"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "1005a86ffe1b"
   },
   "yes-G": {
     "text": "Yes! The letter G makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "0960ad6c1bee"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "4df8e573c7a2"
   },
   "yes-H": {
     "text": "Yes! The letter H makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "aadad4277374"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "e53486324802"
   },
   "yes-I": {
     "text": "Yes! The letter I makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "1df06a946e0d"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "3e9e05f52149"
   },
   "yes-J": {
     "text": "Yes! The letter J makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "29c0aca77320"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "cb0755f00a54"
   },
   "yes-K": {
     "text": "Yes! The letter K makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "ad6a270c5df7"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "d6876fe81593"
   },
   "yes-L": {
     "text": "Yes! The letter L makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "4c2b31961578"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "f67c72b6640c"
   },
   "yes-M": {
     "text": "Yes! The letter M makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "7099c8bc793d"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "74c57e24e5c9"
   },
   "yes-N": {
     "text": "Yes! The letter N makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "2100ec05d50a"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "e0170e57bb6f"
   },
   "yes-O": {
     "text": "Yes! The letter O makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "2e79fd6118f9"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "b04655179d0d"
   },
   "yes-P": {
     "text": "Yes! The letter P makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "1107c805e405"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "666f4f3d0693"
   },
   "yes-Q": {
     "text": "Yes! The letter Q makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "9b1b59a0f774"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "49627f91f7a9"
   },
   "yes-R": {
     "text": "Yes! The letter R makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "f896952a931c"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "9b2554cfa676"
   },
   "yes-S": {
     "text": "Yes! The letter S makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "3ef45773bb40"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "6c9cd7a0725c"
   },
   "yes-T": {
     "text": "Yes! The letter T makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "d59fa237bdb6"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "72375097e2fa"
   },
   "yes-U": {
     "text": "Yes! The letter U makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "5bf2f9969d00"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "e2740b5a8003"
   },
   "yes-V": {
     "text": "Yes! The letter V makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "d21b628bc4cd"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "2abcb7ffbe36"
   },
   "yes-W": {
     "text": "Yes! The letter W makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "d87f33eff792"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "c9fcaf33eb17"
   },
   "yes-X": {
     "text": "Yes! The letter X makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "9ae6e0c27652"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "7e5b9ff616ea"
   },
   "yes-Y": {
     "text": "Yes! The letter Y makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "f763305659f2"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "17f0285d2e5e"
   },
   "yes-Z": {
     "text": "Yes! The letter Z makes that sound.",
-    "voice": "af_sarah",
-    "speed": 0.9,
-    "hash": "3be7fcc2bfeb"
+    "voice": "af_bella",
+    "speed": 0.97,
+    "hash": "329c312ffe1a"
   }
 }

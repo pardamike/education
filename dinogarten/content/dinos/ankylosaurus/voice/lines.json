@@ -1,17 +1,17 @@
 {
   "hello": {
     "text": "Hello! I am an Ankylosaurus.",
-    "ipa": "æŋkˌaɪləsˈɔːɹəs",
+    "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
     "voice": "am_liam",
     "speed": 0.95,
-    "hash": "cb5d8f0c796a"
+    "hash": "3ddbe8f6f876"
   },
   "name": {
     "text": "Ankylosaurus.",
-    "ipa": "æŋkˌaɪləsˈɔːɹəs",
+    "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
     "voice": "am_liam",
     "speed": 0.76,
-    "hash": "2b422234e228"
+    "hash": "b7a92282032c"
   },
   "eats": {
     "text": "I eat plants.",
@@ -47,10 +47,10 @@
   },
   "visit-dilophosaurus": {
     "text": "Go and visit the Dilophosaurus!",
-    "ipa": "daɪlˌoʊfəsˈɔːɹəs",
+    "ipa": "daɪlˈoʊf əsˌɔːɹəs",
     "voice": "am_liam",
     "speed": 0.95,
-    "hash": "fb65d6043060"
+    "hash": "b44c6d813a10"
   },
   "visit-giganotosaurus": {
     "text": "Go and visit the Giganotosaurus!",
@@ -95,10 +95,10 @@
   },
   "visit-quetzalcoatlus": {
     "text": "Go and visit the Quetzalcoatlus!",
-    "ipa": "kˌɛtsəlkoʊˈætləs",
+    "ipa": "kwˌɛtzəlkoʊˈætləs",
     "voice": "am_liam",
     "speed": 0.95,
-    "hash": "9bcde58d699c"
+    "hash": "615dd4177e66"
   },
   "visit-spinosaurus": {
     "text": "Go and visit the Spinosaurus!",
