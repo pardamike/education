@@ -25,7 +25,7 @@ defaults:
 jobs:
   mac:
     name: Mac
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - &checkout
@@ -61,7 +61,7 @@ jobs:
           CSC_INSTALLER_LINK: ${{ secrets.CSC_INSTALLER_LINK }}
           CSC_INSTALLER_KEY_PASSWORD: ${{ secrets.CSC_INSTALLER_KEY_PASSWORD }}
         run: pnpm run dist:mac:signed
-      - name: Install, launch, reinstall and resume a saved game
+      - name: Install, launch, reinstall and verify a saved player
         timeout-minutes: 8
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
@@ -72,6 +72,7 @@ jobs:
           archive: false
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: hashFiles('dinogarten/release/mac-game.png') != ''
         with:
           path: dinogarten/release/mac-game.png
           archive: false

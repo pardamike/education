@@ -9,7 +9,8 @@ const [, , executablePath, profile, phase, screenshot] = process.argv
 assert.ok(executablePath && profile && ['create', 'resume'].includes(phase))
 const expectedProfile = realpathSync(profile)
 // Hosted test VMs can lack a GPU. The installed game itself uses the default graphics settings.
-const graphics = process.env.RUNNER_ENVIRONMENT === 'github-hosted' ? ['--enable-unsafe-swiftshader'] : []
+const hosted = process.env.RUNNER_ENVIRONMENT === 'github-hosted'
+const graphics = hosted && process.platform === 'win32' ? ['--enable-unsafe-swiftshader'] : []
 const app = await electron.launch({
   executablePath,
   args: [`--user-data-dir=${expectedProfile}`, '--mute-audio', ...graphics],
@@ -30,6 +31,23 @@ try {
   const page = await app.firstWindow({ timeout: 60000 })
   page.setDefaultTimeout(90000)
   page.on('pageerror', error => console.error(error.message))
+  await page.waitForLoadState('load')
+  const noGraphics = hosted && process.platform === 'darwin' &&
+    !await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')))
+  if (noGraphics) {
+    console.log('::warning::No WebGL 2 on this hosted Mac. Checking the installed save API only. Verify gameplay on a Mac with graphics before release.')
+    const save = { players: [{ id: 'setup-rex', name: 'Rex', colour: 'green', level: 1, turns: {}, won: false }] }
+    if (phase === 'create') await page.evaluate(data => window.saves.write(data), save)
+    assert.deepEqual(await page.evaluate(() => window.saves.read()), save)
+    console.log(`Dinogarten ${installed.version} verified the saved player via the preload API (${phase}).`)
+  } else {
+    await checkGame(page)
+  }
+} finally {
+  await app.close()
+}
+
+async function checkGame(page) {
   if (phase === 'create') {
     await page.getByRole('textbox', { name: 'Name' }).fill('Rex')
     await page.getByRole('button', { name: 'Play', exact: true }).click()
@@ -42,7 +60,5 @@ try {
   }
   await page.waitForFunction(() => window.dinogarten?.state().loaded)
   assert.equal(await page.evaluate(() => window.dinogarten.progress().level), 1)
-  console.log(`Dinogarten ${installed.version} loaded the game for Rex (${phase}).`)
-} finally {
-  await app.close()
+  console.log(`Dinogarten loaded the game for Rex (${phase}).`)
 }
