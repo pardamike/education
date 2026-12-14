@@ -1,661 +1,661 @@
 {
   "hello": {
     "text": "Hello! I am an Allosaurus.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "97dd7aedc934"
+    "hash": "5fdde194c653"
   },
   "name": {
     "text": "Allosaurus.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 0.8,
-    "hash": "c1be12fb838e"
+    "hash": "8fdf860ba33a"
   },
   "eats": {
     "text": "I eat meat.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "d2d105525ac3"
+    "hash": "0bbfe8dfca02"
   },
   "finished": {
     "text": "You already finished my lesson!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "de62aa86bf66"
+    "hash": "89c08319792b"
   },
   "visit-ankylosaurus": {
     "text": "Go and visit the Ankylosaurus!",
     "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "6c7d2e2911e3"
+    "hash": "09635e8b6338"
   },
   "visit-apatosaurus": {
     "text": "Go and visit the Apatosaurus!",
     "ipa": "əpˌætəsˈɔɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "63a78f4b59c5"
+    "hash": "275cf8261020"
   },
   "visit-brachiosaurus": {
     "text": "Go and visit the Brachiosaurus!",
     "ipa": "bɹˌækiəsˈɔːɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "a8640b301985"
+    "hash": "9aa36175fbcd"
   },
   "visit-dilophosaurus": {
     "text": "Go and visit the Dilophosaurus!",
     "ipa": "daɪlˈoʊf əsˌɔːɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "5f32dc0ff364"
+    "hash": "6b18da834eec"
   },
   "visit-giganotosaurus": {
     "text": "Go and visit the Giganotosaurus!",
     "ipa": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "b7e92a43670c"
+    "hash": "6eb0221bbfee"
   },
   "visit-microraptor": {
     "text": "Go and visit the Microraptors!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "624eb945bb7a"
+    "hash": "9b158475582a"
   },
   "visit-mosasaurus": {
     "text": "Go and visit the Mosasaurus!",
     "ipa": "mˌoʊzəsˈɔːɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "1361c2df099c"
+    "hash": "4b2d3aed5519"
   },
   "visit-parasaurolophus": {
     "text": "Go and visit the Parasaurolophus!",
     "ipa": "pˌæɹəsɔːɹˈɑːləfəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "cfbfe5e4af7e"
+    "hash": "1aeb86b97dcc"
   },
   "visit-plesiosaurus": {
     "text": "Go and visit the Plesiosaurus!",
     "ipa": "plˌiːziəsˈɔːɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "5ff2854e97e0"
+    "hash": "3609157d9d16"
   },
   "visit-pterodactyl": {
     "text": "Go and visit the Pterodactyl!",
     "ipa": "tˌɛɹədˈæktɪl",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "849f3f55de91"
+    "hash": "09760928c63e"
   },
   "visit-quetzalcoatlus": {
     "text": "Go and visit the Quetzalcoatlus!",
     "ipa": "kwˌɛtzəlkoʊˈætləs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "404128f2a485"
+    "hash": "8f55e779ca9e"
   },
   "visit-spinosaurus": {
     "text": "Go and visit the Spinosaurus!",
     "ipa": "spˌaɪnəsˈɔɹəs",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "1e291f9a41bd"
+    "hash": "90e07e5e18e4"
   },
   "visit-stegosaurus": {
     "text": "Go and visit the Stegosaurus!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "7dedfe138509"
+    "hash": "f2fddd362e28"
   },
   "visit-triceratops": {
     "text": "Go and visit the Triceratops!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "ba498d0fce4c"
+    "hash": "589af963fe6b"
   },
   "visit-velociraptor": {
     "text": "Go and visit the Velociraptor!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "7ce930f81e07"
+    "hash": "838678b0d74a"
   },
   "everyone": {
     "text": "You visited everyone! Look at the volcano!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "da3455434109"
+    "hash": "cec0a8ea7afd"
   },
   "level-2": {
     "text": "Level two!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "a83f6d00901d"
+    "hash": "29e7d2142415"
   },
   "level-3": {
     "text": "Level three!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "5b0d6622863e"
+    "hash": "ba08acf46d7d"
   },
   "level-4": {
     "text": "Level four!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "4e3b176304d0"
+    "hash": "444b6d36f254"
   },
   "level-5": {
     "text": "Level five!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "df5951f64c46"
+    "hash": "a5c2a8d99386"
   },
   "won": {
     "text": "You finished every level! You win!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "2db8789bdb79"
+    "hash": "27a3e5d6407a"
   },
   "back": {
     "text": "Hello again!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "21fe329b38ef"
+    "hash": "d2e2fdbfa618"
   },
   "again": {
     "text": "Try again!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "f8949181639c"
+    "hash": "4f6123146f6c"
   },
   "show": {
     "text": "Here it is!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "72dd897a0091"
+    "hash": "4bd75ca8aad1"
   },
   "done": {
     "text": "Well done! You did it!",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "7a4b3b798053"
+    "hash": "858fe59b34c2"
   },
   "ask-sun": {
     "text": "Sun. What letter does sun start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "54f5a06ab58e"
+    "hash": "f140fd63e560"
   },
   "yes-sun": {
     "text": "Yes! Sun starts with the letter S.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "f309c3b5942c"
+    "hash": "9910e8c0a158"
   },
   "ask-sock": {
     "text": "Sock. What letter does sock start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "24585b801de7"
+    "hash": "fc4f13bbc231"
   },
   "yes-sock": {
     "text": "Yes! Sock starts with the letter S.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "957a022c6829"
+    "hash": "6272c71e292d"
   },
   "ask-ant": {
     "text": "Ant. What letter does ant start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "8aee44281d97"
+    "hash": "e3d8611ca071"
   },
   "yes-ant": {
     "text": "Yes! Ant starts with the letter A.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "d0f9bad7d79c"
+    "hash": "d3a893efa97d"
   },
   "ask-apple": {
     "text": "Apple. What letter does apple start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "0d5fc0021c93"
+    "hash": "e9de361f9ea0"
   },
   "yes-apple": {
     "text": "Yes! Apple starts with the letter A.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "d6e3c9e38631"
+    "hash": "37815e5a4459"
   },
   "ask-tent": {
     "text": "Tent. What letter does tent start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "22988030b5e8"
+    "hash": "366c7f75b248"
   },
   "yes-tent": {
     "text": "Yes! Tent starts with the letter T.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "7305d3a062f1"
+    "hash": "057ec9b02de0"
   },
   "ask-tiger": {
     "text": "Tiger. What letter does tiger start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "30087c58832a"
+    "hash": "d6c2963a5860"
   },
   "yes-tiger": {
     "text": "Yes! Tiger starts with the letter T.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "494ff97a44f8"
+    "hash": "04c38392500c"
   },
   "ask-pig": {
     "text": "Pig. What letter does pig start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "1bbe18d16d21"
+    "hash": "dc594436067a"
   },
   "yes-pig": {
     "text": "Yes! Pig starts with the letter P.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "abd292c5fbbf"
+    "hash": "c37e0c8e09de"
   },
   "ask-pizza": {
     "text": "Pizza. What letter does pizza start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "55639e2eeb7d"
+    "hash": "08f0832fb1e4"
   },
   "yes-pizza": {
     "text": "Yes! Pizza starts with the letter P.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "3eead31649ad"
+    "hash": "648322bf88f5"
   },
   "ask-nest": {
     "text": "Nest. What letter does nest start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "2f0fe2272eb3"
+    "hash": "f96321aeaab3"
   },
   "yes-nest": {
     "text": "Yes! Nest starts with the letter N.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "689d91b81053"
+    "hash": "1d4398295462"
   },
   "ask-nose": {
     "text": "Nose. What letter does nose start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "12cfcd58abf4"
+    "hash": "edb93ea17a7e"
   },
   "yes-nose": {
     "text": "Yes! Nose starts with the letter N.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "0f8970d57fc3"
+    "hash": "68794903a999"
   },
   "ask-moon": {
     "text": "Moon. What letter does moon start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "246071c48f8f"
+    "hash": "3b0a7900196a"
   },
   "yes-moon": {
     "text": "Yes! Moon starts with the letter M.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "f5a40802e14c"
+    "hash": "3aace84b1383"
   },
   "ask-mouse": {
     "text": "Mouse. What letter does mouse start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "2e644c4f27a8"
+    "hash": "e979ffe65817"
   },
   "yes-mouse": {
     "text": "Yes! Mouse starts with the letter M.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "bc972562daeb"
+    "hash": "cf3f235aae66"
   },
   "ask-dog": {
     "text": "Dog. What letter does dog start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "d3e0f0af1f04"
+    "hash": "57f38cee9eb3"
   },
   "yes-dog": {
     "text": "Yes! Dog starts with the letter D.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "a94b4b747df8"
+    "hash": "af481dceffa7"
   },
   "ask-duck": {
     "text": "Duck. What letter does duck start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "d0418c8c922c"
+    "hash": "cb892e62634a"
   },
   "yes-duck": {
     "text": "Yes! Duck starts with the letter D.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "8d84cca49c04"
+    "hash": "4fe0690a357f"
   },
   "ask-goat": {
     "text": "Goat. What letter does goat start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "207e26027632"
+    "hash": "9881880795d9"
   },
   "yes-goat": {
     "text": "Yes! Goat starts with the letter G.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "453b4b2bb4df"
+    "hash": "0e150f31f75e"
   },
   "ask-octopus": {
     "text": "Octopus. What letter does octopus start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "a456d1053f51"
+    "hash": "2a90458efa89"
   },
   "yes-octopus": {
     "text": "Yes! Octopus starts with the letter O.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "2fdd222468db"
+    "hash": "2341d0439ea5"
   },
   "ask-cat": {
     "text": "Cat. What letter does cat start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "3a98f4b98928"
+    "hash": "08335d85af8c"
   },
   "yes-cat": {
     "text": "Yes! Cat starts with the letter C.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "4f30798c6e7a"
+    "hash": "ef292419ba5d"
   },
   "ask-cow": {
     "text": "Cow. What letter does cow start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "884044d3b287"
+    "hash": "bb0abeded876"
   },
   "yes-cow": {
     "text": "Yes! Cow starts with the letter C.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "625d6c6cbc69"
+    "hash": "d1a1c0af5d96"
   },
   "ask-key": {
     "text": "Key. What letter does key start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "fab3c94a2e3b"
+    "hash": "a726c0c676c5"
   },
   "yes-key": {
     "text": "Yes! Key starts with the letter K.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "5d10804708a1"
+    "hash": "5efffd10bc4d"
   },
   "ask-kite": {
     "text": "Kite. What letter does kite start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "a54b173f05d3"
+    "hash": "c9d778dbf91a"
   },
   "yes-kite": {
     "text": "Yes! Kite starts with the letter K.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "040e02366edb"
+    "hash": "7ab24d7fb7fb"
   },
   "ask-egg": {
     "text": "Egg. What letter does egg start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "25aaea1eafd5"
+    "hash": "accb46a9f0a3"
   },
   "yes-egg": {
     "text": "Yes! Egg starts with the letter E.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "b52a61769fde"
+    "hash": "418904c4f0d9"
   },
   "ask-elephant": {
     "text": "Elephant. What letter does elephant start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "57a3a9ffb741"
+    "hash": "0f32bc18bdca"
   },
   "yes-elephant": {
     "text": "Yes! Elephant starts with the letter E.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "2061c575e310"
+    "hash": "55952549be80"
   },
   "ask-umbrella": {
     "text": "Umbrella. What letter does umbrella start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "4802ff39ee5c"
+    "hash": "3d948b335deb"
   },
   "yes-umbrella": {
     "text": "Yes! Umbrella starts with the letter U.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "74d1ece6a7b3"
+    "hash": "dc17e64b3985"
   },
   "ask-rabbit": {
     "text": "Rabbit. What letter does rabbit start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "43b4f0344bfa"
+    "hash": "b0ec08274b31"
   },
   "yes-rabbit": {
     "text": "Yes! Rabbit starts with the letter R.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "9bc109d36b9f"
+    "hash": "21f9b38883de"
   },
   "ask-hat": {
     "text": "Hat. What letter does hat start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "5c3f4499a2c9"
+    "hash": "a24dc8791a33"
   },
   "yes-hat": {
     "text": "Yes! Hat starts with the letter H.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "b887417f8743"
+    "hash": "d1fe2a0260d2"
   },
   "ask-hen": {
     "text": "Hen. What letter does hen start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "3b796b2d34d7"
+    "hash": "a4e39c1abbf8"
   },
   "yes-hen": {
     "text": "Yes! Hen starts with the letter H.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "70483ae779ba"
+    "hash": "bcb45aa17fc1"
   },
   "ask-bed": {
     "text": "Bed. What letter does bed start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "fd2761fd41b0"
+    "hash": "a3fd408b0c79"
   },
   "yes-bed": {
     "text": "Yes! Bed starts with the letter B.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "2d0317592c2d"
+    "hash": "8a39ccbc51e9"
   },
   "ask-bus": {
     "text": "Bus. What letter does bus start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "365db03f34d5"
+    "hash": "14a6321d6efc"
   },
   "yes-bus": {
     "text": "Yes! Bus starts with the letter B.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "729f39d00520"
+    "hash": "96905a6858be"
   },
   "ask-fox": {
     "text": "Fox. What letter does fox start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "5db5565d7e1a"
+    "hash": "5655dbece0a5"
   },
   "yes-fox": {
     "text": "Yes! Fox starts with the letter F.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "8a0a72913c99"
+    "hash": "9f74c34d39d6"
   },
   "ask-fish": {
     "text": "Fish. What letter does fish start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "6706283da7f5"
+    "hash": "2bc135f667e4"
   },
   "yes-fish": {
     "text": "Yes! Fish starts with the letter F.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "dd5536bfb22b"
+    "hash": "25d448834611"
   },
   "ask-lion": {
     "text": "Lion. What letter does lion start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "bd83b79e08b5"
+    "hash": "4d6e72e13d88"
   },
   "yes-lion": {
     "text": "Yes! Lion starts with the letter L.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "ef616ec93e71"
+    "hash": "264be188b881"
   },
   "ask-leaf": {
     "text": "Leaf. What letter does leaf start with?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "48dd69d7af12"
+    "hash": "c3882d3592bd"
   },
   "yes-leaf": {
     "text": "Yes! Leaf starts with the letter L.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "a136e7eca1bc"
+    "hash": "cd0e6b594bc1"
   },
   "listen": {
     "text": "Listen to the sounds. What word do they make?",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "023ef90bae41"
+    "hash": "f3c9ee6bc292"
   },
   "word-cat": {
     "text": "Yes! The word is cat.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "0aa30c5bc250"
+    "hash": "704099eed098"
   },
   "word-dog": {
     "text": "Yes! The word is dog.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "ca56844ac9ee"
+    "hash": "65124643671e"
   },
   "word-sun": {
     "text": "Yes! The word is sun.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "7fc3d64e9651"
+    "hash": "98ce29ebef85"
   },
   "word-pig": {
     "text": "Yes! The word is pig.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "bc65610100ad"
+    "hash": "ee26803df26f"
   },
   "word-hat": {
     "text": "Yes! The word is hat.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "fcabc54f2d42"
+    "hash": "a7666815b0ab"
   },
   "word-bug": {
     "text": "Yes! The word is bug.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "66cfc3053a80"
+    "hash": "daf0079be1e6"
   },
   "word-bed": {
     "text": "Yes! The word is bed.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "4cb7256057fe"
+    "hash": "a888f742bd2c"
   },
   "word-fox": {
     "text": "Yes! The word is fox.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "99e525c4bb1e"
+    "hash": "d134a1ad5225"
   },
   "word-hen": {
     "text": "Yes! The word is hen.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "ef96240089a2"
+    "hash": "96fd6fa82e9c"
   },
   "word-bat": {
     "text": "Yes! The word is bat.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "71f75ff4e677"
+    "hash": "a34da387b0d7"
   },
   "word-cup": {
     "text": "Yes! The word is cup.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "14e42be1ea8b"
+    "hash": "fdfde0dffc17"
   },
   "word-box": {
     "text": "Yes! The word is box.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "9e463ef70cb9"
+    "hash": "36b31f84ceab"
   },
   "word-van": {
     "text": "Yes! The word is van.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "e623ab19738f"
+    "hash": "09d719795070"
   },
   "word-bus": {
     "text": "Yes! The word is bus.",
-    "voice": "am_echo",
+    "voice": "af_bella",
     "speed": 1,
-    "hash": "619dd543a966"
+    "hash": "e7a911b51f8f"
   }
 }
