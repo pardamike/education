@@ -8,8 +8,8 @@ const { _electron: electron } = require('playwright-core')
 const [, , executablePath, profile, phase, screenshot] = process.argv
 assert.ok(executablePath && profile && ['create', 'resume'].includes(phase))
 const expectedProfile = realpathSync(profile)
-// Allow software WebGL on Windows runners without a physical graphics card.
-const graphics = process.platform === 'win32' ? ['--enable-unsafe-swiftshader'] : []
+// Hosted test VMs can lack a GPU. The installed game itself uses the default graphics settings.
+const graphics = process.env.RUNNER_ENVIRONMENT === 'github-hosted' ? ['--enable-unsafe-swiftshader'] : []
 const app = await electron.launch({
   executablePath,
   args: [`--user-data-dir=${expectedProfile}`, '--mute-audio', ...graphics],

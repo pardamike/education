@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,7 +58,9 @@ div.a{height:auto}
 .facts p{margin:0}
 .promise{font-weight:800;color:var(--ink)}
 .reqs{font-size:.92rem;color:var(--ink-soft);margin-top:2px!important}
-.gh-pill{display:flex;width:fit-content;align-items:center;gap:8px;margin:10px auto 0;padding:6px 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:1rem;text-decoration:none;line-height:1.3}
+.hero-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;margin:10px auto 0;font-size:1rem;font-weight:800}
+.hero-links a:first-child{color:var(--ink);text-underline-offset:4px}
+.gh-pill{display:flex;width:fit-content;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:1rem;text-decoration:none;line-height:1.3}
 .gh-pill:hover{background:#3a4868}
 .gh-pill:focus-visible,.gh-btn:focus-visible,footer a:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .gh{flex:none;display:block}
@@ -145,9 +147,14 @@ figcaption{margin-top:14px;font-size:1rem;color:var(--ink)}
 .first .badge{display:inline-block;background:var(--accent);color:var(--ink);font-weight:800;border-radius:999px;padding:4px 16px;font-size:.95rem;margin-bottom:12px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin:24px 0}
 .os{background:#fff;border-radius:28px;padding:24px 26px;box-shadow:0 5px 0 var(--sand-deep)}
-.os ol{margin:0;padding-left:1.4em}
-.os li{margin-bottom:.7em}
-.why{font-weight:600}
+.os h3{font-size:1.5rem;margin-bottom:18px}
+.os ol{margin:0;padding:0;list-style:none;counter-reset:step}
+.os li{counter-increment:step;position:relative;padding-left:2.5rem;overflow-wrap:anywhere}
+.os li+li{margin-top:14px}
+.os li::before{content:counter(step);position:absolute;left:0;top:.05em;display:grid;place-items:center;border-radius:50%;width:1.8rem;height:1.8rem;background:var(--sky);color:var(--ink);font-weight:800;font-size:1rem}
+.os p{color:var(--ink-soft);font-size:1rem;border-top:2px solid var(--sand);margin:18px 0 0;padding-top:14px}
+.first .help{font-size:1rem;max-width:830px;margin:0}
+.first .help a{color:var(--ink);text-underline-offset:3px}
 
 .adults .box{background:var(--card);border-radius:28px;padding:28px;box-shadow:0 5px 0 var(--sand-deep);max-width:760px}
 .adults ul{padding-left:1.2em;margin:0}
@@ -187,15 +194,16 @@ footer p{margin:.8em 0 0}
     <h1>Dinogarten</h1>
     <p class="tag">A free dinosaur game where your kindergartener plays a little T. rex and learns letters, sounds and numbers from dinosaur friends.</p>
     <div class="buttons" id="download">
-      <a class="btn" id="btn-mac" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-mac.dmg">Download for Mac<small>about 220 MB</small></a>
-      <a class="btn" id="btn-win" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-windows.exe">Download for Windows<small>about 120 MB</small></a>
+      <a class="btn" id="btn-mac" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-mac.pkg">Download for Mac<small>PKG · about 230 MB</small></a>
+      <a class="btn" id="btn-win" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-windows.exe">Download for Windows<small>EXE · about 130 MB</small></a>
     </div>
     <p class="note" id="phone-note">Dinogarten runs on Mac and Windows computers, not on phones or tablets. You can save this page and download it later from a computer.</p>
     <div class="facts">
       <p class="promise">Free. No internet needed. Nothing is ever sent.</p>
-      <p class="reqs">Mac: macOS 13 or newer, Apple or Intel chip. Windows: Windows 10 or 11. Early beta, so you may find rough edges.</p>
+      <p class="reqs">macOS 13 or later (Apple silicon or Intel) · Windows 10 or 11 (x64)</p>
     </div>
-    <a class="gh-pill" href="https://github.com/pardamike/education"><svg class="gh" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Open source on GitHub</a>
+    <div class="hero-links"><a href="#first-time">How to install</a>
+    <a class="gh-pill" href="https://github.com/pardamike/education"><svg class="gh" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Open source on GitHub</a></div>
   </div>
   <div class="front" aria-hidden="true">
     <img class="a f-fern1" src="img/scene/fern.webp" width="420" height="209" alt="" aria-hidden="true">
@@ -281,32 +289,30 @@ footer p{margin:.8em 0 0}
 
 <section class="first" id="first-time">
   <div class="wrap">
-    <span class="badge">One-time step</span>
-    <h2>The first time you open it</h2>
-    <p class="why">Your computer will warn you about Dinogarten the first time, and you have to say it is okay. This is because it is a free hobby project that has not paid Apple and Microsoft for a developer certificate. You only do this once.</p>
+    <span class="badge">For grown-ups</span>
+    <h2>Install Dinogarten</h2>
+    <p class="lead">Choose the installer for your computer. If you’re updating, quit the game first. Your players and their progress stay on this computer.</p>
     <div class="cols">
       <div class="os" id="steps-mac">
         <h3>On a Mac</h3>
-        <ol>
-          <li>Open the file you downloaded. A window opens.</li>
-          <li>Drag Dinogarten into Applications.</li>
-          <li>Open Dinogarten from Applications.</li>
-          <li>The Mac says it could not verify the app. Click Done.</li>
-          <li>Open System Settings, then Privacy &amp; Security.</li>
-          <li>Scroll down to the line saying Dinogarten was blocked and click Open Anyway.</li>
-          <li>Confirm when it asks. The game opens.</li>
+        <ol role="list">
+          <li>Open <strong>Dinogarten-mac.pkg</strong> in Downloads.</li>
+          <li>Click <strong>Continue</strong>, then <strong>Install</strong>. Your Mac may ask for an administrator password.</li>
+          <li>When installation finishes, click <strong>Close</strong>. In Finder, open <strong>Applications</strong> and double-click <strong>Dinogarten</strong>.</li>
         </ol>
+        <p>If your Mac offers to move the installer to the Trash, you can say yes. This keeps the game in Applications.</p>
       </div>
       <div class="os" id="steps-win">
         <h3>On Windows</h3>
-        <ol>
-          <li>Open the file you downloaded.</li>
-          <li>A blue box appears that says &ldquo;Windows protected your PC&rdquo;.</li>
-          <li>Click <strong>More info</strong>.</li>
-          <li>Click <strong>Run anyway</strong>. The game opens.</li>
+        <ol role="list">
+          <li>Open <strong>Dinogarten-windows.exe</strong> in Downloads.</li>
+          <li>Click <strong>Next</strong> to install the game for your Windows account.</li>
+          <li>Choose <strong>Open Dinogarten now</strong> or add a desktop shortcut, then click <strong>Finish</strong>. You can also open the game from <strong>Start</strong>.</li>
         </ol>
+        <p>After setup closes, you can move the downloaded installer to the Recycle Bin. Your game stays in the Start menu.</p>
       </div>
     </div>
+    <p class="help"><strong>See a security warning?</strong> Early builds may have an unverified publisher. If your computer blocks installation, stop and check the <a href="https://github.com/pardamike/education/releases/latest">official release notes</a> for signing details. On a school computer, ask your administrator for help.</p>
   </div>
 </section>
 

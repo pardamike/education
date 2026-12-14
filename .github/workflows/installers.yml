@@ -25,7 +25,7 @@ defaults:
 jobs:
   mac:
     name: Mac
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - &checkout
@@ -107,24 +107,33 @@ jobs:
           AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
           AZURE_SIGNING_PUBLISHER: ${{ vars.AZURE_SIGNING_PUBLISHER }}
         run: pnpm run dist:windows:signed
-      # A hosted runner may lack an interactive desktop. The install test below is mandatory.
-      - name: Capture the setup wizard when a desktop is available
-        id: wizard
-        continue-on-error: true
-        timeout-minutes: 2
-        run: ./tools/installers/test-wizard.ps1 -InstallerPath release/Dinogarten-windows.exe -ScreenshotPath "$PWD/release/windows-welcome.png"
-      - uses: actions/upload-artifact@v7
-        if: steps.wizard.outcome == 'success'
-        with:
-          path: dinogarten/release/windows-welcome.png
-          archive: false
-          if-no-files-found: error
       - name: Install, launch, reinstall, resume a saved game and uninstall
         timeout-minutes: 8
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
           CHECK_WINDOWS_SIGNATURES: ${{ inputs.sign_windows }}
         run: ./tools/installers/test-windows.ps1
+      # Some hosted machines lack an interactive desktop. The lifecycle test above is mandatory.
+      - name: Walk through the setup wizard when a desktop is available
+        id: wizard
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: >
+          ./tools/installers/test-wizard.ps1 -InstallerPath release/Dinogarten-windows.exe
+          -ScreenshotPath "$PWD/release/windows-welcome.png"
+          -FinishScreenshotPath "$PWD/release/windows-finish.png"
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('dinogarten/release/windows-welcome.png') != ''
+        with:
+          path: dinogarten/release/windows-welcome.png
+          archive: false
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('dinogarten/release/windows-finish.png') != ''
+        with:
+          path: dinogarten/release/windows-finish.png
+          archive: false
       - uses: actions/upload-artifact@v7
         with:
           path: dinogarten/release/Dinogarten-windows.exe

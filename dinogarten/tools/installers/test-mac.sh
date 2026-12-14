@@ -18,6 +18,6 @@ trap 'rm -rf "$profile"' EXIT
 for phase in create resume; do
   sudo /usr/sbin/installer -pkg "$pkg" -target /
   codesign --verify --deep --strict "$app"
-  lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/Dinogarten"
+  lipo "$app/Contents/MacOS/Dinogarten" -verify_arch arm64 x86_64
   node tools/installers/test-installed-game.mjs "$app/Contents/MacOS/Dinogarten" "$profile" "$phase" release/mac-game.png
 done
