@@ -8,10 +8,10 @@
   },
   "name": {
     "text": "Ankylosaurus.",
-    "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
+    "ipa": "æŋkˌɛloʊsˈɔːɹəs",
     "voice": "am_liam",
-    "speed": 0.76,
-    "hash": "b7a92282032c"
+    "speed": 0.884,
+    "hash": "10e4b548f213"
   },
   "eats": {
     "text": "I eat plants.",

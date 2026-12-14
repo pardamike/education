@@ -68,10 +68,10 @@
   },
   "name": {
     "text": "Dilophosaurus.",
-    "ipa": "daɪlˈoʊf əsˌɔːɹəs",
+    "ipa": "daɪloʊfəsˈɔːɹəs",
     "voice": "af_sky",
-    "speed": 0.84,
-    "hash": "ded9108f0622"
+    "speed": 0.977,
+    "hash": "119d2a796c62"
   },
   "eats": {
     "text": "I eat meat.",

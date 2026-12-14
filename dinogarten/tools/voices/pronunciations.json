@@ -1,8 +1,20 @@
 {
-  "ankylosaurus": "æŋkˌɛl oʊ sˈɔːɹəs",
+  "ankylosaurus": {
+    "ipa": "æŋkˌɛl oʊ sˈɔːɹəs",
+    "nameClip": {
+      "ipa": "æŋkˌɛloʊsˈɔːɹəs",
+      "speed": 0.93
+    }
+  },
   "apatosaurus": "əpˌætəsˈɔɹəs",
   "brachiosaurus": "bɹˌækiəsˈɔːɹəs",
-  "dilophosaurus": "daɪlˈoʊf əsˌɔːɹəs",
+  "dilophosaurus": {
+    "ipa": "daɪlˈoʊf əsˌɔːɹəs",
+    "nameClip": {
+      "ipa": "daɪloʊfəsˈɔːɹəs",
+      "speed": 0.93
+    }
+  },
   "giganotosaurus": "dʒˌaɪɡˌæntˌoʊsˈɔːɹəs",
   "mosasaurus": "mˌoʊzəsˈɔːɹəs",
   "parasaurolophus": "pˌæɹəsɔːɹˈɑːləfəs",

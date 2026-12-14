@@ -53,7 +53,7 @@ and any comments. Save before closing the tab. Nothing is sent anywhere.
 | `word-cat`, `ask-cat`, `yes-cat-hat`, ... | `rhyme`: each word said by name ("Cat."), "What rhymes with cat?" for each word in a family, and "Yes! Cat, hat. They rhyme!" for each ordered pair within a family |
 | `ask`, `yes`, `A`, `B`, ..., `Z` | `type-name`: "Can you write your name?", "Yes! You wrote your name!", and each letter said as it is typed ("Letter A."). The player's name is never spoken |
 | `finished` | every animal: "You already finished my lesson!" |
-| `visit-<id>` | every animal, one for each other animal: "Go and visit the Triceratops!" (the Microraptors are a flock: "Go and visit the Microraptors!"). A name is said as its own `name` clip says it, so `pronunciations.json` applies inside these lines too |
+| `visit-<id>` | every animal, one for each other animal: "Go and visit the Triceratops!" (the Microraptors are a flock: "Go and visit the Microraptors!"). The pronunciation matches the greeting. |
 | `everyone` | every animal: "You visited everyone! Look at the volcano!" |
 | `level-2` to `level-5` | every animal: "Level two!" and so on |
 | `won` | every animal: "You finished every level! You win!" |
@@ -132,6 +132,11 @@ for that dinosaur to `pronunciations.json`, for example
 `"mosasaurus": "mˌoʊzəsˈɔːɹəs"`. `ˈ` marks the main stressed syllable and `ˌ` a lighter
 one.
 Dinosaurs not listed use Kokoro's own guess.
+
+The standalone `name` clip normally plays at 80% of the speaking speed. If that
+draws out a syllable, use an object like the Ankylosaurus entry. Its `ipa` applies
+to the greeting and directions. The optional `nameClip.ipa` and `nameClip.speed`
+override only the standalone name. Speed is a multiplier on the animal's voice speed.
 
 ## Check the clips
 

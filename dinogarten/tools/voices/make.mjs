@@ -24,6 +24,12 @@ const PIPELINE_VERSION = "3";
 
 const pronunciations = JSON.parse(readFileSync(join(here, "pronunciations.json"), "utf8"));
 
+// A standalone name can need a different rhythm from the same word in a sentence.
+function pronunciation(id) {
+  const entry = pronunciations[id];
+  return typeof entry === "string" ? { ipa: entry } : entry ?? {};
+}
+
 // The numbers as words, so the voice reads them the same way every time. NUMBERS[5] is "five".
 const NUMBERS = [
   "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
@@ -57,19 +63,19 @@ const PLURAL = { microraptor: "Microraptors" };
 // With IPA and no wordInText, the sounds replace the speaking dinosaur's name.
 async function buildLines(id, dino) {
   const name = dino.name;
-  const ipa = pronunciations[id]; // hand-written phonemes for the name, if we have them
+  const { ipa, nameClip } = pronunciation(id);
   const lines = [
     ["hello", `Hello! I am ${article(name)} ${name}.`, 1, ipa],
-    ["name", `${name}.`, NAME_CLIP_SPEED, ipa],
+    ["name", `${name}.`, nameClip?.speed ?? NAME_CLIP_SPEED, nameClip?.ipa ?? ipa],
     ["eats", `I eat ${dino.eats}.`, 1],
   ];
   // Lines every animal says, lesson or not.
   lines.push(["finished", "You already finished my lesson!", 1]);
   for (const other of everyone) {
     if (other.id === id) continue;
-    // A name in a sentence is said the way its own "name" clip says it.
+    // Directions use the same pronunciation as the greeting.
     const said = PLURAL[other.id] ?? other.name;
-    lines.push([`visit-${other.id}`, `Go and visit the ${said}!`, 1, PLURAL[other.id] ? undefined : pronunciations[other.id], said]);
+    lines.push([`visit-${other.id}`, `Go and visit the ${said}!`, 1, PLURAL[other.id] ? undefined : pronunciation(other.id).ipa, said]);
   }
   lines.push(["everyone", "You visited everyone! Look at the volcano!", 1]);
   for (const [level, word] of [[2, "two"], [3, "three"], [4, "four"], [5, "five"]]) lines.push([`level-${level}`, `Level ${word}!`, 1]);

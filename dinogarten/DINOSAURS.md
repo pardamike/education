@@ -23,8 +23,8 @@ Each one tells the player three things about itself before its lesson: its name,
 | Giganotosaurus | jy-GAN-toe-SORE-us | meat | The biggest meat-eater. East side of the meadow | Bigger or smaller? | T-Rex, reshaped: longer head and arms, with a ridge of spines added down the neck and back | In the game |
 | Allosaurus | AL-uh-SORE-us | meat | West side of the meadow, by the trees | First sounds | T-Rex, reshaped: slimmer, longer arms, with brow horns added | In the game |
 | Spinosaurus | SPY-nuh-SORE-us | fish | Old and cranky. Lives in a rocky inlet on the beach | How many now? | T-Rex, reshaped: long snout, bigger arms, longer teeth, slimmed body, angry brows, with a sail added along the back | In the game |
-| Dilophosaurus | dy-LOAF-uh-SORE-us | meat | South side of the meadow | Type it | Velociraptor, with a bigger head and twin head crests added | In the game |
-| Ankylosaurus | An-kel-o-saw-rus | plants | Middle of the meadow | What comes next in the pattern? | Stegosaurus, stretched wide and low, its plates shrunk to flat armour, with studs, side spikes, head horns and a tail club added | In the game |
+| Dilophosaurus | dy-loaf-uh-SORE-us | meat | South side of the meadow | Type it | Velociraptor, with a bigger head and twin head crests added | In the game |
+| Ankylosaurus | Ankelo-saw-rus | plants | Middle of the meadow | What comes next in the pattern? | Stegosaurus, stretched wide and low, its plates shrunk to flat armour, with studs, side spikes, head horns and a tail club added | In the game |
 | Microraptor | MY-kroh-RAP-tor | meat | A flock of seven by the trees on the east side. Crow-sized, with four wings and blue-black feathers | ABC hunt | Velociraptor, tiny, with wing feathers and a tail fan added | In the game |
 
 ## Not dinosaurs (and the game says so)
