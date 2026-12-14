@@ -5,7 +5,7 @@ import { LEVELS } from './lessons/types'
 
 /** The colours a player can be. The little T. rex wears them, and so does the player's egg on the picker. */
 export const COLOURS = {
-  green: { body: '#57b84a', belly: '#c9ea8f' },
+  green: { body: '#36b87b', belly: '#c9ea8f' },
   blue: { body: '#3f9fe6', belly: '#c4e4fb' },
   purple: { body: '#9a70e2', belly: '#e0d3f9' },
   pink: { body: '#ee6fa8', belly: '#fcd3e3' },

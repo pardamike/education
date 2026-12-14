@@ -19,14 +19,14 @@ export function bladeShape(width: number, segments: number): THREE.BufferGeometr
  * It grows along +y and droops toward +z, so lean it outward from the plant's middle.
  */
 export function fernFrond(): THREE.BufferGeometry {
-  const segments = 12
+  const segments = 9
   const positions: number[] = []
   const indices: number[] = []
   for (let i = 0; i <= segments; i++) {
     const along = i / segments
-    // Alternating wide and narrow steps give the toothed outline of a fern.
-    const halfWidth = 0.17 * (1 - along * 0.88) * (i % 2 === 0 ? 0.45 : 1)
-    const droop = 0.5 * along * along
+    // A rounded lance, pinched a little at each pair of leaflets.
+    const halfWidth = 0.015 + 0.19 * Math.sin(Math.PI * along ** 0.8) ** 0.75 * (i % 2 === 0 ? 0.72 : 1)
+    const droop = 0.64 * along * along
     positions.push(-halfWidth, along, droop, halfWidth, along, droop)
     if (i < segments) {
       const corner = i * 2
@@ -36,6 +36,13 @@ export function fernFrond(): THREE.BufferGeometry {
   const frond = new THREE.BufferGeometry()
   frond.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
   frond.setIndex(indices)
+  // Warm yellow tips soften the edges of a clump against the moss.
+  const colors: number[] = []
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    for (const light of [0.93, 1.08]) colors.push((0.5 + 1.25 * t) * light, (0.6 + 0.6 * t) * light, 0.85)
+  }
+  frond.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   frond.computeVertexNormals()
   return frond
 }
@@ -63,23 +70,25 @@ const CLEAR_UNIFORMS = /* glsl */ `
   float clearOne(vec3 base, float top, vec3 aim) {
     vec2 line = aim.xz - clearCamera.xz;
     float along = dot(base.xz - clearCamera.xz, line) / max(dot(line, line), 0.0001);
-    float feet = smoothstep(1.5, 0.9, distance(base.xz, aim.xz));
+    float feet = 1.0 - smoothstep(1.1, 2.3, distance(base.xz, aim.xz));
     if (along > 1.0) return feet;
     float onLine = clamp(along, 0.0, 1.0);
     float aside = distance(clearCamera.xz + line * onLine, base.xz);
     // The lane is wider near the camera, where a blade covers more of the screen.
     float lane = 0.5 + (1.0 - onLine) * 0.9;
     float sightY = mix(clearCamera.y, aim.y, onLine);
-    float inLane = smoothstep(lane + 0.5, lane, aside) * smoothstep(sightY - 0.9, sightY - 0.2, top);
+    float inLane = (1.0 - smoothstep(lane, lane + 0.5, aside)) * smoothstep(sightY - 0.9, sightY - 0.2, top);
     return max(inLane, feet);
   }
 `
 const CLEAR_VERTEX = /* glsl */ `
   #ifdef USE_INSTANCING
+    if (clearStrength > 0.0) {
     vec3 clearBase = instanceMatrix[3].xyz;
     float clearTop = clearBase.y + length(instanceMatrix[1].xyz) * 0.75;
     float clearAmount = max(clearOne(clearBase, clearTop, clearAimA), clearOne(clearBase, clearTop, clearAimB));
     transformed *= 1.0 - clearStrength * clearAmount;
+    }
   #endif
 `
 
@@ -155,8 +164,30 @@ export function scatter(geometry: THREE.BufferGeometry, material: THREE.Material
     mesh.setMatrixAt(i, placer.matrix)
     if (item.shade) mesh.setColorAt(i, color.set(item.shade))
   })
-  mesh.frustumCulled = false
+  // Static placements. Pad for shader sway and for the shrink toward each instance's base.
+  mesh.computeBoundingSphere()
+  mesh.boundingSphere!.radius += 1.5
   // Plants and shells lie in the shadows of the trees, rocks and animals as the ground does.
   mesh.receiveShadow = true
   return mesh
+}
+
+// Split a field into patches, retaining world-space instance matrices for the wind and sight lines.
+// Use a box around each patch for a tighter sphere than accumulating instances in random order.
+export function patches(geometry: THREE.BufferGeometry, material: THREE.Material, items: Placement[], side = 14): THREE.Group {
+  const cells = new Map<string, Placement[]>()
+  for (const item of items) {
+    const key = Math.floor(item.x / side) + ',' + Math.floor(item.z / side)
+    if (!cells.has(key)) cells.set(key, [])
+    cells.get(key)!.push(item)
+  }
+  const group = new THREE.Group()
+  for (const cell of cells.values()) {
+    const mesh = scatter(geometry, material, cell)
+    mesh.computeBoundingBox()
+    mesh.boundingBox!.getBoundingSphere(mesh.boundingSphere!)
+    mesh.boundingSphere!.radius += 1.5
+    group.add(mesh)
+  }
+  return group
 }

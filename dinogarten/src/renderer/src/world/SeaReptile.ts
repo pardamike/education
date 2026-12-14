@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { Blink } from './Blink'
 import { shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
 import { makeEye, type Creature, type DinoLook } from './Dino'
@@ -62,8 +63,8 @@ interface Design {
   beat: number
   cruiseSpeed: number
   approachSpeed: number
-  /** It comes to look at the player, stopping this far short and this far above him. */
-  greetingDistance: number
+  /** It leaves this much room beyond its nose and hovers this far above the player. */
+  greetingGap: number
   greetingHeight: number
   /** How many dark bands cross its back. */
   bands: number
@@ -116,7 +117,7 @@ const DESIGNS: Record<SeaReptileKind, Design> = {
     beat: 0.16,
     cruiseSpeed: 3.4,
     approachSpeed: 5.2,
-    greetingDistance: 10.5,
+    greetingGap: 5.6,
     greetingHeight: 2.2,
     bands: 11,
     backColor: '#2d4a5e',
@@ -152,7 +153,7 @@ const DESIGNS: Record<SeaReptileKind, Design> = {
     beat: 0.4,
     cruiseSpeed: 2.6,
     approachSpeed: 3.8,
-    greetingDistance: 8.5,
+    greetingGap: 3.5,
     greetingHeight: 1.2,
     bands: 0,
     backColor: '#e39b4a',
@@ -171,6 +172,7 @@ const MOUTH_PINK = new THREE.Color('#d9737c')
 const MAX_HURRY_SPEED = 18
 /** Further than this from him, it hurries over so a small child never waits long for it. */
 const HURRY_DISTANCE = 12
+const CELEBRATION_SECONDS = 0.95
 
 /** The cross-section at any point along the body, blended smoothly from the ones that were written down. */
 function sliceAt(slices: Slice[], at: number): Slice {
@@ -247,10 +249,14 @@ export class SeaReptile implements Creature {
   private readonly bones: THREE.Bone[] = []
   private readonly flippers: Array<{ hinge: THREE.Object3D; side: number; phase: number }> = []
   private readonly jaw: THREE.Mesh | null = null
+  private readonly blink = new Blink()
+  private readonly target = new THREE.Vector3()
+  private readonly greetingDistance: number
   private time = Math.random() * 10
   private heading = 0
   private speed: number
   private turning = 0
+  private celebrationLeft = 0
 
   constructor(
     kind: SeaReptileKind,
@@ -267,6 +273,7 @@ export class SeaReptile implements Creature {
     const back = new THREE.Color(look.colors?.['Back'] ?? design.backColor)
     const belly = new THREE.Color(look.colors?.['Belly'] ?? design.bellyColor)
     const zAt = (at: number): number => (at - design.pivot) * length
+    this.greetingDistance = zAt(1) + design.greetingGap
     const segment = (design.headFrom * length) / SEGMENTS
 
     // The skin of the body and the top of the head, in one piece.
@@ -338,8 +345,9 @@ export class SeaReptile implements Creature {
       const round = side * THREE.MathUtils.degToRad(design.eyes.round)
       const spot = onSkin(eyeSlice, round, length, zAt(design.eyes.at))
       const outward = new THREE.Vector3(Math.sin(round), Math.cos(round) * 0.6, 0.55).normalize()
-      const eye = design.eyes.fierce ? this.fierceEye(design.eyes.size * length, side, back) : makeEye(design.eyes.size * length, 0.6)
-      eye.position.copy(spot).addScaledVector(outward, -design.eyes.size * length * 0.35)
+      const radius = design.eyes.size * length
+      const eye = design.eyes.fierce ? this.fierceEye(radius, side, back) : makeEye(radius, 0.6, this.blink)
+      eye.position.copy(spot).addScaledVector(outward, -radius * 0.35)
       eye.lookAt(eye.position.clone().add(outward))
       pin(eye, 1)
     }
@@ -429,6 +437,7 @@ export class SeaReptile implements Creature {
   /** A narrow amber eye with a slit pupil under a heavy, scowling brow. */
   private fierceEye(radius: number, side: number, skin: THREE.Color): THREE.Group {
     const eye = new THREE.Group()
+    const opening = new THREE.Group()
     const ball = new THREE.SphereGeometry(1, 16, 12)
     const amber = new THREE.Mesh(ball, new THREE.MeshLambertMaterial({ color: '#ffcf4a', emissive: '#7a5a10' }))
     amber.scale.setScalar(radius)
@@ -440,12 +449,19 @@ export class SeaReptile implements Creature {
     brow.position.set(0, radius * 0.78, radius * 0.35)
     // Tipped down toward the snout: a scowl.
     brow.rotation.z = -side * 0.5
-    eye.add(amber, slit, brow)
+    opening.add(amber, slit)
+    eye.add(opening, brow)
+    this.blink.add(opening, radius)
     return eye
+  }
+
+  celebrate(): void {
+    if (this.celebrationLeft === 0) this.celebrationLeft = CELEBRATION_SECONDS
   }
 
   update(deltaSeconds: number, playerPosition?: THREE.Vector3 | null): void {
     this.time += deltaSeconds
+    this.blink.update(deltaSeconds)
     const design = this.design
     const position = this.root.position
     const { width, length } = this.swims
@@ -453,59 +469,61 @@ export class SeaReptile implements Creature {
 
     // Where it wants to be: on its patrol oval, or in front of the player if he has swum into its water.
     const lap = (this.time * design.cruiseSpeed) / ((width + length) / 2)
-    const target = new THREE.Vector3(
+    const target = this.target.set(
       centreX + Math.cos(lap) * width,
       waterLevel(0) - this.swims.depth + Math.sin(this.time * 0.27) * 1.3,
       centreZ + Math.sin(lap) * length
     )
     let wantedSpeed = design.cruiseSpeed
-    let facePlayer = false
     let comingFar = false
-    this.settled = false
-    // The world only hands over the player when he is standing in deep water on this animal's side of the sea,
-    // so wherever he is, it comes. There is no patch to find.
-    if (playerPosition && this.attending && playerPosition.y < -2) {
-      const away = Math.hypot(position.x - playerPosition.x, position.z - playerPosition.z)
-      // Aim for a spot just short of the player, on its own side of him.
-      const fromPlayerX = (position.x - playerPosition.x) / (away || 1)
-      const fromPlayerZ = (position.z - playerPosition.z) / (away || 1)
-      target.set(
-        playerPosition.x + fromPlayerX * design.greetingDistance,
-        playerPosition.y + design.greetingHeight,
-        playerPosition.z + fromPlayerZ * design.greetingDistance
-      )
-      const short = away - design.greetingDistance
-      // Close enough: stop and hang there, so it never crowds him. From far away it swims faster and turns quicker.
+    let room = Infinity
+    // A swimmer comes when the world selects it and the player stops in deep water.
+    const visit = playerPosition && this.attending && playerPosition.y < -2 ? playerPosition : null
+    const awayX = visit ? position.x - visit.x : 0
+    const awayZ = visit ? position.z - visit.z : 0
+    const away = Math.hypot(awayX, awayZ)
+    if (visit) {
+      target.set(visit.x, visit.y + design.greetingHeight, visit.z)
+      room = away - this.greetingDistance
+      // Ease to a stop in front of him. From farther away it swims faster and turns quicker.
       const hurry = Math.max(0, away - HURRY_DISTANCE)
-      wantedSpeed = short > 0.6 ? Math.min(Math.min(design.approachSpeed + hurry * 0.8, MAX_HURRY_SPEED), 0.6 + short * 1.2) : 0
+      wantedSpeed = room > 0.6 ? Math.min(design.approachSpeed + hurry * 0.8, MAX_HURRY_SPEED, 0.6 + room * 1.2) : 0
       comingFar = hurry > 0
-      if (short <= 0.6) {
-        facePlayer = true
-        target.set(playerPosition.x, target.y, playerPosition.z)
-      }
     }
 
     // Turn toward the target, but only so fast: a big animal sweeps round in a curve.
-    const wantedHeading = Math.atan2(target.x - position.x, target.z - position.z)
+    const wantedHeading = visit && away < 0.001 ? this.heading : Math.atan2(target.x - position.x, target.z - position.z)
     const difference = shortestTurn(this.heading, wantedHeading)
-    const turnRate = comingFar ? 3 : facePlayer ? 1.6 : 0.85
+    const turnRate = comingFar ? 3 : visit ? 1.6 : 0.85
     const turn = THREE.MathUtils.clamp(difference, -turnRate * deltaSeconds, turnRate * deltaSeconds)
     this.heading += turn
-    // Ready to be met once it hangs there nearly still, with its nose toward him.
-    this.settled = facePlayer && this.speed < 0.5 && Math.abs(difference) < 0.35
     this.turning += (turn / Math.max(deltaSeconds, 0.001) - this.turning) * (1 - Math.exp(-3 * deltaSeconds))
-    this.speed += (wantedSpeed - this.speed) * (1 - Math.exp(-(comingFar ? 4 : 1.5) * deltaSeconds))
+    if (visit) wantedSpeed *= Math.max(0, Math.cos(difference))
+    this.speed += (wantedSpeed - this.speed) * (1 - Math.exp(-(visit ? 4 : 1.5) * deltaSeconds))
 
-    position.x += Math.sin(this.heading) * this.speed * deltaSeconds
-    position.z += Math.cos(this.heading) * this.speed * deltaSeconds
+    if (room < 0) {
+      // The player can stop next to a passing swimmer. Give him room before greeting him.
+      const retreat = -room * (1 - Math.exp(-3 * deltaSeconds))
+      position.x += retreat * (away > 0.001 ? awayX / away : -Math.sin(this.heading))
+      position.z += retreat * (away > 0.001 ? awayZ / away : -Math.cos(this.heading))
+    } else {
+      // Even when still coasting, keep the snout clear of the player.
+      const step = Math.min(this.speed * deltaSeconds, room)
+      position.x += Math.sin(this.heading) * step
+      position.z += Math.cos(this.heading) * step
+    }
+    const facePlayer = room <= 0.6
+    this.settled = facePlayer && room > -0.15 && this.speed < 0.5 && Math.abs(difference) < 0.35
     // Never scraping the bottom, never breaking the surface.
     const lowest = groundHeight(position.x, position.z) + this.height * 1.4
     const highest = waterLevel(0) - this.height * 1.2
     const climb = (THREE.MathUtils.clamp(target.y, lowest, highest) - position.y) * (1 - Math.exp(-0.9 * deltaSeconds))
     position.y += climb
 
-    // Nose follows the climb, and it banks into its turns.
-    this.root.rotation.set(-climb / Math.max(deltaSeconds, 0.001) / 8, this.heading, -this.turning * 0.3)
+    // Nose follows the climb, with a small dip and flipper stroke to celebrate a right answer.
+    this.celebrationLeft = Math.max(0, this.celebrationLeft - deltaSeconds)
+    const cheer = Math.sin((Math.PI * this.celebrationLeft) / CELEBRATION_SECONDS) ** 2
+    this.root.rotation.set(-climb / Math.max(deltaSeconds, 0.001) / 8 + 0.1 * cheer, this.heading, -this.turning * 0.3)
 
     // A wave runs down the body to the tail, stronger the faster it swims.
     const effort = 0.35 + 0.65 * Math.min(1, this.speed / design.cruiseSpeed)
@@ -515,7 +533,7 @@ export class SeaReptile implements Creature {
         design.snake * (0.13 * effort * reach * Math.sin(this.time * 2.4 - i * 0.55) + this.turning * 0.05 * reach)
     }
     for (const { hinge, side, phase } of this.flippers) {
-      hinge.rotation.z = side * design.beat * (0.4 + 0.6 * effort) * Math.sin(this.time * 1.7 + phase)
+      hinge.rotation.z = side * (design.beat * (0.4 + 0.6 * effort) * Math.sin(this.time * 1.7 + phase) + 0.26 * cheer)
     }
     // The jaw hangs open a little and works slowly, wider when it is looking straight at the player.
     if (this.jaw) this.jaw.rotation.x = (facePlayer ? 0.2 : 0.09) + 0.07 * Math.sin(this.time * 1.1)

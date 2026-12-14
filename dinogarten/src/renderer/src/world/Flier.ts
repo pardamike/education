@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { Blink } from './Blink'
 import { shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
 import { makeEye, type Creature, type DinoLook } from './Dino'
@@ -31,6 +32,7 @@ const VISIT_HEIGHT = 2.2
 /** To be met it hovers this high above the player's feet, about at his head, and this far in front of him (a little more for a big flier, so its wings clear him). */
 const HOVER_HEIGHT = 1.5
 const HOVER_DISTANCE = 1.8
+const CELEBRATION_SECONDS = 0.9
 
 /** Bones whose names start like this carry the wings and the head. Everything else is the body. */
 const WING_BONES = ['arm_', 'hand', 'finger']
@@ -49,6 +51,9 @@ export class Flier implements Creature {
   private readonly flap: THREE.AnimationAction | null
   private readonly glide: THREE.AnimationAction | null
   private readonly scaledBones: Array<[THREE.Object3D, THREE.Vector3]> = []
+  private readonly blink = new Blink()
+  private readonly target = new THREE.Vector3()
+  private readonly hoverTarget = new THREE.Vector3()
   private time = Math.random() * 20
   private heading = 0
   private speed = CRUISE_SPEED
@@ -56,6 +61,7 @@ export class Flier implements Creature {
   /** 1 while flapping, 0 while gliding, and in between while changing from one to the other. */
   private flapping = 1
   private flapUntil = 0
+  private celebrationLeft = 0
 
   static async load(url: string, look: DinoLook, flies: FlySpec): Promise<Flier> {
     const gltf = await loader.loadAsync(url)
@@ -116,7 +122,7 @@ export class Flier implements Creature {
     if (look.eyes && head) {
       const base = head.getWorldPosition(new THREE.Vector3())
       for (const side of [-1, 1]) {
-        const eye = makeEye(look.eyes.size * look.height, look.eyes.pupil ?? 0.6)
+        const eye = makeEye(look.eyes.size * look.height, look.eyes.pupil ?? 0.6, this.blink)
         eye.position.set(
           base.x + side * look.eyes.apart * look.height,
           base.y + look.eyes.up * look.height,
@@ -175,8 +181,13 @@ export class Flier implements Creature {
     mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   }
 
+  celebrate(): void {
+    if (this.celebrationLeft === 0) this.celebrationLeft = CELEBRATION_SECONDS
+  }
+
   update(deltaSeconds: number, playerPosition?: THREE.Vector3 | null): void {
     this.time += deltaSeconds
+    this.blink.update(deltaSeconds)
     const position = this.root.position
     const [centreX, centreZ] = this.flies.around
     const { width, length } = this.flies
@@ -184,7 +195,7 @@ export class Flier implements Creature {
     // Where it wants to be: on its patrol oval, or circling low over the player if he is underneath.
     const lap = (this.time * CRUISE_SPEED) / ((width + length) / 2)
     const floorUnder = Math.max(groundHeight(position.x, position.z), waterLevel(0))
-    const target = new THREE.Vector3(
+    const target = this.target.set(
       centreX + Math.cos(lap) * width,
       floorUnder + this.flies.height + Math.sin(this.time * 0.31) * 1.2,
       centreZ + Math.sin(lap) * length
@@ -214,7 +225,7 @@ export class Flier implements Creature {
         if (this.attending) {
           // He has stopped: come down and hover in front of him, on the side the camera looks from,
           // so the two can face each other. It never lands: the model has no standing pose.
-          hoverSpot = new THREE.Vector3(
+          hoverSpot = this.hoverTarget.set(
             playerPosition.x,
             Math.max(playerPosition.y, waterLevel(0)) + HOVER_HEIGHT + Math.sin(this.time * 2.1) * 0.12,
             playerPosition.z - HOVER_DISTANCE - this.radius * 0.3
@@ -257,11 +268,14 @@ export class Flier implements Creature {
     const climbRate = climb / Math.max(deltaSeconds, 0.001)
     this.settled = hoverSpot !== null && hoverDistance < 0.7 && Math.abs(difference) < 0.3 && hoverFacing
 
+    // A quick dip of the beak and an eager wingbeat on a right answer.
+    this.celebrationLeft = Math.max(0, this.celebrationLeft - deltaSeconds)
+    const cheer = Math.sin((Math.PI * this.celebrationLeft) / CELEBRATION_SECONDS) ** 2
     // Nose follows the climb, and it banks into its turns.
     this.root.rotation.set(
-      THREE.MathUtils.clamp(-climbRate / 7, -0.5, 0.5),
+      THREE.MathUtils.clamp(-climbRate / 7 + 0.2 * cheer, -0.5, 0.5),
       this.heading,
-      THREE.MathUtils.clamp(-this.turning * 0.45, -0.75, 0.75)
+      THREE.MathUtils.clamp(-this.turning * 0.45 - 0.1 * cheer, -0.75, 0.75)
     )
 
     // A few seconds of flapping, then a few of gliding. Climbing always takes flapping.
@@ -269,6 +283,7 @@ export class Flier implements Creature {
     const wantsToFlap = this.time < this.flapUntil || climbRate > 0.6 || hoverSpot !== null ? 1 : 0
     this.flapping += (wantsToFlap - this.flapping) * (1 - Math.exp(-2.5 * deltaSeconds))
     this.flap?.setEffectiveWeight(this.flapping)
+    this.flap?.setEffectiveTimeScale(1 + cheer * 0.65)
     this.glide?.setEffectiveWeight(1 - this.flapping)
     this.mixer.update(deltaSeconds)
     holdBoneScales(this.scaledBones)

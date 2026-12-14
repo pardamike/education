@@ -110,7 +110,7 @@ export function isCoast(z: number, margin = 0): boolean {
 
 /** Ground colour at each distance out from the shoreline: grass, then sand, then deeper and deeper water. */
 const GROUND_COLORS: Array<[number, string]> = [
-  [-11, '#8ccf63'],
+  [-11, '#8dcc76'],
   [-7, '#efe0ae'],
   [0, '#f3e6ba'],
   [1.5, '#e3d49c'],
@@ -134,8 +134,99 @@ function groundColor(out: number, target: THREE.Color): THREE.Color {
   return target
 }
 
+const COAST_POSITION = 'varying vec3 vCoastPosition;'
+const COAST_COORDINATES = /* glsl */ `
+  ${COAST_POSITION}
+  uniform float coastTime;
+  uniform float coastLevel;
+
+  float distanceFromShore() {
+    float inlet = (vCoastPosition.x - ${INLET.x.toFixed(1)}) / ${INLET.width.toFixed(1)};
+    return ${SHORE_Z.toFixed(1)} + ${INLET.reach.toFixed(1)} * exp(-inlet * inlet) - vCoastPosition.z;
+  }
+`
+
+/** Give the sea and the sand world-space detail while keeping their usual lighting, fog and opacity. */
+function shadeCoast(
+  material: THREE.Material,
+  tide: { time: THREE.IUniform<number>; level: THREE.IUniform<number> },
+  key: string,
+  palette: Record<string, THREE.Color>,
+  colorDetail: string
+): void {
+  const colors = Object.entries(palette)
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms['coastTime'] = tide.time
+    shader.uniforms['coastLevel'] = tide.level
+    for (const [name, color] of colors) shader.uniforms[name] = { value: color }
+    const declarations = colors.map(([name]) => `uniform vec3 ${name};`).join('\n')
+    shader.vertexShader = COAST_POSITION + '\n' + shader.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\n vCoastPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+    )
+    shader.fragmentShader = `${COAST_COORDINATES}\n${declarations}\n` + shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>\n${colorDetail}`
+    )
+  }
+  material.customProgramCacheKey = () => key
+}
+
+const SAND_LIGHT = /* glsl */ `
+  float offshore = distanceFromShore();
+  float depth = max(0.0, coastLevel - vCoastPosition.y);
+
+  // A warm band of wet sand stays behind as the edge of the wash shifts.
+  float tideEdge = offshore + (coastLevel + 0.07) * 9.0 + 0.3 * sin(vCoastPosition.x * 0.65 + coastTime * 0.55);
+  float wet = smoothstep(-0.7, 1.0, tideEdge) * (1.0 - smoothstep(4.0, 7.5, tideEdge));
+  diffuseColor.rgb = mix(diffuseColor.rgb, wetSandColor, wet * 0.5);
+  diffuseColor.rgb = mix(diffuseColor.rgb, deepSandColor, smoothstep(1.0, 13.0, depth) * 0.56);
+
+  // Slow folds of light across the shelf. The thin edges soften in deep water and in the distance.
+  vec2 reef = vCoastPosition.xz * 1.35;
+  float reefPixel = max(fwidth(reef.x), fwidth(reef.y));
+  float seaPhase = coastTime * 0.37;
+  reef += vec2(sin(reef.y * 1.23 + seaPhase), sin(reef.x * 0.91 - seaPhase)) * 0.64;
+  float fold = sin(reef.x + reef.y * 0.38 + seaPhase * 0.6)
+    + sin(reef.y - reef.x * 0.57 - seaPhase * 0.72)
+    + 0.54 * sin(reef.x * 0.78 - reef.y * 0.85 + seaPhase * 0.5);
+  float softEdge = mix(0.19, 0.33, smoothstep(2.0, 13.0, depth));
+  float ridge = 1.0 - smoothstep(0.045, softEdge + min(0.3, reefPixel), abs(fold - 0.42));
+  float light = smoothstep(0.19, 1.1, depth) * mix(1.0, 0.28, smoothstep(2.0, 13.0, depth));
+  float focus = 0.69 + 0.31 * sin(dot(reef, vec2(0.43, 0.29)) - seaPhase);
+  diffuseColor.rgb += causticColor * ridge * light * focus * (1.0 - smoothstep(0.16, 0.55, reefPixel)) * 0.19;
+`
+
+const SURFACE_LIGHT = /* glsl */ `
+  float offshore = distanceFromShore();
+  float above = smoothstep(0.0, 2.0, cameraPosition.y - vCoastPosition.y);
+  float shallows = 1.0 - smoothstep(2.0, 46.0, offshore);
+  diffuseColor.rgb = mix(diffuseColor.rgb, shallowsColor, shallows * (0.35 + 0.46 * above));
+  float swell = sin(vCoastPosition.z * 0.32 + 0.8 * sin(vCoastPosition.x * 0.22) + coastTime * 0.49);
+  diffuseColor.rgb *= 1.0 + 0.036 * swell;
+  float tideEdge = offshore + (coastLevel + 0.07) * 9.0 + swell * 0.65;
+  float wash = smoothstep(0.5, 2.1, tideEdge) * (1.0 - smoothstep(2.6, 5.5, tideEdge));
+  diffuseColor.rgb = mix(diffuseColor.rgb, glintColor, wash * above * 0.17);
+
+  // Short, tapered strokes catch the light in scattered patches as the swell comes in.
+  vec2 grid = (vCoastPosition.xz - vec2(coastTime * 0.11, coastTime * 0.24)) / vec2(6.7, 3.3);
+  vec2 glintPixel = fwidth(grid);
+  grid.x += fract(floor(grid.y) * 0.618) * 0.83;
+  vec2 cell = floor(grid);
+  float pick = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+  vec2 mark = fract(grid) - mix(vec2(0.3, 0.23), vec2(0.7, 0.77), fract(pick * vec2(7.13, 17.71)));
+  float width = mix(0.095, 0.23, pick);
+  float taper = 1.0 - smoothstep(width * 0.26, width, abs(mark.x));
+  float curve = abs(mark.y + mark.x * (pick - 0.5) * 0.32 + 0.32 * mark.x * mark.x);
+  float brush = (1.0 - smoothstep(0.014 * taper, 0.029 * taper + glintPixel.y, curve)) * taper;
+  float shine = smoothstep(-0.48, 0.72, sin(coastTime * 0.92 + pick * 12.0));
+  float visible = smoothstep(1.2, 5.5, offshore) * (1.0 - smoothstep(68.0, 130.0, offshore));
+  float clearStroke = 1.0 - smoothstep(0.018, 0.12, max(glintPixel.x, glintPixel.y));
+  diffuseColor.rgb = mix(diffuseColor.rgb, glintColor, brush * shine * visible * clearStroke * (0.22 + 0.63 * above));
+`
+
 /** One sheet of ground following the shoreline: the beach and, beyond it, the sloping sea floor. */
-function buildBeachAndSeaFloor(): THREE.Mesh {
+function buildBeachAndSeaFloor(tide: { time: THREE.IUniform<number>; level: THREE.IUniform<number> }): THREE.Mesh {
   const columns: number[] = [-600, -300, -150, -90]
   // Finer round the inlet, where the water's edge bends sharply and would show as a polygon.
   for (let x = -60; x <= 60; x += Math.abs(x - INLET.x) < 13 ? 0.5 : 1) columns.push(x)
@@ -171,7 +262,13 @@ function buildBeachAndSeaFloor(): THREE.Mesh {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }))
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true })
+  shadeCoast(material, tide, 'coast-sand-light', {
+    wetSandColor: new THREE.Color('#cead79'),
+    deepSandColor: new THREE.Color('#609b9e'),
+    causticColor: new THREE.Color('#adffed')
+  }, SAND_LIGHT)
+  const mesh = new THREE.Mesh(geometry, material)
   mesh.receiveShadow = true
   return mesh
 }
@@ -200,8 +297,9 @@ export function buildCoast(random: () => number): {
 } {
   const group = new THREE.Group()
   const obstacles: Obstacle[] = []
+  const tide = { time: { value: 0 }, level: { value: waterLevel(0) } }
 
-  group.add(buildBeachAndSeaFloor())
+  group.add(buildBeachAndSeaFloor(tide))
 
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(1200, 580),
@@ -214,6 +312,10 @@ export function buildCoast(random: () => number): {
       side: THREE.DoubleSide
     })
   )
+  shadeCoast(water.material, tide, 'coast-water-light', {
+    shallowsColor: new THREE.Color('#6ed6ca'),
+    glintColor: new THREE.Color('#dcfff1')
+  }, SURFACE_LIGHT)
   water.rotation.x = -Math.PI / 2
   water.position.z = COAST.landEdge - 6 - 290
   group.add(water)
@@ -283,6 +385,8 @@ export function buildCoast(random: () => number): {
     },
     update(timeSeconds) {
       const level = waterLevel(timeSeconds)
+      tide.time.value = timeSeconds
+      tide.level.value = level
       water.position.y = level
       // The foam follows the water's edge as the sea rises and falls.
       foam.position.set(0, level + 0.015, -0.25 + (level + 0.07) * 6)

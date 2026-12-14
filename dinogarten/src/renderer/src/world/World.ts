@@ -7,6 +7,8 @@ import { Flier } from './Flier'
 import { SeaReptile } from './SeaReptile'
 import { flatDistance, shortestTurn } from './angles'
 import { groundHeight, waterLevel } from './coast'
+import { contactShadows } from './contact'
+import { paintHatchling } from './hatchling'
 import { Hunt, turnToward, type HuntRequest, type HuntView } from './Hunt'
 import { CameraRig, type PageLayout } from './CameraRig'
 import { Celebration } from './celebration'
@@ -16,6 +18,8 @@ import { Ripples } from './ripples'
 import { buildScenery, SKY_COLOR, type Obstacle } from './scenery'
 import { SeeThrough } from './seeThrough'
 import { PixelRatioGovernor } from './pixelRatio'
+import { Trail } from './trail'
+import { sky } from './sky'
 import { SunShadow } from './sunShadow'
 import { viewClear } from './plants'
 import { animalEntries, definitions, type DinoDefinition } from './roster'
@@ -111,14 +115,15 @@ export class World {
   private readonly sunShadow: SunShadow
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.PerspectiveCamera(50, 1, CAMERA_NEAR, CAMERA_FAR)
-  private readonly sun = new THREE.DirectionalLight('#fff3d6', 2.4)
-  private readonly skyLight = new THREE.HemisphereLight('#ffffff', '#9ccf7a', 1.5)
+  private readonly sun = new THREE.DirectionalLight('#fff0d8', 2.4)
+  private readonly skyLight = new THREE.HemisphereLight('#fffaff', '#b2bccf', 1.5)
   private readonly fog = new THREE.Fog(SKY_COLOR, 90, 430)
   private readonly background = new THREE.Color(SKY_COLOR)
   /** 0 on land, rising to 1 as the player goes from wading to swimming underwater. */
   private swimming = 0
   private readonly raycaster = new THREE.Raycaster()
   private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+  private readonly trail = new Trail()
   private readonly marker: THREE.Mesh
   private readonly cameraRig = new CameraRig(this.camera)
   private readonly listeners = new AbortController()
@@ -150,6 +155,7 @@ export class World {
   // --- What is going on -------------------------------------------------------------------------------
 
   private player: Dino | null = null
+  private shadeFeet?: () => void
   /** True while nobody is playing (the player picker is up): the mouse and the keys do nothing. */
   private paused = true
   /** The colours of whoever is playing, kept so they can go on a T. rex that has not finished loading. */
@@ -170,6 +176,7 @@ export class World {
   private standingStill = false
   /** While this is in the future the player is jumping for joy, and is left to finish. */
   private cheeringUntil = 0
+  private teacherCheerAt = 0
 
   /** The ABC hunt going on, until the flock is back home. */
   private hunt: Hunt | null = null
@@ -212,7 +219,7 @@ export class World {
     this.scene.background = this.background
     this.scene.fog = this.fog
 
-    this.scene.add(this.skyLight)
+    this.scene.add(this.skyLight, sky(this.background))
     this.sunShadow = new SunShadow(this.sun, SHADOW_MAP_SIZE)
     this.scene.add(this.sun, this.sun.target)
 
@@ -243,7 +250,7 @@ export class World {
     this.marker.rotation.x = -Math.PI / 2
     this.marker.position.y = 0.08
     this.marker.visible = false
-    this.scene.add(this.marker)
+    this.scene.add(this.marker, this.trail.group)
 
     const { signal } = this.listeners
     canvas.addEventListener('pointerdown', this.onPointer, { signal })
@@ -351,8 +358,11 @@ export class World {
 
     // Turn first, then tip forward: lets him lean into a swim whichever way he is facing.
     player.root.rotation.order = 'YXZ'
+    player.root.rotation.y = 0.92
+    paintHatchling(player.root)
     this.scene.add(player.root)
     this.player = player
+    this.shadeFeet = contactShadows(this.scene, [player, ...this.neighbours.filter((n) => !n.roams).map((n) => n.dino)])
     this.wearColours()
 
     // Every obstacle is known now, so the routes around them can be worked out.
@@ -410,12 +420,17 @@ export class World {
     this.timeSeconds = timeMs / 1000
     this.updateHunt(deltaSeconds)
     this.movePlayer(deltaSeconds)
+    if (this.teacherCheerAt && this.timeSeconds >= this.teacherCheerAt) {
+      this.teacherCheerAt = 0
+      this.meeting?.dino.celebrate?.()
+    }
     this.updateNeighbours(deltaSeconds)
     if (this.show) {
       this.show.update(deltaSeconds)
       if (this.show.done) this.endShow()
     }
     this.updateScenery(this.timeSeconds, deltaSeconds)
+    this.shadeFeet?.()
     const level = waterLevel(this.timeSeconds)
     for (const { dino, rings } of this.ripples) {
       const { x, y, z } = dino.root.position
@@ -429,6 +444,9 @@ export class World {
     }
     this.clearTheView(deltaSeconds)
     this.waterTint.update(this.camera.position.y, level, deltaSeconds)
+    if (this.player && !this.meeting && !this.hunt && !this.show && !this.paused) {
+      this.trail.update(this.timeSeconds, this.player.root.position, this.sentTo ? this.route : [], !!this.target || !this.standingStill)
+    } else this.trail.group.visible = false
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(timeMs / 160) * 0.15)
     if (this.needsWarmUp && this.player) {
       this.needsWarmUp = false
@@ -441,7 +459,7 @@ export class World {
 
   private updateNeighbours(deltaSeconds: number): void {
     const playerPosition = this.player?.root.position
-    const visitors = visitorsTo(this.neighbours, this.sentTo, playerPosition)
+    const visitors = visitorsTo(this.neighbours, this.meeting?.id ?? this.sentTo, playerPosition)
     for (const neighbour of this.neighbours) {
       const { dino, homeYaw, turns, roams } = neighbour
       // A flock out on a hunt is moved by the hunt.
@@ -607,6 +625,7 @@ export class World {
     if (family.length === 0) return false
     // Already together: nothing to do.
     if (this.meeting?.id === id) return true
+    if (this.meeting) this.endMeeting()
     const here = player.root.position
     const distanceTo = (neighbour: Neighbour): number => flatDistance(neighbour.dino.root.position, here)
     const animal = family.reduce((best, next) => (distanceTo(next) < distanceTo(best) ? next : best))
@@ -827,11 +846,14 @@ export class World {
         ? neighbour.head.getWorldPosition(new THREE.Vector3())
         : dino.position.clone().setY(dino.position.y + neighbour.dino.height))
     this.cameraRig.beginMeeting(dino, face)
+    neighbour.dino.greet?.()
+    this.player?.greet()
     const { name, sayIt, eats, lesson } = neighbour.definition
     this.onMeeting({ id: neighbour.id, name, sayIt, eats, visit: ++this.visits, ...(lesson ? { lesson } : {}) })
   }
 
   private endMeeting(): void {
+    this.teacherCheerAt = 0
     this.meeting = null
     this.onMeeting(null)
   }
@@ -864,7 +886,9 @@ export class World {
         walkPlayerTo: (x, z) => this.walkTo(x, z, false),
         stopPlayer: () => this.stopWalking(),
         playerWalking: () => this.target !== null,
-        cheer: () => this.cheer(),
+        cheer: () => {
+          this.cheeringUntil = this.timeSeconds + player.playOnce('jump')
+        },
         changed: (view) => this.onHunt(view),
         found: (letter) => this.onHuntFound(request.id, letter),
         done: () => this.onHuntDone(request.id)
@@ -1003,9 +1027,14 @@ export class World {
 
   /** A little celebration for a right answer: the dinosaur and the player both jump for joy. */
   cheer(): void {
-    const dino = this.meeting?.dino
-    if (dino instanceof Dino) dino.playOnce('jump')
-    if (this.player) this.cheeringUntil = this.timeSeconds + this.player.playOnce('jump')
+    this.teacherCheerAt = this.timeSeconds + 0.18
+    this.player?.celebrate()
+  }
+
+  /** Show a matching halo when the suggested destination is a stationary land animal. */
+  suggest(id: string | null): void {
+    const next = this.neighbours.find((n) => n.id === id && !n.roams && !n.definition.flock)
+    this.trail.suggest(next?.dino ?? null)
   }
 
   /** The page tells the world where its name card and lesson sit (fractions of the window), so the camera can keep the faces clear of them. */

@@ -73,7 +73,17 @@ const ballShape = new THREE.SphereGeometry(0.5, 18, 12)
  */
 export function skinMaterial(color: THREE.ColorRepresentation, name = ''): THREE.MeshLambertMaterial {
   const tint = new THREE.Color(color)
-  return new THREE.MeshLambertMaterial({ name, color: tint, emissive: tint, emissiveIntensity: 0.22 })
+  const material = new THREE.MeshLambertMaterial({ name, color: tint, emissive: tint, emissiveIntensity: 0.2 })
+  // Warm bounce along the silhouette keeps a green hatchling distinct from green foliage.
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float edge = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+      outgoingLight += edge * (diffuseColor.rgb + vec3(0.25, 0.18, 0.11)) * 0.46;
+      #include <opaque_fragment>
+    `)
+  }
+  material.customProgramCacheKey = () => 'warm-rim'
+  return material
 }
 
 /** Every corner of the model's surface, where it sits right now, in world space. */

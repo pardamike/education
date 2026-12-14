@@ -39,12 +39,9 @@ export class Puffs {
     this.age = new Float32Array(count)
     this.lifetime = new Float32Array(count) // 0 means "not in use"
     this.size = new Float32Array(count)
-    this.placer.scale.setScalar(0)
-    this.placer.updateMatrix()
-    for (let i = 0; i < count; i++) {
-      this.mesh.setMatrixAt(i, this.placer.matrix)
-      if (style.colorAt) this.mesh.setColorAt(i, this.color.set('#ffffff'))
-    }
+    // Allocate the color attribute before shader warmup, even for a dormant volcano.
+    if (style.colorAt) this.mesh.setColorAt(0, this.color)
+    this.mesh.count = 0
   }
 
   launch(from: THREE.Vector3, velocity: THREE.Vector3, size: number, lifetime: number): void {
@@ -60,6 +57,8 @@ export class Puffs {
   /** `floor` is the height below which a puff has landed and disappears. */
   update(deltaSeconds: number, floor: number): void {
     const { gravity, drift, sizeAt, colorAt } = this.style
+    // Keep simulation slots stable, packing just the live instances into the draw.
+    let live = 0
     for (let i = 0; i < this.count; i++) {
       const lifetime = this.lifetime[i]!
       if (lifetime === 0) continue
@@ -70,17 +69,22 @@ export class Puffs {
       position.addScaledVector(velocity, deltaSeconds).addScaledVector(drift, deltaSeconds)
 
       const life = age / lifetime
-      const finished = life >= 1 || position.y < floor
-      if (finished) this.lifetime[i] = 0
-      this.placer.position.copy(position)
-      this.placer.scale.setScalar(finished ? 0 : this.size[i]! * sizeAt(life))
-      this.placer.updateMatrix()
-      this.mesh.setMatrixAt(i, this.placer.matrix)
-      if (colorAt && !finished) {
-        colorAt(life, this.color)
-        this.mesh.setColorAt(i, this.color)
+      if (life >= 1 || position.y < floor) {
+        this.lifetime[i] = 0
+        continue
       }
+      this.placer.position.copy(position)
+      this.placer.scale.setScalar(this.size[i]! * sizeAt(life))
+      this.placer.updateMatrix()
+      this.mesh.setMatrixAt(live, this.placer.matrix)
+      if (colorAt) {
+        colorAt(life, this.color)
+        this.mesh.setColorAt(live, this.color)
+      }
+      live++
     }
+    this.mesh.count = live
+    if (!live) return
     this.mesh.instanceMatrix.needsUpdate = true
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
   }

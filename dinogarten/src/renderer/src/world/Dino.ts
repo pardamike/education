@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { Blink } from './Blink'
 import { addParts, skinMaterial, type PartSpec } from './parts'
 import { findBoneScales, holdBoneScales, lengthenPieces, slim, type BoneScale, type SlimSpec } from './reshape'
 import { roundOff, smoothShading } from './rounding'
@@ -67,6 +68,10 @@ export interface Creature {
   readonly settled?: boolean
   /** Only for animals with no head bone: where the face is, measured from the animal, for the camera to frame. */
   readonly face?: THREE.Vector3
+  /** Plays a greeting as a meeting begins. */
+  greet?(): void
+  /** Gives a little cheer after a right answer. */
+  celebrate?(): void
   /** `playerPosition` lets an animal that moves about react to where the player is. */
   update(deltaSeconds: number, playerPosition?: THREE.Vector3 | null): void
 }
@@ -78,8 +83,9 @@ const eyePupil = new THREE.MeshLambertMaterial({ color: '#1d1d1d' })
 const eyeShine = new THREE.MeshBasicMaterial({ color: '#ffffff' })
 const eyeSphere = new THREE.SphereGeometry(1, 16, 12)
 
-export function makeEye(radius: number, pupilSize: number): THREE.Group {
+export function makeEye(radius: number, pupilSize: number, blink: Blink): THREE.Group {
   const eye = new THREE.Group()
+  const opening = new THREE.Group()
   const white = new THREE.Mesh(eyeSphere, eyeWhite)
   white.scale.setScalar(radius)
   const pupil = new THREE.Mesh(eyeSphere, eyePupil)
@@ -89,12 +95,15 @@ export function makeEye(radius: number, pupilSize: number): THREE.Group {
   const shine = new THREE.Mesh(eyeSphere, eyeShine)
   shine.scale.setScalar(radius * 0.18)
   shine.position.set(radius * 0.2, radius * 0.28, radius * 1.05)
-  eye.add(white, pupil, shine)
+  opening.add(white, pupil, shine)
+  eye.add(opening)
+  blink.add(opening, radius)
   return eye
 }
 
 /** How many times each model's triangles are split and relaxed on load. More is rounder (and blunter). */
 const ROUNDING_PASSES = 1
+const GREETING_SECONDS = 1.1
 
 export class Dino implements Creature {
   /** Move and turn this. The model inside is already scaled and standing on y = 0, facing +Z. */
@@ -107,6 +116,12 @@ export class Dino implements Creature {
   private readonly actions = new Map<string, THREE.AnimationAction>()
   private current: THREE.AnimationAction | null = null
   private readonly scaledBones: Array<[THREE.Object3D, THREE.Vector3]> = []
+  private readonly blink = new Blink()
+  private readonly head: THREE.Object3D | undefined
+  private readonly nodAxis = new THREE.Vector3(1, 0, 0)
+  private readonly tiltAxis = new THREE.Vector3(0, 0, 1)
+  private readonly headGesture = new THREE.Quaternion()
+  private greetingLeft = 0
   /** What the eyes hang from. It undoes any stretching of the head, so the eyes stay round. */
   private eyeHolder: THREE.Group | null = null
   /** `turn` is the extra turn; `base` is the last pose the animation gave the bone; `written` is what was set last. */
@@ -165,8 +180,15 @@ export class Dino implements Creature {
     for (const [boneName, degrees] of Object.entries(look.pose ?? {})) this.setPose(boneName, degrees)
 
     // Eyes and extra parts go on while the skeleton is still in its resting pose, before any bone is rescaled.
-    const head = model.getObjectByName('Head')
+    const head = (this.head = model.getObjectByName('Head'))
     const headEnd = model.getObjectByName('Head_end')
+    if (head) {
+      this.trackPose(head)
+      // Find forward nod and sideways tilt in the head bone's own axes.
+      const toHead = head.getWorldQuaternion(new THREE.Quaternion()).invert()
+      this.nodAxis.applyQuaternion(toHead)
+      this.tiltAxis.applyQuaternion(toHead)
+    }
     if (look.eyes && head && headEnd) {
       this.addEyes(head, headEnd, look.eyes, look.height)
     }
@@ -179,7 +201,9 @@ export class Dino implements Creature {
       const name = clip.name.split('_').pop()!.toLowerCase()
       this.actions.set(name, this.mixer.clipAction(clip))
     }
-    this.mixer.addEventListener('finished', () => this.play('idle', 0.3))
+    this.mixer.addEventListener('finished', ({ action }) => {
+      if (action === this.current) this.play('idle', 0.3)
+    })
     this.play('idle', 0)
     this.standOnGround(model, meshes)
   }
@@ -248,10 +272,15 @@ export class Dino implements Creature {
     const wanted = new THREE.Quaternion().setFromEuler(
       new THREE.Euler(-radians(tipBack), radians(turnLeft), -radians(leanLeft), 'YXZ')
     )
-    const turn = boneFacing.clone().invert().multiply(wanted).multiply(boneFacing)
-    const posed = this.posedBones.find((entry) => entry.bone === bone)
-    if (posed) posed.turn.copy(turn)
-    else this.posedBones.push({ bone, turn, base: bone.quaternion.clone(), written: bone.quaternion.clone() })
+    this.trackPose(bone).turn.copy(boneFacing).invert().multiply(wanted).multiply(boneFacing)
+  }
+
+  private trackPose(bone: THREE.Object3D) {
+    const existing = this.posedBones.find((entry) => entry.bone === bone)
+    if (existing) return existing
+    const posed = { bone, turn: new THREE.Quaternion(), base: bone.quaternion.clone(), written: bone.quaternion.clone() }
+    this.posedBones.push(posed)
+    return posed
   }
 
   /** Widens and lengthens the whole model, parts and all, then undoes that for each eye so the eyes stay round. */
@@ -297,7 +326,7 @@ export class Dino implements Creature {
 
     for (const sign of [-1, 1]) {
       const radius = eyes.size * length
-      const eye = makeEye(radius, eyes.pupil ?? 0.6)
+      const eye = makeEye(radius, eyes.pupil ?? 0.6, this.blink)
       eye.position
         .copy(base)
         .addScaledVector(forward, eyes.forward * length)
@@ -378,8 +407,25 @@ export class Dino implements Creature {
     this.current?.setEffectiveTimeScale(rate)
   }
 
+  /** Blend a small hop into the standing pose. A full jump takes the face out of a lesson close-up.
+   * The hunt and the end-of-level show still play the entire jump on their wider stage. */
+  celebrate(): void {
+    const jump = this.actions.get('jump')
+    if (!jump || this.current === jump) return
+    jump.reset().setLoop(THREE.LoopOnce, 1)
+    jump.clampWhenFinished = false
+    jump.setEffectiveWeight(0.22).setEffectiveTimeScale(1.12).fadeIn(0.1).play()
+    this.greet()
+  }
+
+  greet(): void {
+    this.greetingLeft = GREETING_SECONDS
+  }
+
   update(deltaSeconds: number): void {
     this.mixer.update(deltaSeconds)
+    this.blink.update(deltaSeconds)
+    this.greetingLeft = Math.max(0, this.greetingLeft - deltaSeconds)
     this.applyLook()
   }
 
@@ -391,6 +437,14 @@ export class Dino implements Creature {
       // what was put there last time, the animation has not moved it, so turn the same base again.
       if (!posed.bone.quaternion.equals(posed.written)) posed.base.copy(posed.bone.quaternion)
       posed.bone.quaternion.copy(posed.base).multiply(posed.turn)
+      if (posed.bone === this.head && this.greetingLeft > 0) {
+        const progress = 1 - this.greetingLeft / GREETING_SECONDS
+        const ease = Math.sin(Math.PI * progress)
+        const nod = -0.17 * Math.sin(2 * Math.PI * progress) * ease
+        const tilt = 0.07 * ease * ease
+        posed.bone.quaternion.multiply(this.headGesture.setFromAxisAngle(this.nodAxis, nod))
+        posed.bone.quaternion.multiply(this.headGesture.setFromAxisAngle(this.tiltAxis, tilt))
+      }
       posed.written.copy(posed.bone.quaternion)
     }
   }

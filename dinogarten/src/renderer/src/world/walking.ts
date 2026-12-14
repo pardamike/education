@@ -99,7 +99,7 @@ function spotInSeaFor(swimmer: Neighbour, here: THREE.Vector3, obstacles: readon
   return cheapest({ x: home[0], z: shoreline(home[0]) - 26 }, (offer) => {
     for (let x = -30; x <= 30; x += 2) {
       // Far enough out for the floor to be deep, but no further than needed: it is a long swim.
-      for (const out of [24, 28, 32]) {
+      for (const out of [32, 34, 36]) {
         const z = shoreline(x) - out
         if (!inPlayArea(x, z)) continue
         // A boulder close by would crowd him, and the camera needs room round the pair.

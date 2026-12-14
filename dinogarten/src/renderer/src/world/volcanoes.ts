@@ -39,8 +39,8 @@ export const GRAVITY = 22
 /** The wind that carries smoke sideways, for the volcanoes' own smoke and the shows' alike. */
 export const WIND = new THREE.Vector3(1.6, 0, 0)
 
-const rock = new THREE.MeshLambertMaterial({ color: '#8d786c', flatShading: true })
-const scorchedRock = new THREE.MeshLambertMaterial({ color: '#6a5852', flatShading: true })
+const rock = new THREE.MeshLambertMaterial({ color: '#786589', flatShading: true })
+const scorchedRock = new THREE.MeshLambertMaterial({ color: '#5e4c74', flatShading: true })
 const snow = new THREE.MeshLambertMaterial({ color: '#f4f6fa', flatShading: true })
 const coldCrater = new THREE.MeshLambertMaterial({ color: '#4d4340' })
 /**
@@ -50,7 +50,7 @@ const coldCrater = new THREE.MeshLambertMaterial({ color: '#4d4340' })
  */
 const LAVA_FOG = /* glsl */ `
   #ifdef USE_FOG
-    float fogFactor = smoothstep( fogNear, fogFar, vFogDepth ) * mix( 1.0, 0.5, smoothstep( 62.0, 430.0, fogFar ) );
+    float fogFactor = smoothstep( fogNear, fogFar, vFogDepth ) * mix( 1.0, 0.5, smoothstep( 55.0, 324.0, fogFar ) );
     gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
   #endif
 `

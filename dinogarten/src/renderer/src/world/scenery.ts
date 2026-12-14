@@ -1,6 +1,9 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildCoast, isCoast, WORLD_RADIUS } from './coast'
-import { clearsTheView, fernFrond, scatter, swayingMaterial, type Placement } from './plants'
+import { clearsTheView, fernFrond, patches, scatter, swayingMaterial, type Placement } from './plants'
+import { moss, wildflowers } from './meadow'
+import { lilyPond } from './pond'
 import { buildSeabed } from './seabed'
 import { buildVolcanoes } from './volcanoes'
 
@@ -11,7 +14,7 @@ export interface Obstacle {
   r: number
 }
 
-export const SKY_COLOR = '#a9defa'
+export const SKY_COLOR = '#c2eafa'
 
 /** Small seeded random generator so the world looks the same every time. */
 function seededRandom(seed: number): () => number {
@@ -41,11 +44,11 @@ function part(geometry: THREE.BufferGeometry, color: string, castShadow = true):
 
 const trunkGeometry = new THREE.CylinderGeometry(0.22, 0.34, 1, 6)
 const coneGeometry = new THREE.ConeGeometry(1, 1, 7)
-const blobGeometry = new THREE.IcosahedronGeometry(1, 0)
-const frondGeometry = new THREE.ConeGeometry(0.32, 2.4, 4).translate(0, 1.2, 0)
+const blobGeometry = new THREE.IcosahedronGeometry(1, 1)
+const frondGeometry = fernFrond()
 const rockGeometry = new THREE.DodecahedronGeometry(1, 0)
 
-const LEAF_GREENS = ['#3fa34d', '#57b65a', '#2f8f4e', '#6cc35f']
+const LEAF_GREENS = ['#269969', '#5db455', '#168671', '#89c955']
 
 function conifer(random: () => number): THREE.Group {
   const tree = new THREE.Group()
@@ -56,8 +59,9 @@ function conifer(random: () => number): THREE.Group {
   const green = LEAF_GREENS[Math.floor(random() * LEAF_GREENS.length)]!
   for (let tier = 0; tier < 3; tier++) {
     const cone = part(coneGeometry, green)
-    const width = 1.5 - tier * 0.35
-    cone.scale.set(width, 1.5, width)
+    const width = 1.65 - tier * 0.33
+    cone.scale.set(width, 1.95, width)
+    cone.rotation.y = tier * 0.58
     cone.position.y = 1.7 + tier * 0.95
     tree.add(cone)
   }
@@ -97,15 +101,44 @@ function cycad(random: () => number): THREE.Group {
   const fronds = 8
   for (let i = 0; i < fronds; i++) {
     const frond = part(frondGeometry, green)
-    frond.scale.z = 0.3
+    frond.scale.set(2.4, 2.15, 1.5)
     const pivot = new THREE.Group()
     pivot.position.y = 1.2
     pivot.rotation.y = (i / fronds) * Math.PI * 2
-    frond.rotation.x = 0.95 + random() * 0.35
+    frond.rotation.x = 0.55 + random() * 0.42
     pivot.add(frond)
     tree.add(pivot)
   }
   return tree
+}
+
+// Batch each tree independently. It can still fade out of the camera's way as a single unit,
+// and even an eight-frond palm costs one draw. Bake each part's tint into its vertices.
+const barkAndLeaves = new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true })
+const palm = barkAndLeaves.clone()
+palm.side = THREE.DoubleSide
+
+function batchTree(tree: THREE.Group, hasFronds: boolean): void {
+  tree.updateMatrixWorld()
+  const pieces: THREE.BufferGeometry[] = []
+  tree.traverse((part) => {
+    if (!(part instanceof THREE.Mesh)) return
+    const mesh = part as THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>
+    const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
+    g.applyMatrix4(mesh.matrixWorld)
+    g.deleteAttribute('uv')
+    const n = g.getAttribute('position').count
+    const colors = g.getAttribute('color') ?? new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)
+    const { r, g: green, b } = mesh.material.color
+    for (let i = 0; i < n; i++) {
+      colors.setXYZ(i, r * colors.getX(i), green * colors.getY(i), b * colors.getZ(i))
+    }
+    g.setAttribute('color', colors)
+    pieces.push(g)
+  })
+  const mesh = new THREE.Mesh(mergeGeometries(pieces), hasFronds ? palm : barkAndLeaves)
+  mesh.castShadow = true
+  tree.clear().add(mesh)
 }
 
 function rock(random: () => number): THREE.Mesh {
@@ -114,24 +147,6 @@ function rock(random: () => number): THREE.Mesh {
   mesh.rotation.y = random() * Math.PI
   mesh.position.y = 0.25
   return mesh
-}
-
-/**
- * A flat disc lying on the ground. Discs overlap, and a hair of height is not enough to keep two apart
- * for the depth buffer once they are far off, so each one is also pulled a step nearer the camera than the one
- * before (`layer`), which keeps the order the same at any distance.
- */
-function flatDisc(radius: number, color: string, height: number, layer: number): THREE.Mesh {
-  const material = paint(color).clone()
-  material.polygonOffset = true
-  material.polygonOffsetFactor = -1
-  material.polygonOffsetUnits = -2 * (layer + 1)
-  // Enough sides that the rim of a pond does not show its corners.
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, Math.max(48, Math.ceil(radius * 28))), material)
-  disc.rotation.x = -Math.PI / 2
-  disc.position.y = height
-  disc.receiveShadow = true
-  return disc
 }
 
 function mountain(radius: number, height: number, color: string): THREE.Mesh {
@@ -159,41 +174,20 @@ export function buildScenery(keepClear: Obstacle[]): {
   update: (timeSeconds: number, deltaSeconds: number) => void
 } {
   const random = seededRandom(20261125)
+  // Keep the original stream for landmarks, including the old ground patch placements.
+  const decor = seededRandom(5501)
   const group = new THREE.Group()
   const obstacles: Obstacle[] = []
   const hideouts: Obstacle[] = []
-
-  // Mossy ground covers everything south of the coast. The beach and sea take over to the north.
-  // There was no grass in the dinosaurs' time; ferns grow over this further down.
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 630), paint('#8ccf63'))
-  ground.rotation.x = -Math.PI / 2
-  ground.position.z = 285
-  ground.receiveShadow = true
-  group.add(ground)
 
   const coast = buildCoast(random)
   group.add(coast.group)
   obstacles.push(...coast.obstacles)
 
-  // Patches of lighter moss and bare earth so the ground is not one flat colour.
-  for (let i = 0; i < 26; i++) {
-    const angle = random() * Math.PI * 2
-    const distance = Math.sqrt(random()) * (WORLD_RADIUS + 10)
-    const radius = 2 + random() * 5
-    const patch = flatDisc(radius, random() < 0.7 ? '#9bd974' : '#e9d9a1', 0.01 + i * 0.0005, i)
-    patch.position.x = Math.cos(angle) * distance
-    patch.position.z = Math.sin(angle) * distance
-    // Keep patches clear of the sand at the back of the beach.
-    if (isCoast(patch.position.z, 9 + radius)) continue
-    group.add(patch)
-  }
-
+  for (let i = 0; i < 26 * 4; i++) random()
   const pond: Obstacle = { x: -11, z: -9, r: 4.6 }
-  const shore = flatDisc(pond.r + 0.9, '#f0e0ac', 0.03, 30)
-  const water = flatDisc(pond.r, '#68c4f2', 0.04, 31)
-  shore.position.x = water.position.x = pond.x
-  shore.position.z = water.position.z = pond.z
-  group.add(shore, water)
+  const breeze = { value: 0 }
+  group.add(lilyPond(pond, breeze))
   obstacles.push(pond)
 
   const blocked = [...keepClear, { ...pond, r: pond.r + 2 }]
@@ -217,6 +211,7 @@ export function buildScenery(keepClear: Obstacle[]): {
   const anyTree = (): THREE.Group => {
     const pick = random()
     const tree = pick < 0.4 ? cycad(random) : pick < 0.7 ? leafyTree(random) : conifer(random)
+    batchTree(tree, pick < 0.4)
     trees.push(tree)
     return tree
   }
@@ -260,9 +255,11 @@ export function buildScenery(keepClear: Obstacle[]): {
 
   // The ground cover of the dinosaurs' world: ferns everywhere, horsetails where it is damp, and
   // small flowers, which had only just appeared. You can walk straight through all of it.
-  const breeze = { value: 0 }
+  group.add(moss(decor, pond, trees), wildflowers(decor, pond))
   const rustling = swayingMaterial(breeze, 0.35)
-  const FERN_GREENS = ['#3f9a4a', '#4fae56', '#2f8a4c', '#63b85a']
+  const FERN_GREENS = ['#47a75e', '#6fb957', '#35996b', '#79bd4f']
+  const fernPaint = swayingMaterial(breeze, 0.22)
+  fernPaint.vertexColors = true
   const fronds: Placement[] = []
   for (let i = 0; i < 1050; i++) {
     const angle = random() * Math.PI * 2
@@ -272,21 +269,26 @@ export function buildScenery(keepClear: Obstacle[]): {
     // Leave the pond, the beach and the spot where the player starts clear.
     if (isCoast(z, 3) || Math.hypot(x - pond.x, z - pond.z) < pond.r + 1.2 || Math.hypot(x, z) < 2.5) continue
     const shade = FERN_GREENS[i % FERN_GREENS.length]!
-    const size = 0.55 + random() * 0.75
+    // Grow in drifts with open ground in between. Keep the same random sequence for the reef.
+    const density = Math.sin(x * 0.58 + Math.cos(z)) + Math.cos(z * 0.84 - x * 0.35)
+    const size = (0.34 + random() * 0.68) * (density > 0.9 ? 1.3 : 0.83)
     const count = 6 + Math.floor(random() * 3)
     const twist = random() * Math.PI * 2
     for (let frond = 0; frond < count; frond++) {
+      const scale = 0.85 + random() * 0.3
+      const tilt = 0.5 + random() * 0.45
+      if (density < -0.18 || Math.hypot(x, z) < 3.7 || Math.hypot(x - 7, z + 6) < 3.4) continue
       fronds.push({
         x,
         y: 0.02,
         z,
-        scale: [size, size * (0.85 + random() * 0.3), size],
-        rotation: [0.75 + random() * 0.35, twist + (frond / count) * Math.PI * 2, 0],
+        scale: [size, size * scale, size],
+        rotation: [tilt, twist + (frond / count) * Math.PI * 2, 0],
         shade
       })
     }
   }
-  group.add(scatter(fernFrond(), rustling, fronds))
+  group.add(patches(fernFrond(), fernPaint, fronds))
 
   const stalks: Placement[] = []
   for (let clump = 0; clump < 12; clump++) {
@@ -319,22 +321,11 @@ export function buildScenery(keepClear: Obstacle[]): {
   // The joints shrink away with their stalks when a stalk is in the way of the camera.
   group.add(scatter(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 6), clearsTheView(paint('#ffffff').clone(), 'joints'), joints))
 
-  const flowerColors = ['#ff8fb1', '#ffd447', '#ffffff', '#c59bff']
-  for (let i = 0; i < 90; i++) {
-    const angle = random() * Math.PI * 2
-    const distance = Math.sqrt(random()) * (WORLD_RADIUS + 4)
-    const x = Math.cos(angle) * distance
-    const z = Math.sin(angle) * distance
-    if (!isFree(x, z, 0.3) || isCoast(z)) continue
-    const flower = part(blobGeometry, flowerColors[i % flowerColors.length]!, false)
-    flower.scale.setScalar(0.14)
-    flower.position.set(x, 0.14, z)
-    flower.receiveShadow = true
-    group.add(flower)
-  }
+  // Preserve the seeded reef layout across changes to the original 90 flowers.
+  for (let i = 0; i < 90 * 2; i++) random()
 
   // Hazy mountains ring the whole world, far behind the volcanoes.
-  const mountainColors = ['#9fb7c9', '#a9c4b1', '#b3bfd6']
+  const mountainColors = ['#7294bb', '#7cb0a4', '#a294c4']
   for (let i = 0; i < 30; i++) {
     const angle = (i / 30) * Math.PI * 2 + random() * 0.15
     const distance = 250 + random() * 60

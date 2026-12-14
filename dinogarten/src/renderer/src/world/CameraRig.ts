@@ -67,9 +67,6 @@ export class CameraRig {
   private readonly fitCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 900)
   /** How far round the pair (radians) the camera has been turned to keep clear of rocks, chosen at the start of a meeting. */
   private meetingTurn = 0
-  /** How far from the left and the top of the screen (as fractions) the name card reaches, so the faces can be kept clear of it. */
-  private cardLeft = 0.3
-  private cardBottom = 0.2
   /** The swing's goal (moves at a steady pace between 0 and 1), and how far along the camera is and how fast it is going. */
   private swingGoal = 0
   private swingVelocity = 0
@@ -92,8 +89,6 @@ export class CameraRig {
     this.meetingSide = 0
     this.meetingTurn = 0
     this.meetingFitted = false
-    this.cardLeft = 0.3
-    this.cardBottom = 0.2
   }
 
   /**
@@ -199,22 +194,19 @@ export class CameraRig {
     // sit anywhere from the top of the screen to just above the word box.
     const typing = lessonKind(neighbour.definition.lesson?.type ?? '')?.keyboard === true
     const toTheSide = typing && !!neighbour.definition.flies
-    // The name card is as wide as the name, so the free space beside it is whatever is left over. Its measured
-    // edges are kept at their biggest, because the card grows into place as it pops in.
+    // The intro becomes a compact badge once play starts. Let the pair move into the
+    // reclaimed space. On wide screens a flier and player can sit beside the keyboard.
     const page = this.pageLayout
-    if (page.cardLeft !== null && page.cardBottom !== null) {
-      this.cardLeft = Math.min(this.cardLeft, page.cardLeft)
-      this.cardBottom = Math.max(this.cardBottom, page.cardBottom)
-    }
-    const beside = toTheSide && this.cardLeft - 0.02 - 0.03 >= 0.2
-    // A card too wide to leave room beside it puts the faces below it instead.
-    const topEdge = beside ? 0.05 : toTheSide ? Math.max(0.3, this.cardBottom + 0.02) : 0.3
-    // Whatever the lesson on screen really is (a word and three pictures stand taller than three tiles), the faces
-    // stay above its top edge, and never in a band thinner than a tenth of the screen.
-    const lessonEdge = page.lessonTop === null ? 1 : page.lessonTop - 0.02
-    const bottomEdge = Math.max(topEdge + 0.1, Math.min(typing ? 0.42 : 0.67, lessonEdge))
-    const leftEdge = beside ? 0.03 : 0.06
-    const rightEdge = beside ? this.cardLeft - 0.02 : toTheSide ? 0.6 : 0.82
+    const playing = page.lessonTop !== null
+    const cardLeft = page.cardLeft ?? 0.3
+    const beside = toTheSide && !playing && cardLeft >= 0.25
+    const topEdge = beside ? 0.05 : playing ? Math.max(0.17, (page.cardBottom ?? 0) + 0.045) : 0.3
+    const lessonEdge = page.lessonTop === null ? 1 : page.lessonTop - 0.04
+    // Bubbles float independently of the speaker row. Keep the faces above them.
+    const floats = playing && neighbour.definition.lesson?.type === 'bubbles'
+    const bottomEdge = Math.max(topEdge + 0.12, Math.min(floats ? 0.48 : typing ? 0.49 : 0.67, lessonEdge))
+    const leftEdge = beside ? 0.03 : playing ? 0.12 : 0.06
+    const rightEdge = beside ? cardLeft - 0.02 : playing ? 0.87 : 0.82
 
     const probe = this.fitCamera
     probe.fov = this.camera.fov

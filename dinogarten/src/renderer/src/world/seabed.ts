@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { groundHeight, SEA, shoreline, waterLevel } from './coast'
-import { bladeShape, clearsTheView, scatter, swayingMaterial, type Placement } from './plants'
+import { bladeShape, clearsTheView, patches, scatter, swayingMaterial, type Placement } from './plants'
 import { Puffs } from './puffs'
 import type { Obstacle } from './scenery'
 
@@ -37,18 +37,55 @@ function tinted(geometry: THREE.BufferGeometry, shade: string): THREE.BufferGeom
   return geometry
 }
 
-/** An ammonite's coiled shell: balls shrinking along a spiral, striped light and dark like ribs. */
+/** One continuous shell with rounded ends and raised ribs around a tapering spiral. */
 function coiledShell(): THREE.BufferGeometry {
-  const chambers: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 18; i++) {
-    const angle = i * 0.5
-    const shrink = 0.9 ** i
-    const chamber = new THREE.SphereGeometry(0.27 * shrink, 14, 10)
-    chamber.scale(1, 1, 0.75)
-    chamber.translate(Math.cos(angle) * 0.6 * shrink, Math.sin(angle) * 0.6 * shrink, 0)
-    chambers.push(tinted(chamber, i % 2 === 0 ? '#f4e3c1' : '#d9a878'))
+  const around = 12
+  const end = 17 * 3
+  const cap = 3
+  const positions: number[] = []
+  const colors: number[] = []
+  const indices: number[] = []
+  const cream = new THREE.Color('#f4e3c1')
+  const ochre = new THREE.Color('#d9a878')
+  const shade = new THREE.Color()
+  for (let ring = -cap; ring <= end + cap; ring++) {
+    const chamber = THREE.MathUtils.clamp(ring, 0, end) / 3
+    const capAngle = ((ring - chamber * 3) * Math.PI) / (2 * cap)
+    const angle = chamber * 0.5
+    const shrink = 0.9 ** chamber
+    const x = Math.cos(angle)
+    const y = Math.sin(angle)
+    // The ring follows the changing direction of the spiral.
+    const tangentX = Math.log(0.9) * x - 0.5 * y
+    const tangentY = Math.log(0.9) * y + 0.5 * x
+    const length = Math.hypot(tangentX, tangentY)
+    const dx = tangentX / length
+    const dy = tangentY / length
+    const rib = 0.93 + 0.07 * Math.cos(chamber * Math.PI * 2)
+    const radius = 0.27 * shrink * rib
+    const capOffset = Math.sin(capAngle) * radius
+    const width = Math.cos(capAngle) * radius
+    const centerX = x * 0.6 * shrink + dx * capOffset
+    const centerY = y * 0.6 * shrink + dy * capOffset
+    shade.copy(cream).lerp(ochre, (1 - Math.cos(chamber * Math.PI)) * 0.5)
+    const first = positions.length / 3
+    for (let side = 0; side < around; side++) {
+      const turn = (side * Math.PI * 2) / around
+      const across = Math.cos(turn) * width
+      positions.push(centerX - dy * across, centerY + dx * across, 0.75 * Math.sin(turn) * width)
+      colors.push(shade.r, shade.g, shade.b)
+      if (ring === -cap) continue
+      const current = first + side
+      const next = first + ((side + 1) % around)
+      indices.push(current - around, next - around, current, next - around, next, current)
+    }
   }
-  return mergeGeometries(chambers)
+  const shell = new THREE.BufferGeometry()
+  shell.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  shell.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  shell.setIndex(indices)
+  shell.computeVertexNormals()
+  return shell
 }
 
 /** The soft animal poking out of a shell's opening: an eye and a bunch of little arms. */
@@ -56,7 +93,7 @@ function arms(at: THREE.Vector3, pointing: THREE.Vector3): THREE.BufferGeometry[
   const parts: THREE.BufferGeometry[] = []
   const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), pointing.clone().normalize())
   for (let i = 0; i < 7; i++) {
-    const arm = new THREE.ConeGeometry(0.045, 0.5, 7).translate(0, 0.25, 0)
+    const arm = new THREE.ConeGeometry(0.045, 0.5, 7).translate(0, 0.25, 0).deleteAttribute('uv')
     arm.rotateZ((i - 3) * 0.16)
     arm.rotateX(((i % 3) - 1) * 0.22)
     arm.applyQuaternion(turn)
@@ -64,7 +101,7 @@ function arms(at: THREE.Vector3, pointing: THREE.Vector3): THREE.BufferGeometry[
     parts.push(tinted(arm, '#f2a8a0'))
   }
   for (const side of [-1, 1]) {
-    const eye = new THREE.SphereGeometry(0.055, 10, 8).translate(at.x, at.y + 0.02, at.z + side * 0.14)
+    const eye = new THREE.SphereGeometry(0.055, 8, 6).translate(at.x, at.y + 0.02, at.z + side * 0.14).deleteAttribute('uv')
     parts.push(tinted(eye, '#2b2b33'))
   }
   return parts
@@ -77,14 +114,14 @@ function swimmingAmmonite(): THREE.BufferGeometry {
 
 /** A straight-shelled ammonite (a baculite): a long cone with the animal at the wide end. */
 function straightAmmonite(): THREE.BufferGeometry {
-  const shell = new THREE.ConeGeometry(0.15, 1.7, 16).rotateZ(-Math.PI / 2)
+  const shell = new THREE.ConeGeometry(0.15, 1.7, 12).rotateZ(-Math.PI / 2).deleteAttribute('uv')
   return mergeGeometries([tinted(shell, '#ead9b8'), ...arms(new THREE.Vector3(-0.85, 0, 0), new THREE.Vector3(-1, 0, 0))])
 }
 
 /** A rudist: a clam shaped like an ice-cream cone standing on its point, with a domed lid. */
 function rudistShape(): THREE.BufferGeometry {
-  const horn = new THREE.CylinderGeometry(0.3, 0.08, 1, 14).translate(0, 0.5, 0)
-  const lid = new THREE.SphereGeometry(0.33, 14, 6).scale(1, 0.32, 1).translate(0, 1, 0)
+  const horn = new THREE.CylinderGeometry(0.3, 0.08, 1, 10, 1, true).translate(0, 0.5, 0)
+  const lid = new THREE.SphereGeometry(0.33, 10, 5).scale(1, 0.32, 1).translate(0, 1, 0)
   return mergeGeometries([horn, lid])
 }
 
@@ -108,10 +145,10 @@ function boulderShape(): THREE.BufferGeometry {
 
 /** A coral head: a mound with a few smaller mounds growing out of it. */
 function coralShape(): THREE.BufferGeometry {
-  const mounds = [new THREE.SphereGeometry(1, 16, 10)]
+  const mounds = [new THREE.IcosahedronGeometry(1, 2)]
   for (let i = 0; i < 4; i++) {
     const angle = i * 1.7
-    mounds.push(new THREE.SphereGeometry(0.5, 12, 8).translate(Math.cos(angle) * 0.75, 0.25 + (i % 2) * 0.3, Math.sin(angle) * 0.75))
+    mounds.push(new THREE.IcosahedronGeometry(0.5, 1).translate(Math.cos(angle) * 0.75, 0.25 + (i % 2) * 0.3, Math.sin(angle) * 0.75))
   }
   return mergeGeometries(mounds)
 }
@@ -126,11 +163,11 @@ function platterClam(): THREE.BufferGeometry {
 
 /** A sea urchin: a dark ball bristling with spines. */
 function urchinShape(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [new THREE.SphereGeometry(0.2, 14, 10)]
-  const ball = new THREE.IcosahedronGeometry(1, 0).getAttribute('position')
+  const parts: THREE.BufferGeometry[] = [new THREE.SphereGeometry(0.2, 10, 7)]
+  const ball = mergeVertices(new THREE.IcosahedronGeometry(1, 0).deleteAttribute('uv').deleteAttribute('normal')).getAttribute('position')
   const up = new THREE.Vector3(0, 1, 0)
   const outward = new THREE.Vector3()
-  for (let i = 0; i < ball.count; i += 2) {
+  for (let i = 0; i < ball.count; i++) {
     outward.fromBufferAttribute(ball, i).normalize()
     if (outward.y < -0.3) continue
     const spine = new THREE.ConeGeometry(0.02, 0.34, 6).translate(0, 0.3, 0)
@@ -142,8 +179,8 @@ function urchinShape(): THREE.BufferGeometry {
 
 /** A little fish: a smooth, slim body with a flat fan of a tail behind. It points along +z. */
 function fishShape(): THREE.BufferGeometry {
-  const body = new THREE.SphereGeometry(1, 12, 9).scale(0.09, 0.17, 0.36)
-  const tail = new THREE.ConeGeometry(0.17, 0.26, 10).rotateX(Math.PI / 2).scale(0.14, 1, 1).translate(0, 0, -0.45)
+  const body = new THREE.SphereGeometry(1, 10, 6).scale(0.09, 0.17, 0.36)
+  const tail = new THREE.ConeGeometry(0.17, 0.26, 8).rotateX(Math.PI / 2).scale(0.14, 1, 1).translate(0, 0, -0.45)
   return mergeGeometries([body, tail])
 }
 
@@ -156,25 +193,30 @@ function bubbleMaterial(): THREE.ShaderMaterial {
     transparent: true,
     depthWrite: false,
     vertexShader: /* glsl */ `
-      varying vec3 bubbleNormal;
+      varying vec2 bubblePoint;
       void main() {
         mat4 model = modelViewMatrix;
         #ifdef USE_INSTANCING
           model = modelViewMatrix * instanceMatrix;
         #endif
-        // Bubbles are scaled evenly, so the normal only needs turning, and the fragment shader tidies its length.
-        bubbleNormal = mat3(model) * normal;
-        gl_Position = projectionMatrix * model * vec4(position, 1.0);
+        // Face the camera and keep the instance's size and centre. The fragment shader rounds the bubble.
+        bubblePoint = position.xy;
+        vec4 view = model[3];
+        view.xy += bubblePoint * length(model[0].xyz);
+        gl_Position = projectionMatrix * view;
       }
     `,
     fragmentShader: /* glsl */ `
-      varying vec3 bubbleNormal;
+      varying vec2 bubblePoint;
       void main() {
-        vec3 n = normalize(bubbleNormal);
+        float distanceSquared = dot(bubblePoint, bubblePoint);
+        float edge = 1.0 - smoothstep(1.0 - fwidth(distanceSquared), 1.0, distanceSquared);
+        if (distanceSquared > 1.0) discard;
+        vec3 n = vec3(bubblePoint, sqrt(max(0.0, 1.0 - distanceSquared)));
         float rim = pow(1.0 - abs(n.z), 2.2);
         float glint = smoothstep(0.93, 0.99, dot(n, normalize(vec3(-0.45, 0.65, 0.6))));
         vec3 color = mix(vec3(0.72, 0.9, 1.0), vec3(1.0), max(rim, glint));
-        gl_FragColor = vec4(color, clamp(0.1 + 0.6 * rim + 0.7 * glint, 0.0, 0.9));
+        gl_FragColor = vec4(color, edge * clamp(0.1 + 0.6 * rim + 0.7 * glint, 0.0, 0.9));
         #include <colorspace_fragment>
       }
     `
@@ -286,7 +328,7 @@ export function buildSeabed(
   // The stalks and cups go with the crowns when a lily is in the way of the camera.
   const lilyParts = clearsTheView(new THREE.MeshLambertMaterial(), 'lily')
   group.add(scatter(new THREE.CylinderGeometry(0.035, 0.055, 1, 5).translate(0, 0.5, 0), lilyParts, stalks))
-  group.add(scatter(new THREE.SphereGeometry(1, 12, 9), lilyParts, cups))
+  group.add(scatter(new THREE.SphereGeometry(1, 8, 5), lilyParts, cups))
   group.add(scatter(bladeShape(0.12, 4), swaying, crowns))
 
   // Rudist reefs: clusters of cone-shaped clams standing on their points. They built the reefs of this era.
@@ -365,7 +407,7 @@ export function buildSeabed(
   }
   // These shrink away while the player stands in one (see `viewClear`), as the seagrass does.
   const shellMaterial = clearsTheView(new THREE.MeshLambertMaterial({ vertexColors: true }), 'shells')
-  group.add(scatter(coiledShell(), shellMaterial, emptyShells))
+  group.add(patches(coiledShell(), shellMaterial, emptyShells, 18))
 
   const urchins: Placement[] = []
   for (let i = 0; i < 30; i++) {
@@ -429,7 +471,7 @@ export function buildSeabed(
 
   // Bubbles: streams rising from vents in the sea floor, plus any the player blows.
   const bubbles = new Puffs(
-    new THREE.SphereGeometry(1, 12, 9),
+    new THREE.PlaneGeometry(2, 2),
     bubbleMaterial(),
     140,
     { gravity: 0, drift: new THREE.Vector3(), sizeAt: (life) => 0.7 + 0.6 * life }

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { SKY_COLOR } from './scenery'
 
 /** The colour of the water when the camera is under it. */
-const DEEP_COLOR = new THREE.Color('#2a7fae')
+const DEEP_COLOR = new THREE.Color('#177faa')
 const SKY = new THREE.Color(SKY_COLOR)
 
 /** Owns the look of the air and the deep: the fog, the background and the two lights change as the camera goes under. */
@@ -38,9 +38,9 @@ export class WaterTint {
     this.background.lerpColors(SKY, DEEP_COLOR, under)
     this.fog.color.copy(this.background)
     // Distances shrink by a steady proportion, which looks even; a straight blend would rush at the start.
-    this.fog.near = 90 * (2 / 90) ** under
-    this.fog.far = 430 * (62 / 430) ** under
-    this.skyLight.intensity = THREE.MathUtils.lerp(1.5, 1.25, under)
-    this.sun.intensity = THREE.MathUtils.lerp(2.4, 1.2, under)
+    this.fog.near = 36 * (2 / 36) ** under
+    this.fog.far = 324 * (55 / 324) ** under
+    this.skyLight.intensity = THREE.MathUtils.lerp(1.58, 1.68, under)
+    this.sun.intensity = THREE.MathUtils.lerp(2.25, 1.85, under)
   }
 }
