@@ -14,6 +14,10 @@ on:
         required: true
         type: boolean
         default: false
+      intel_mac:
+        description: 'Build and test the universal Mac package on Intel instead of Apple silicon'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,7 +29,7 @@ defaults:
 jobs:
   mac:
     name: Mac
-    runs-on: macos-15
+    runs-on: ${{ inputs.intel_mac && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 45
     steps:
       - &checkout

@@ -205,6 +205,14 @@ try {
     if (-not [WizardWindow]::IsChecked($createShortcut) -or [WizardWindow]::IsChecked($openGame)) {
         throw 'Could not select the desktop shortcut option.'
     }
+    if (-not [WizardWindow]::Click($openGame)) { throw 'Could not click the launch option.' }
+    $timeout.Restart()
+    while (-not [WizardWindow]::IsChecked($openGame) -and $timeout.Elapsed.TotalSeconds -lt 2) {
+        Start-Sleep -Milliseconds 50
+    }
+    if (-not [WizardWindow]::IsChecked($openGame) -or -not [WizardWindow]::IsChecked($createShortcut)) {
+        throw 'The finish page should allow both options together.'
+    }
     Invoke-WizardButton $window 'Finish'
     if (-not $installer.WaitForExit(10000) -or $installer.ExitCode -ne 0) {
         throw 'Dinogarten setup did not finish successfully.'
@@ -216,6 +224,18 @@ try {
     if ($shell.CreateShortcut($desktopShortcut).TargetPath -ne $exe) {
         throw 'The desktop shortcut does not open the installed copy of Dinogarten.'
     }
+    $timeout.Restart()
+    do {
+        Start-Sleep -Milliseconds 250
+        $game = Get-Process -Name Dinogarten -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne [IntPtr]::Zero } |
+            Select-Object -First 1
+    } until ($game -or $timeout.Elapsed.TotalSeconds -ge 45)
+    if (-not $game) { throw 'Open Dinogarten now did not open the installed game window.' }
+    if (-not $game.CloseMainWindow() -or -not $game.WaitForExit(15000)) {
+        throw 'The game window did not close normally.'
+    }
+    Write-Host 'Finish opened the installed game window and created the requested desktop shortcut.'
 }
 finally {
     if (-not $installer.HasExited) {
@@ -227,6 +247,9 @@ finally {
     }
     $installer.Dispose()
     if ($startedInstalling -and (Test-Path -LiteralPath $uninstaller -PathType Leaf)) {
+        # On failure, close only our test installation before starting its uninstaller.
+        Get-Process -Name Dinogarten -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -eq $exe } | Stop-Process -Force -ErrorAction SilentlyContinue
         $cleanup = Start-Process -FilePath $uninstaller -ArgumentList '/S', '/currentuser' -PassThru -Wait
         if ($cleanup.ExitCode -ne 0) { throw "Wizard test uninstall failed with exit code $($cleanup.ExitCode)." }
         $cleanup.Dispose()

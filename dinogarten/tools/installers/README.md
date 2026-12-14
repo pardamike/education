@@ -4,6 +4,8 @@
 
 From **Actions → Installers → Run workflow**, select a trusted revision of `main`. Leave both signing boxes unchecked until the relevant accounts are ready. Both platforms build in parallel on temporary GitHub-hosted machines. Download the individual files under **Artifacts** after the tests pass. This workflow never creates a release or deploys the site.
 
+The Mac job normally runs on Apple silicon. Select the Intel option to test on an Intel Mac or when the Apple silicon queue is busy. Both produce a universal installer.
+
 | Download | Setup | Cleanup |
 | --- | --- | --- |
 | `Dinogarten-mac.pkg` | macOS 13 or later, Intel or Apple silicon. Installer copies the app to Applications. It may ask for administrator approval. Open Dinogarten from Applications. | After **Close**, choose **Move to Trash** if Installer offers it. |
@@ -51,6 +53,6 @@ For a local signed build, sign into the correct Azure tenant with the Azure CLI 
 ## Release checks
 
 * The hosted jobs install the package, launch the packaged game, create a test player named Rex, reinstall the same build and reopen that save. The Mac job verifies both CPU architectures. If the hosted Mac lacks WebGL 2, the job warns and checks the installed save API across both launches. In that case, verify the game on a Mac with graphics before release.
-* Windows checks current-user registration, shortcuts and uninstall with save retention. When the runner provides an interactive desktop, inspect both wizard screenshots and the optional shortcut test. A skipped or failed desktop check needs manual review.
+* Windows checks current-user registration, shortcuts and uninstall with save retention. When the runner provides an interactive desktop, the wizard test selects both finish options, checks the desktop shortcut and confirms the game window opens. Review both screenshots. A skipped or failed desktop check needs manual review.
 * Before sharing a public build, download it in a browser on a clean Mac and Windows PC. Check the actual publisher prompts, install with the defaults, start a game, test updating an earlier version, then verify the saved player. Hosted runners test the packages directly and do not reproduce browser download warnings.
 * Publish only after reviewing the desired signing status. Keep the exact filenames above on the same GitHub release and state the publisher or unsigned status for each platform. The site uses GitHub's latest-release download URLs. Verify both links after publishing. Pushing to `main` alone does not create those downloads.
