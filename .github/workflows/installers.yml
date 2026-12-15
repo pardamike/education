@@ -51,6 +51,7 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --dir tools/drive install --frozen-lockfile
           pnpm typecheck
+          pnpm --dir tools/drive run check:rounds
       - name: Build local-test PKG
         if: ${{ !inputs.sign_mac }}
         run: pnpm dist

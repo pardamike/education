@@ -78,6 +78,8 @@ Delete the file to start everyone afresh, or copy it to keep a backup. The game 
 { "players": [ { "id": "abc", "name": "Pip", "colour": "green", "level": 1, "turns": { "triceratops": 2 }, "won": false } ] }
 ```
 
+Each playthrough saves a `roundSeed`. Older saves use the player ID until the next playthrough. The seed, animal and level determine the three questions, so leaving and returning preserves the remaining challenges. Play Again starts a fresh shuffle. Lesson generators use the shared helpers in `lessons/random.ts` and always build the full round before skipping completed turns.
+
 The game has 5 levels. At each level the player visits all sixteen animals and finishes each one's lesson. `turns` says how many turns of each animal's lesson are done at the current level, and it is saved at every right answer, so leaving in the middle (or quitting) and coming back carries on at the next turn. When the last animal is finished, the level goes up and `turns` is emptied. Finishing level 5 sets `won`, and a win screen stays up until the player starts over or changes player. Meeting an animal that is finished makes it say so and name the nearest one that is not (that one pulses on the scoreboard on the right, which shows a picture of every animal, with a tick on each one that is finished). Finishing a level sets off a volcano whose smoke spells out the next level, and finishing level 5 sets off a party across the whole world. Older saves, which had `stars`, load at level 1.
 
 ## Lessons
@@ -115,7 +117,7 @@ interface LessonKind<Level, Question extends { yes: string }> {
   /** The `type` written in dino.json, and the folder's name. */
   type: string
   /** Makes `count` different questions for one level (one entry of `levels`). */
-  questions(level: Level, count: number, context: { playerName: string }): Question[]
+  questions(level: Level, count: number, context: { playerName: string, roundSeed: string }): Question[]
   /** Plays one question. A new `key` is given for each, so it starts afresh. */
   Question: ComponentType<{ dinosaur: string; question: Question; locked: boolean; onRight: () => void }>
 }
@@ -128,21 +130,21 @@ interface LessonKind<Level, Question extends { yes: string }> {
 | `type` | Level options | What the player does |
 | --- | --- | --- |
 | `find-letter` | `letters`, `small?` | finds a letter among two others (small letters beside a big capital with `small`) |
-| `find-number` | `numbers: [from, to]` | finds a number among two others |
-| `count-eggs` | `eggs: [from, to]` | counts eggs one by one, then finds that number |
+| `find-number` | `numbers: [from, to]` with at least four numbers | finds a spoken number, counts spots and finds a number among closer choices |
+| `count-eggs` | `eggs: [from, to]` within 1–14 | counts together, picks a matching nest, then counts independently with optional taps |
 | `find-key` | `keys` | presses a letter or digit on the real keyboard |
 | `type-it` | `words` or `numbers: [from, to]` | types a short word (with its picture) or a number |
-| `how-many` | `takeAway: N` or `add: N` | hears a story about fish and finds how many are left |
+| `how-many` | `takeAway` and `add` limits | mixes catching and eating fish, with three different answers |
 | `what-next` | `letters` | finds the next letter of the alphabet |
 | `first-sound` | `words` or `blend` | finds the first letter of a pictured word, or hears sounds and picks the picture of the word |
 | `letter-sound` | `letters` | hears a letter's sound and finds the letter |
 | `abc-hunt` | `letters` | not a card: a hunt in the world (`world/Hunt.ts`); the flock leads, and each hidden letter is found by clicking it |
-| `bigger` | `compare: "size"` or `"count"`, `tiles`, `asks`, and for `count` also `max` and `gap: [least, most]` | taps the bigger, smaller, biggest or smallest of the pictures (`size`), or the group with more or fewer (`count`) |
+| `bigger` | `compare: "size"` with `sizes` or `"count"` with `max` and `gap`, plus `asks` | compares picture sizes or counts in both directions |
 | `pattern` | `by: "colour"`, `"shape"` or `"both"`, `patterns` (such as `"AB"`, `"AAB"`, `"ABC"`), `tiles` | sees a row of armour plates in a pattern with the last place empty, and taps the plate that comes next |
 | `bubbles` | `colours`, `shapes`, `bubbles` | pops the bubble that is asked for among floating bubbles, each with a coloured shape inside; the colours, shapes or both can be named |
-| `pair-sound` | `pairs: ["sh" \| "ch" \| "wh"]`, or `words` and `others` | hears the sound that two letters make and picks the pair, or (with `words`) picks the picture that starts with that sound |
+| `pair-sound` | `words`, `others` and optional `pairs` | matches a sound to its letter pair and to two pictured words |
 | `rhyme` | `families`, `extra?`, `choices: 2 \| 3`, `sameStart?` | sees and hears a word, hears each choice, and taps the picture that rhymes |
-| `type-name` | `glowAfter`, `show: "full" \| "faint" \| "hidden"` | types their own name on the real keyboard, a slot for each letter; the levels take help away |
+| `type-name` | `glowAfter`, `show: "full" \| "faint" \| "hidden"` | finds an initial, fills a missing letter or counts a single letter, then types the name |
 
 The pictures on cards are `content/pictures/<word>.svg` (see [CREDITS.md](CREDITS.md)). The letter sounds are recordings in `content/sounds/`.
 

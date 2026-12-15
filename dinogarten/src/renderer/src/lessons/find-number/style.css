@@ -1,0 +1,46 @@
+.spot-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8vh;
+}
+
+.spot-frames {
+  --edge: var(--blue);
+  display: flex;
+  gap: 1.8vh;
+  padding: 1.2vh 1.6vh;
+  border-radius: var(--radius-small);
+}
+
+.spot-frame {
+  display: grid;
+  grid-template-columns: repeat(5, 3.7vh);
+  gap: 0.5vh;
+  padding: 0.6vh;
+  border: 0.25vh solid #bfd1e2;
+  border-radius: 1.4vh;
+  background: #e9f3fa;
+}
+
+.spot-cell {
+  display: grid;
+  place-items: center;
+  width: 3.7vh;
+  height: 3.7vh;
+  border-radius: 0.6vh;
+  background: #fff;
+}
+
+.spot-cell[data-spot]::before {
+  width: 2.7vh;
+  height: 2.7vh;
+  border-radius: 50%;
+  background: var(--blue);
+  content: '';
+}
+
+.spot-choices .tile {
+  width: 19vh;
+  height: 19vh;
+}

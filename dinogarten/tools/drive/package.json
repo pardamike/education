@@ -6,6 +6,7 @@
     "drive": "node drive.mjs",
     "smoke": "node smoke.mjs",
     "check:lessons": "node lesson-checks.mjs",
+    "check:rounds": "node round-checks.mjs",
     "check:swimmers": "node swimmer-checks.mjs"
   },
   "dependencies": {

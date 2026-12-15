@@ -185,6 +185,48 @@
     "speed": 0.9,
     "hash": "959276a42b26"
   },
+  "ask-first": {
+    "text": "Which letter comes first in your name? Pick its tile.",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "8039cc090318"
+  },
+  "ask-first-word": {
+    "text": "Let's play with the word dino! Which letter comes first?",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "f4d6b3898d57"
+  },
+  "yes-first": {
+    "text": "You found the first letter!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "194873301291"
+  },
+  "ask-missing": {
+    "text": "One letter is missing. Can you type it in the empty spot?",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "e83db8a8cfaa"
+  },
+  "yes-missing": {
+    "text": "That's it! You filled in the blank!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "6b0b1bbb0930"
+  },
+  "ask-count": {
+    "text": "How many letters are in your name? Pick the number.",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "1c4e070e410f"
+  },
+  "yes-count": {
+    "text": "One! Your name has one letter!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "85947044b38d"
+  },
   "ask": {
     "text": "Can you write your name?",
     "voice": "af_bella",
@@ -196,6 +238,18 @@
     "voice": "af_bella",
     "speed": 0.9,
     "hash": "2a5133c49e75"
+  },
+  "ask-word": {
+    "text": "Can you type the word dino?",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "8c860e1c868c"
+  },
+  "yes-word": {
+    "text": "You spelled dino!",
+    "voice": "af_bella",
+    "speed": 0.9,
+    "hash": "12d4fd94626e"
   },
   "A": {
     "text": "Letter A.",

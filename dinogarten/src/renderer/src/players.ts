@@ -19,6 +19,8 @@ export interface Player {
   id: string
   name: string
   colour: ColourName
+  /** Keeps unfinished rounds stable across visits and restarts. Renewed on Play Again. */
+  roundSeed: string
   /** The game level, 1 to 5. Every animal's lesson is played at this level. */
   level: number
   /** For each animal, by folder name, how many turns of its lesson are done at this level. Emptied when the level goes up. */
@@ -28,8 +30,8 @@ export interface Player {
 }
 
 /** A player who has not played yet. */
-export function freshProgress(): Pick<Player, 'level' | 'turns' | 'won'> {
-  return { level: 1, turns: {}, won: false }
+export function freshProgress(): Pick<Player, 'level' | 'turns' | 'won' | 'roundSeed'> {
+  return { level: 1, turns: {}, won: false, roundSeed: crypto.randomUUID() }
 }
 
 /** Reads the turns of a saved player: whole numbers above 0, by animal. Anything else is dropped. */
@@ -68,6 +70,7 @@ export async function loadPlayers(): Promise<Player[]> {
     .filter((player) => typeof player?.name === 'string')
     .map((player, place) => ({
       id: typeof player.id === 'string' ? player.id : `player-${place}`,
+      roundSeed: typeof player.roundSeed === 'string' ? player.roundSeed : player.id ?? `player-${place}`,
       name: player.name!,
       colour: player.colour && player.colour in COLOURS ? player.colour : 'green',
       level: typeof player.level === 'number' && Number.isFinite(player.level) ? Math.min(LEVELS, Math.max(1, Math.floor(player.level))) : 1,

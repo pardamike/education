@@ -275,6 +275,24 @@
     "speed": 1.05,
     "hash": "ca11299e1ceb"
   },
+  "ask-total": {
+    "text": "How many eggs do you see? You can tap them to count.",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "c88b1a05ab61"
+  },
+  "yes-nest": {
+    "text": "You found the right nest!",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "fb99ec610ae1"
+  },
+  "ask-nest-1": {
+    "text": "Can you find the nest with one egg?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "6cfb30ee5935"
+  },
   "find-1": {
     "text": "One egg! Can you find the number one?",
     "voice": "af_bella",
@@ -286,6 +304,12 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "ebd090307933"
+  },
+  "ask-nest-2": {
+    "text": "Can you find the nest with two eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "fb7e03db12ac"
   },
   "find-2": {
     "text": "Two eggs! Can you find the number two?",
@@ -299,6 +323,12 @@
     "speed": 1.05,
     "hash": "0bbea625f121"
   },
+  "ask-nest-3": {
+    "text": "Can you find the nest with three eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "ed1bb5cd58b4"
+  },
   "find-3": {
     "text": "Three eggs! Can you find the number three?",
     "voice": "af_bella",
@@ -310,6 +340,12 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "592520818918"
+  },
+  "ask-nest-4": {
+    "text": "Can you find the nest with four eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "f2152ea49ad0"
   },
   "find-4": {
     "text": "Four eggs! Can you find the number four?",
@@ -323,6 +359,12 @@
     "speed": 1.05,
     "hash": "7f8b5c4bbba2"
   },
+  "ask-nest-5": {
+    "text": "Can you find the nest with five eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "3d8aed23cdee"
+  },
   "find-5": {
     "text": "Five eggs! Can you find the number five?",
     "voice": "af_bella",
@@ -334,6 +376,12 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "0bf69676188c"
+  },
+  "ask-nest-6": {
+    "text": "Can you find the nest with six eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "51ff8eee7a16"
   },
   "find-6": {
     "text": "Six eggs! Can you find the number six?",
@@ -347,6 +395,12 @@
     "speed": 1.05,
     "hash": "17539673aa00"
   },
+  "ask-nest-7": {
+    "text": "Can you find the nest with seven eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "b7d73ab30ffd"
+  },
   "find-7": {
     "text": "Seven eggs! Can you find the number seven?",
     "voice": "af_bella",
@@ -358,6 +412,12 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "1b9cdecf8e5f"
+  },
+  "ask-nest-8": {
+    "text": "Can you find the nest with eight eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "1c666aefc9d1"
   },
   "find-8": {
     "text": "Eight eggs! Can you find the number eight?",
@@ -371,6 +431,12 @@
     "speed": 1.05,
     "hash": "10218c3f1736"
   },
+  "ask-nest-9": {
+    "text": "Can you find the nest with nine eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "858fec416aa5"
+  },
   "find-9": {
     "text": "Nine eggs! Can you find the number nine?",
     "voice": "af_bella",
@@ -382,6 +448,12 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "50489c970551"
+  },
+  "ask-nest-10": {
+    "text": "Can you find the nest with ten eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "39f85fcf1777"
   },
   "find-10": {
     "text": "Ten eggs! Can you find the number ten?",
@@ -395,6 +467,12 @@
     "speed": 1.05,
     "hash": "1b04c5c65a7d"
   },
+  "ask-nest-11": {
+    "text": "Can you find the nest with eleven eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "9c0dccdd9150"
+  },
   "find-11": {
     "text": "Eleven eggs! Can you find the number eleven?",
     "voice": "af_bella",
@@ -406,6 +484,12 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "c183a6ca468d"
+  },
+  "ask-nest-12": {
+    "text": "Can you find the nest with twelve eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "968be8ff3638"
   },
   "find-12": {
     "text": "Twelve eggs! Can you find the number twelve?",
@@ -419,6 +503,12 @@
     "speed": 1.05,
     "hash": "81e2c30b3e59"
   },
+  "ask-nest-13": {
+    "text": "Can you find the nest with thirteen eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "39fed3db56e9"
+  },
   "find-13": {
     "text": "Thirteen eggs! Can you find the number thirteen?",
     "voice": "af_bella",
@@ -430,6 +520,12 @@
     "voice": "af_bella",
     "speed": 1.05,
     "hash": "4fd4b9f457d0"
+  },
+  "ask-nest-14": {
+    "text": "Can you find the nest with fourteen eggs?",
+    "voice": "af_bella",
+    "speed": 1.05,
+    "hash": "cc0fc31fef35"
   },
   "find-14": {
     "text": "Fourteen eggs! Can you find the number fourteen?",

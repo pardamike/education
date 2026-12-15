@@ -8,8 +8,8 @@
       { "by": "colour", "patterns": ["AB"], "tiles": 2 },
       { "by": "shape", "patterns": ["AB"], "tiles": 2 },
       { "by": "colour", "patterns": ["AAB", "ABB"], "tiles": 3 },
-      { "by": "colour", "patterns": ["ABC"], "tiles": 3 },
-      { "by": "both", "patterns": ["ABC", "AABB"], "tiles": 3 }
+      { "by": "colour", "patterns": ["ABC", "AAB", "ABB"], "tiles": 3 },
+      { "by": "both", "patterns": ["ABC", "AABB", "ABBC"], "tiles": 3 }
     ]
   },
   "voice": {

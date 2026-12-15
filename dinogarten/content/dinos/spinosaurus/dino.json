@@ -5,21 +5,11 @@
   "lesson": {
     "type": "how-many",
     "levels": [
-      {
-        "takeAway": 3
-      },
-      {
-        "takeAway": 5
-      },
-      {
-        "takeAway": 8
-      },
-      {
-        "add": 5
-      },
-      {
-        "add": 10
-      }
+      { "takeAway": 4, "add": 4 },
+      { "takeAway": 5, "add": 5 },
+      { "takeAway": 6, "add": 6 },
+      { "takeAway": 7, "add": 8 },
+      { "takeAway": 8, "add": 10 }
     ]
   },
   "voice": {

@@ -75,10 +75,12 @@ function bubbleQuestions(level: Level, count: number): BubbleQuestion[] {
   const byColour = level.colours.length > 1
   const byShape = level.shapes.length > 1
   const everything: Thing[] = level.colours.flatMap((colour) => level.shapes.map((shape) => ({ colour, shape })))
-  // Asking for a colour alone, every bubble has the same shape; asking for a shape alone, the same colour.
-  // So the first thing is the one asked for, and the wrong ones differ from it in what is asked.
-  return pickSome(everything, count).map((right) => {
-    const wrong = everything.filter((thing) => !same(thing, right) && (!byColour || byShape || thing.colour !== right.colour))
+  // On the combined level, vary both the colour and the shape across the three prompts.
+  const colours = shuffled(level.colours)
+  const shapes = shuffled(level.shapes)
+  return Array.from({ length: count }, (_, turn) => {
+    const right = { colour: colours[turn % colours.length]!, shape: shapes[turn % shapes.length]! }
+    const wrong = everything.filter((thing) => !same(thing, right))
     return {
       right,
       others: pickSome(wrong, level.bubbles - 1),

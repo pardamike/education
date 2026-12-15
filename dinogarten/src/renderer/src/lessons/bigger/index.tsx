@@ -1,7 +1,7 @@
 import { say } from '../../voice'
 import { answerWrong, useAsk } from '../feedback'
 import { pictureOf } from '../pictures'
-import { range, pickSome, shuffled } from '../random'
+import { range, pickSome, shuffled, varyPositions } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
@@ -15,19 +15,10 @@ import './style.css'
 /** What can be asked. Each has two clips: `ask-<ask>` and `yes-<ask>`. */
 type Ask = 'bigger' | 'smaller' | 'biggest' | 'smallest' | 'more' | 'fewer'
 
-/**
- * One level in dino.json.
- * `compare: "size"`: one picture in `tiles` different sizes (2 or 3). `compare: "count"`: two groups of
- * a picture, up to `max` each, whose counts differ by `gap` ([least, most]).
- * `asks` lists the questions this level may ask; each turn picks one.
- */
-interface Level {
-  compare: 'size' | 'count'
-  tiles: number
-  asks: Ask[]
-  max?: number
-  gap?: [number, number]
-}
+/** Each size group lists the picture heights in vh. Count levels specify how far apart the groups can be. */
+type Level =
+  | { compare: 'size'; sizes: number[][]; asks: Ask[] }
+  | { compare: 'count'; max: number; gap: [number, number]; asks: Ask[] }
 
 /** What is inside one tile: a single picture of a size (in vh), or a group of that many small pictures. */
 interface Item {
@@ -49,11 +40,6 @@ interface BiggerQuestion {
 /** Pictures that read well at any size. The volcano has too much detail for a tiny group, so it is only for sizes. */
 const FOR_SIZES = ['egg', 'leaf', 'rock', 'bone', 'shell', 'volcano']
 const FOR_GROUPS = ['egg', 'leaf', 'rock', 'bone', 'shell']
-
-/** The sizes of the picture in vh. Two tiles get a very small one and a very big one; three get small, middle, big. */
-const SMALL = [4, 5, 6]
-const BIG = [15, 17, 19]
-const THREE = [5, 11, 18]
 
 /** Where the pictures go in a 3 by 3 grid, like the dots on a die, counted from the top left. */
 const DICE: Record<number, number[]> = {
@@ -81,30 +67,37 @@ function finish(
   return { picture, items, right: values.indexOf(target), layout, ask: `ask-${ask}`, yes: `yes-${ask}` }
 }
 
-function sizeQuestion(level: Level, picture: string, ask: Ask): BiggerQuestion {
-  const sizes = level.tiles === 3 ? THREE : [pickSome(SMALL, 1)[0]!, pickSome(BIG, 1)[0]!]
-  const items = shuffled(sizes).map((size) => ({ size }))
-  return finish(picture, items, ask, 'dice', (item) => item.size!)
-}
-
-function countQuestion(level: Level, picture: string, ask: Ask): BiggerQuestion {
-  const max = level.max ?? 5
-  const [least, most] = level.gap ?? [1, 1]
-  // Every pair of counts that is far enough apart, and not too far.
-  const pairs: Array<[number, number]> = []
-  for (const a of range(1, max)) {
-    for (let b = a + least; b <= Math.min(max, a + most); b++) pairs.push([a, b])
-  }
-  const items = shuffled(pickSome(pairs, 1)[0]!).map((count) => ({ count }))
-  return finish(picture, items, ask, max > 5 ? 'frame' : 'dice', (item) => item.count!)
-}
-
-/** The questions for one level. Each has its own picture and a wording picked from the level's list. */
 function biggerQuestions(level: Level, count: number): BiggerQuestion[] {
-  const pool = level.compare === 'size' ? FOR_SIZES : FOR_GROUPS
-  return pickSome(pool, count).map((picture) => {
-    const ask = pickSome(level.asks, 1)[0]!
-    return level.compare === 'size' ? sizeQuestion(level, picture, ask) : countQuestion(level, picture, ask)
+  return varyPositions(comparisons(level, count), (q) => q.items)
+}
+
+/** Alternate comparison directions and use a different picture and comparison for each turn. */
+function comparisons(level: Level, count: number): BiggerQuestion[] {
+  const asks = shuffled(level.asks)
+  if (level.compare === 'size') {
+    const groups = pickSome(level.sizes, count)
+    return pickSome(FOR_SIZES, count).map((picture, turn) => {
+      const items = shuffled(groups[turn]!).map((size) => ({ size }))
+      return finish(picture, items, asks[turn % asks.length]!, 'dice', (item) => item.size!)
+    })
+  }
+
+  const [least, most] = level.gap
+  const pairs: Array<[number, number]> = []
+  for (const a of range(1, level.max)) {
+    for (let b = a + least; b <= Math.min(level.max, a + most); b++) pairs.push([a, b])
+  }
+  const available = shuffled(pairs)
+  const targets = new Set<number>()
+  return pickSome(FOR_GROUPS, count).map((picture, turn) => {
+    const ask = asks[turn % asks.length]!
+    const target = wantsLeast(ask) ? 0 : 1
+    const index = available.findIndex((pair) => !targets.has(pair[target]))
+    if (index < 0) throw new Error('Not enough distinct comparison targets for this level')
+    const pair = available.splice(index, 1)[0]!
+    targets.add(pair[target])
+    const items = shuffled(pair).map((value) => ({ count: value }))
+    return finish(picture, items, ask, level.max > 5 ? 'frame' : 'dice', (item) => item.count!)
   })
 }
 

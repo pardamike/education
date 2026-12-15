@@ -47,7 +47,7 @@ const needed = (animal, level) => (animal.lesson.type === "abc-hunt" ? animal.le
 // The page marks what is right in ONE way (see "How to add a game" in README.md):
 //   data-right   on the tile, bubble or plate to pick
 //   data-type    on the question, holding the characters to type (a word, a number, a key, a name)
-//   data-egg     on each egg of the egg lesson, which must all be touched before its tiles come out
+//   data-egg     touchable eggs to count before selecting a number
 // ---------------------------------------------------------------------------------------------------
 
 const HOW = {
@@ -62,10 +62,10 @@ const HOW = {
   rhyme: "pick",
   "pair-sound": "pick",
   bubbles: "pick",
-  "count-eggs": "eggs", // touch every egg, then pick
+  "count-eggs": "eggs", // count touchable eggs if present, then pick a number or nest
   "find-key": "type",
   "type-it": "type",
-  "type-name": "type",
+  "type-name": "name", // letter tiles, missing letter (or a count), then the full name
   "abc-hunt": "hunt" // played in the world, not on a card
 };
 
@@ -271,7 +271,7 @@ async function answerRight(s, kind) {
  * one wrong answer first. Checks what it should along the way. `startTurn` is how many turns were saved before.
  */
 async function playLesson(s, animal, level, { startTurn = 0, turns, wrongFirst = true } = {}) {
-  const kind = HOW[animal.lesson.type] ?? fail(`the smoke test does not know how to answer lessons of type "${animal.lesson.type}": add it to HOW`);
+  const mode = HOW[animal.lesson.type] ?? fail(`the smoke test does not know how to answer lessons of type "${animal.lesson.type}": add it to HOW`);
   const total = needed(animal, level);
   const toPlay = turns ?? total - startTurn;
   const from = (await clips(s)).length;
@@ -281,6 +281,7 @@ async function playLesson(s, animal, level, { startTurn = 0, turns, wrongFirst =
     const saved = startTurn + turn;
     await s.page.waitForSelector(QUESTION, { state: "attached", timeout: 90000 }).catch(() => fail(`no question appeared for turn ${saved + 1}`));
     const question = await s.page.$(".lesson .choices");
+    const kind = mode === "name" ? (await count(s, ANSWER.type.target) ? "type" : "pick") : mode;
     if (turn === 0) {
       await waitForAsk(s, from, animal.id);
       if (wrongFirst) {

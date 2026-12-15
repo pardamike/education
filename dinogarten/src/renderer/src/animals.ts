@@ -1,4 +1,4 @@
-import { lessonKind } from './lessons'
+import { roundQuestions } from './lessons'
 import { LEVELS, TURNS, type Lesson } from './lessons/types'
 import type { Player } from './players'
 
@@ -69,9 +69,7 @@ export function checkLessons(): void {
           if (!huntLetters(animal.lesson, level)) throw new Error('the hunt has no letters')
           continue
         }
-        const kind = lessonKind(animal.lesson.type)
-        if (!kind) throw new Error(`no folder in lessons/ has the type "${animal.lesson.type}"`)
-        if (kind.questions(animal.lesson.levels[level - 1], TURNS, { playerName: 'Pip' }).length === 0) throw new Error('it makes no questions')
+        roundQuestions(animal.id, animal.lesson, level, { playerName: 'Pip', roundSeed: 'check' })
       } catch (error) {
         console.error(`Lesson problem: ${animal.name} (${animal.id}), level ${level}:`, error instanceof Error ? error.message : error)
       }

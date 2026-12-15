@@ -35,8 +35,40 @@
   font-size: calc(var(--egg) * 0.5);
 }
 
-.nest-egg:hover:not(:disabled) {
+button.nest-egg:hover:not(:disabled) {
   transform: translateY(-0.8vh) scale(1.06);
+}
+
+/* The middle turn reverses the question. Read the number, then choose the whole nest. */
+.nest-target {
+  box-sizing: border-box;
+  min-width: 12vh;
+  padding: 1vh 1.6vh;
+  border-radius: var(--radius-small);
+  background: var(--yellow);
+  box-shadow: var(--shadow-small);
+  font-size: 8vh;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.nest-choices .tile {
+  display: grid;
+  place-items: center;
+  width: 27vh;
+  padding: 0;
+}
+
+.nest-small {
+  padding: 0.8vh 1vh 1.4vh;
+  gap: 0.45vh;
+  border-radius: 2vh 2vh 4vh 4vh;
+  background: linear-gradient(transparent 38%, #bd935f 38%, #8d6438);
+}
+
+.nest-small .nest-egg {
+  animation: none;
 }
 
 /* An egg that has been counted wears its number. */

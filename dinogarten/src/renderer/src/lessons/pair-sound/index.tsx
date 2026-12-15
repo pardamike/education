@@ -11,7 +11,7 @@ import './style.css'
 
 // "Sounds made by two letters": the dinosaur asks what letters make a sound, the recording of the
 // sound is played, and the player picks the pair (written small, like "sh") among single letters or
-// other pairs. The last level asks which picture starts with the sound, and says each picture's word
+// other pairs. Picture turns ask which word starts with the sound, and say each picture's word
 // aloud, lighting its tile, so he never has to guess what a picture shows.
 // The clips are ask, ask-picture, yes-<pair> and, for pictures, say-<word> and yes-<word>.
 
@@ -19,11 +19,14 @@ import './style.css'
 type Pair = 'sh' | 'ch' | 'wh'
 
 /** One level in dino.json. */
-type Level =
-  /** Letters to pick: the pairs that can be asked. One pair has two single letters as the wrong tiles; several are each other's wrong tiles. */
-  | { pairs: Pair[] }
-  /** Pictures to pick: words that start with a pair's sound, and other words (with other first sounds) for the wrong pictures. */
-  | { words: string[]; others: string[] }
+interface Level {
+  /** Start with a letter-pair turn when introducing or reviewing the spellings. */
+  pairs?: Pair[]
+  /** Pictured words with a recorded name and a recorded right answer. */
+  words: string[]
+  /** Pictured distractors. Each has its own recorded name. */
+  others: string[]
+}
 
 /** One question: the right tile, the wrong ones, and the recording to play. */
 interface PairQuestion {
@@ -42,34 +45,44 @@ const SINGLES = [...'bdglmnp']
 /** The pair a word starts with. */
 const startOf = (word: string): Pair => word.slice(0, 2) as Pair
 
-/** The questions for one level. */
+function letterQuestion(right: Pair, others: string[]): PairQuestion {
+  return { kind: 'pair', right, others, ask: 'ask', yes: `yes-${right}`, sound: right }
+}
+
+function pictureQuestion(word: string, others: string[]): PairQuestion {
+  return { kind: 'picture', right: word, others, ask: 'ask-picture', yes: `yes-${word}`, sound: startOf(word) }
+}
+
+/** Match a spelling, then recognize the same sound in two different spoken words. */
 function pairQuestions(level: Level, count: number): PairQuestion[] {
-  if ('words' in level) {
-    // Words with a new pair come first, so the turns do not all ask for the same sound.
-    return pickVaried(level.words, count, startOf).map((word): PairQuestion => {
-      // Two wrong pictures that start with different sounds from each other.
-      const others: string[] = []
-      for (const other of shuffled(level.others)) {
-        if (others.length < 2 && !others.some((had) => had[0] === other[0])) others.push(other)
-      }
-      return { kind: 'picture', right: word, others, ask: 'ask-picture', yes: `yes-${word}`, sound: startOf(word) }
+  if (!level.pairs) {
+    // The final review switches from hearing words to recognizing a spelling and back.
+    // Each turn asks a different sound, with the other two sounds as distractors.
+    const words = pickVaried(level.words, 3, startOf)
+    return words.slice(0, count).map((word, turn) => {
+      const pair = startOf(word)
+      const foils = pickVaried(level.others.filter((other) => startOf(other) !== pair), 2, startOf)
+      return turn === 1 ? letterQuestion(pair, foils.map(startOf)) : pictureQuestion(word, foils)
     })
   }
-  // With several pairs each turn asks a different one, and the others are its wrong tiles.
-  // With one pair it is asked every turn, with two new wrong letters each time.
-  const pairs = level.pairs
-  const order = shuffled(pairs)
-  return Array.from({ length: count }, (_, turn): PairQuestion => {
-    const right = order[turn % order.length]!
-    return {
-      kind: 'pair',
-      right,
-      others: pairs.length > 1 ? pairs.filter((pair) => pair !== right) : shuffled(SINGLES).slice(0, 2),
-      ask: 'ask',
-      yes: `yes-${right}`,
-      sound: right
+
+  const [right, ...otherPairs] = shuffled(level.pairs)
+  if (!right || count === 0) return []
+  const questions = [letterQuestion(right, otherPairs.length ? otherPairs : shuffled(SINGLES).slice(0, 2))]
+  // With one focus sound, practice it in different words. With all three, cover the two
+  // sounds left after the spelling question.
+  const words = otherPairs.length ? level.words.filter((word) => startOf(word) !== right) : level.words
+  for (const [turn, word] of pickVaried(words, count - 1, startOf).entries()) {
+    // First choose between two pictures. Then add a competing digraph to the choices.
+    const simple = shuffled(level.others.filter((other) => !/^(sh|ch|wh)/.test(other)))
+    const others = simple.slice(0, 1)
+    if (turn > 0) {
+      const competing = level.others.filter((other) => /^(sh|ch|wh)/.test(other) && startOf(other) !== startOf(word))
+      others.push(...shuffled(competing).slice(0, 1))
     }
-  })
+    questions.push(pictureQuestion(word, others))
+  }
+  return questions
 }
 
 /** The quiet between one picture's word and the next, in milliseconds. */
@@ -118,7 +131,7 @@ function PairSound({ dinosaur, question, locked, onRight }: QuestionProps<PairQu
       return
     }
     const last = tries.tryWrong(choice) >= question.others.length
-    void answerWrong({ dinosaur, last, here, reask: () => sound(question.sound) })
+    void answerWrong({ dinosaur, last, here, reask: listen })
   }
 
   return (

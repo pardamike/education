@@ -1,98 +1,147 @@
+import type { CSSProperties, ReactNode } from 'react'
 import { say } from '../../voice'
+import { answerWrong, useAsk } from '../feedback'
 import { Keyboard } from '../Keyboard'
+import { pickSome, range } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { StarBurst } from '../StarBurst'
+import { Tiles } from '../Tiles'
 import { defineLesson, type LessonContext, type QuestionProps } from '../types'
 import { useTyping } from '../useTyping'
 import './style.css'
 
-// "Write your name": the player types his own name on the real keyboard, a slot for each letter.
-// Each right key fills its slot and the dinosaur says the letter. A wrong key shakes and the
-// dinosaur says "try again". What changes by level is how much help there is: how soon the right
-// key glows, and how much of the name the card shows.
-// The clips are ask, yes, and the letters A to Z. The name itself cannot be spoken: clips are made
-// ahead of time.
-
-/** The longest name we ask for, so the card always fits. A longer name is cut off. */
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const MAX_LETTERS = 14
 
-/** The name used when the player's name has no letters at all. */
-const FALLBACK = 'REX'
-
-/** One level in dino.json. */
 interface Level {
   /** Wrong keys on one letter before the right key glows. 0 means it always glows. */
   glowAfter: number
-  /** How the name looks on the card before it is typed: all there, faint, or not there at all. */
   show: 'full' | 'faint' | 'hidden'
 }
 
-/** One question: write the name. */
-interface NameQuestion {
-  kind: 'name'
-  /** The letters to type, capitals A to Z. */
+interface Turn {
   letters: string
-  glowAfter: number
-  show: Level['show']
   ask: string
   yes: string
 }
 
-/** The letters A to Z of a name, in capitals. Accents become their plain letter; the rest is dropped. */
-function cleanName(name: string): string {
-  const letters = name
+interface TileTurn extends Turn {
+  kind: 'pick'
+  right: string | number
+  others: Array<string | number>
+}
+
+interface TypingTurn extends Turn, Level {
+  kind: 'type'
+  /** A single gap to fill, or the whole name when omitted. */
+  gap?: number
+}
+
+type NameQuestion = TileTurn | TypingTurn
+
+function nameQuestions(level: Level, count: number, context: LessonContext): NameQuestion[] {
+  const name = context.playerName
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toUpperCase()
     .replace(/[^A-Z]/g, '')
     .slice(0, MAX_LETTERS)
-  return letters || FALLBACK
-}
-
-/** Every turn is the same name. */
-function nameQuestions(level: Level, count: number, context: LessonContext): NameQuestion[] {
-  const letters = cleanName(context.playerName)
-  return Array.from({ length: count }, () => ({
-    kind: 'name',
+  // The keyboard has A–Z. Give a child whose name uses another script an explicitly named practice word.
+  const letters = name || 'DINO'
+  const first = letters[0]!
+  const initial: TileTurn = {
+    kind: 'pick',
     letters,
-    glowAfter: level.glowAfter,
-    show: level.show,
-    ask: 'ask',
-    yes: 'yes'
-  }))
+    right: first,
+    others: pickSome([...ALPHABET].filter(letter => letter !== first), 2),
+    ask: name ? 'ask-first' : 'ask-first-word',
+    yes: 'yes-first'
+  }
+
+  let middle: NameQuestion
+  if (letters.length === 1) {
+    middle = { kind: 'pick', letters, right: 1, others: [2, 3], ask: 'ask-count', yes: 'yes-count' }
+  } else {
+    // Practice a different letter if possible. A repeated-letter name can still have a gap.
+    const different = range(1, letters.length - 1).filter(i => letters[i] !== first)
+    const gap = pickSome(different, 1)[0] ?? letters.length - 1
+    middle = { kind: 'type', letters, gap, ...level, ask: 'ask-missing', yes: 'yes-missing' }
+  }
+  const whole: TypingTurn = { kind: 'type', letters, ...level, ask: name ? 'ask' : 'ask-word', yes: name ? 'yes' : 'yes-word' }
+  return [initial, middle, whole].slice(0, count)
 }
 
-function TypeName({ dinosaur, question, locked, onRight }: QuestionProps<NameQuestion>) {
-  const letters = question.letters.split('')
-  const typing = useTyping({ dinosaur, ask: question.ask, letters, glowAfter: question.glowAfter, locked, onRight })
+function NameCard({ letters, children }: { letters: string; children: ReactNode }) {
+  return (
+    <div className="card-shell name-card" data-name={letters} style={{ '--n': Math.max(letters.length, 6) } as CSSProperties}>
+      <div className="name-slots">{children}</div>
+    </div>
+  )
+}
+
+function PickNameTile({ dinosaur, question, locked, onRight }: QuestionProps<TileTurn>) {
+  const here = useAsk(dinosaur, question.ask)
+  const reask = () => say(dinosaur, question.ask)
+  return (
+    <div className="choices name-choices">
+      <SpeakerButton disabled={locked} onClick={reask} />
+      <div className="name-lesson">
+        <NameCard letters={question.letters}>
+          {[...question.letters].map((letter, i) => (
+            <span key={i} data-slot={i} className={i === 0 && question.right === letter ? 'name-slot name-first' : 'name-slot'}>
+              {letter}
+            </span>
+          ))}
+        </NameCard>
+        <div className="name-tiles">
+          <Tiles right={question.right} others={question.others} waiting={locked}
+            onWrong={last => void answerWrong({ dinosaur, last, here, reask })} onRight={onRight} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TypeName({ dinosaur, question, locked, onRight }: QuestionProps<TypingTurn>) {
+  const { letters, gap } = question
+  const keys = gap === undefined ? letters : letters[gap]!
+  const typing = useTyping({ dinosaur, ask: question.ask, letters: [...keys], glowAfter: question.glowAfter, locked, onRight })
   const { typed, done } = typing
 
   return (
-    <div className="choices" data-type={question.letters}>
+    <div className="choices keyboard-choices" data-type={keys}>
       <SpeakerButton disabled={locked || done} onClick={() => say(dinosaur, question.ask)} />
       <div className="name-lesson">
-        <div className="card-shell name-card" data-name={question.letters} style={{ '--n': Math.max(letters.length, 6) } as React.CSSProperties}>
-          <div className="name-slots">
-            {letters.map((letter, i) => {
-              // Letters already typed always show; the rest show as the level says.
-              const look = i < typed || question.show === 'full' ? '' : `name-${question.show}`
-              return (
-                <span
-                  key={i}
-                  data-slot={i}
-                  className={`name-slot ${look} ${i < typed ? 'name-filled' : i === typed ? 'name-next' : ''} ${done ? 'name-done' : ''}`}
-                >
-                  {letter}
-                  {done && <StarBurst kind="slot" place={i} />}
-                </span>
-              )
-            })}
-          </div>
-        </div>
+        <NameCard letters={letters}>
+          {[...letters].map((letter, i) => {
+            const next = !done && i === (gap ?? typed)
+            const filled = gap === undefined ? i < typed : i === gap && done
+            const blank = next && gap !== undefined
+            const hint = gap === undefined && !filled ? question.show : 'full'
+            return (
+              <span
+                key={i}
+                data-slot={i}
+                className={`name-slot name-${hint} ${next ? 'name-next' : ''} ${filled ? 'name-filled' : ''} ${done ? 'name-done' : ''}`}
+              >
+                {blank || hint === 'hidden' ? <span className="name-blank">Blank</span> : letter}
+                {done && <StarBurst kind="slot" place={i} />}
+              </span>
+            )
+          })}
+        </NameCard>
         <Keyboard marks={typing.marks} disabled={locked || done} onKey={typing.press} />
       </div>
     </div>
   )
 }
 
-export default defineLesson<Level, NameQuestion>({ type: 'type-name', keyboard: true, questions: nameQuestions, Question: TypeName })
+export default defineLesson<Level, NameQuestion>({
+  type: 'type-name', keyboard: true, questions: nameQuestions,
+  Question(props) {
+    const { question } = props
+    return question.kind === 'pick'
+      ? <PickNameTile {...props} question={question} />
+      : <TypeName {...props} question={question} />
+  }
+})

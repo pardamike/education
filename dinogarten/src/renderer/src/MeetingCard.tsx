@@ -27,6 +27,7 @@ export function MeetingCard({
   meeting,
   playerId,
   playerName,
+  roundSeed,
   level,
   turns,
   nextVisit,
@@ -41,6 +42,7 @@ export function MeetingCard({
   /** Who is playing, to remember which dinosaurs they have met, and what the lesson may call them. */
   playerId: string
   playerName: string
+  roundSeed: string
   /** The game level, 1 to 5: the lesson is played at this level. */
   level: number
   /** How many turns of this dinosaur's lesson are done at this level. */
@@ -176,7 +178,7 @@ export function MeetingCard({
           lesson={round}
           level={level}
           startTurn={Math.min(startTurn, TURNS)}
-          context={{ playerName }}
+          context={{ playerName, roundSeed }}
           nextVisit={over ? nextVisit : undefined}
           onCheer={onCheer}
           onTurn={onTurn}

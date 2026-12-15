@@ -184,6 +184,7 @@ export function App() {
             meeting={meeting}
             playerId={shown.id}
             playerName={shown.name}
+            roundSeed={shown.roundSeed}
             level={shown.level}
             turns={shown.turns[meeting.id] ?? 0}
             nextVisit={nextAnimal && portraits?.[nextAnimal.id] && (

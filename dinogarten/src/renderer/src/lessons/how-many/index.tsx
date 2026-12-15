@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { say } from '../../voice'
 import { answerWrong, useHere } from '../feedback'
 import { pictureOf } from '../pictures'
-import { range, pickNear, pickSome } from '../random'
+import { isCountingRun, range, pickNear, shuffled } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { Tiles } from '../Tiles'
 import { defineLesson, type QuestionProps } from '../types'
@@ -16,21 +16,21 @@ import './style.css'
 /** How many fish in a row of the pool. */
 const PER_ROW = 5
 
-/**
- * One level in dino.json: either `takeAway: N`, where he starts with 2 to N fish, eats some and has
- * at least 1 left, or `add: N`, where he starts with at least 1, catches some more, and has N at the most.
- */
-type Level = { takeAway: number } | { add: number }
+/** One level in dino.json. The limits are the most fish in the pool before eating or after catching. */
+type Level = { takeAway: number; add: number }
 
-/** One question with fish: he had some, ate or caught some, and the tiles ask how many he has now. */
-interface FishQuestion {
-  kind: 'fish'
+interface FishStory {
   /** How many fish he starts with, and how many he eats (`ate`) or catches (`more`). */
   start: number
   change: 'ate' | 'more'
   amount: number
   /** How many he has at the end: the right tile. */
   left: number
+}
+
+/** One question with fish: he had some, ate or caught some, and the tiles ask how many he has now. */
+interface FishQuestion extends FishStory {
+  kind: 'fish'
   others: number[]
   /** The clips that tell the story, and the one that says "yes!". */
   had: string
@@ -38,37 +38,63 @@ interface FishQuestion {
   yes: string
 }
 
-/** The questions for one level. Each is a different sum. */
-function fishQuestions(level: Level, count: number): FishQuestion[] {
-  // Every sum the level allows, as [start, amount], so each question in a round is different.
-  const sums: Array<[number, number]> = []
-  if ('takeAway' in level) {
-    for (const start of range(2, level.takeAway)) for (const eaten of range(1, start - 1)) sums.push([start, eaten])
-  } else {
-    for (const start of range(1, level.add - 1)) for (const caught of range(1, level.add - start)) sums.push([start, caught])
+/** The most fish visible in the story, including fish that will be eaten. */
+function poolSize({ start, left }: FishStory): number {
+  return Math.max(start, left)
+}
+
+function orderStories(stories: FishStory[]): FishStory[] {
+  const order = shuffled(stories)
+  const [first, middle, last] = order
+  if (order.length !== 3 || !first || !middle || !last) return order
+
+  // Start with the gentler of the two end stories, based on how many fish the player sees.
+  const [opening, ending] = poolSize(first) <= poolSize(last) ? [first, last] : [last, first]
+  if (isCountingRun(opening.left, middle.left, ending.left)) {
+    // Break a run while keeping the last pool at least as large as the first.
+    return poolSize(opening) <= poolSize(middle) ? [opening, ending, middle] : [middle, opening, ending]
   }
-  return pickSome(sums, count).map(([start, amount]) => {
-    const take = 'takeAway' in level
-    const left = take ? start - amount : start + amount
-    return {
-      kind: 'fish',
-      start,
-      change: take ? 'ate' : 'more',
-      amount,
-      left,
-      // Wrong tiles that are close, so he has to work it out. A tile never goes below 0 or above 10.
-      others: pickNear(left, 0, 10),
-      had: `had-${start}`,
-      happened: `${take ? 'ate' : 'more'}-${amount}`,
-      yes: `yes-${left}`
-    }
-  })
+  return [opening, middle, ending]
+}
+
+/** The questions for one level. A round mixes catching and eating, with a different answer each turn. */
+function fishQuestions(level: Level, count: number): FishQuestion[] {
+  const stories: FishStory[] = []
+  for (const start of range(2, level.takeAway)) {
+    for (const amount of range(1, start - 1)) stories.push({ start, change: 'ate', amount, left: start - amount })
+  }
+  for (const start of range(1, level.add - 1)) {
+    for (const amount of range(1, level.add - start)) stories.push({ start, change: 'more', amount, left: start + amount })
+  }
+
+  const pool = shuffled(stories)
+  const [first] = pool
+  if (!first || count < 1) return []
+
+  const chosen = [first]
+  const opposite = pool.find((story) => story.change !== first.change && story.left !== first.left)
+  if (count > 1 && opposite) chosen.push(opposite)
+  for (const story of pool) {
+    if (chosen.length === count) break
+    if (chosen.every((other) => story.left !== other.left)) chosen.push(story)
+  }
+
+  const maxFish = Math.max(level.takeAway, level.add)
+  return orderStories(chosen).map((story) => ({
+    ...story,
+    kind: 'fish',
+    // Wrong tiles stay close to the answer and within the level's range.
+    others: pickNear(story.left, 0, maxFish),
+    had: `had-${story.start}`,
+    happened: `${story.change}-${story.amount}`,
+    yes: `yes-${story.left}`
+  }))
 }
 
 function HowMany({ dinosaur, question, locked, onRight }: QuestionProps<FishQuestion>) {
-  const { start, change, amount, left } = question
+  const { start, change, left } = question
   const taking = change === 'ate'
-  const total = taking ? start : start + amount
+  const total = poolSize(question)
   /** 0: the fish he started with. 1: the eaten ones are ghosts, or the new ones have come. 2: the tiles are out. */
   const [step, setStep] = useState(0)
   /** True once the story has been told, or cut short by the speaker: only then can the tiles be picked. */

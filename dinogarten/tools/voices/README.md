@@ -33,13 +33,13 @@ and any comments. Save before closing the tab. Nothing is sent anywhere.
 | `eats` | I eat {eats}. |
 | `back`, `again`, `show`, `done` | only for dinosaurs with a lesson: "Hello again!" (said on later meetings), "Try again!", "Here it is!" (pointing out the answer), and "Well done! You did it!" |
 | `ask-T`, `yes-T`, ... | `find-letter`: one pair for each letter any level can ask. "Can you find the letter T?" and "Yes! That is the letter T." The letter the dinosaur's name starts with adds " T is for Triceratops!" |
-| `ask-7`, `yes-7`, ... | `find-number`: one pair for each number any level can ask, said as words ("Can you find the number seven?"), zero included |
+| `ask-7`, `yes-7`, `ask-spots` | The two listening turns name their numbers. The middle turn asks how many spots the player sees. |
 | `ask-T`, `yes-T`, `ask-7`, `yes-7`, ... | `find-key`: one pair for each letter or number any level can ask. "Can you press the letter T?" and "Yes! That is the letter T.", or "Can you press the number seven?" and "Yes! That is the number seven." |
 | `is-G`, `is-7`, ... | `find-key`: one for every letter and number, whatever the levels, for a key pressed by mistake: "That is the letter G." |
 | `1`, `2`, `3`, ... | `count-eggs`: each number said while counting, up to the biggest nest |
 | `had-5`, `ate-3`, `more-2`, `now`, `yes-2`, `1`, ... | `how-many`: the story and its answer. "I had five fish.", "I ate three.", "Then I caught two more." and "How many do I have now?", then "Yes! Now I have two fish." Only the numbers the levels can make are made. `1` to `10` ("One!") are said as the fish are counted |
 | `ask-D`, `yes-D`, ... | `what-next`: one pair for each letter any level can ask, never A. "A, B, C. What comes next?" and "Yes! A, B, C, D." (the letters just before it, up to three) |
-| `ask`, `find-5`, `yes-5`, ... | `count-eggs`: "Can you count my eggs? Tap them, one by one.", then for each count any level can use, "Five eggs! Can you find the number five?" and "Yes! That is the number five. I have five eggs!" |
+| `ask`, `find-5`, `ask-nest-5`, `yes-nest`, `ask-total`, `yes-5` | The egg lesson moves from counting aloud to choosing a nest and counting independently. |
 | `ask-cat`, `yes-cat`, `ask-12`, `yes-12`, ... | `type-it`: a pair for each word and each number any level can ask. "Let's write cat. C, A, T." and "Yes! C, A, T. That spells cat!", or "Let's write twelve. One, two." and "Yes! One, two. That makes twelve!" |
 | `ask-sun`, `yes-sun`, ... | `first-sound`: a pair for each word any level can ask. "Sun. What letter does sun start with?" and "Yes! Sun starts with the letter S." |
 | `listen`, `word-cat`, ... | `first-sound`, for a level with `blend` words: "Listen to the sounds. What word do they make?", then for each such word "Yes! The word is cat." |
@@ -51,7 +51,7 @@ and any comments. Save before closing the tab. Nothing is sent anywhere.
 | `ask`, `yes` | `pattern`: "Look at my pattern. What comes next?" and "Yes! That is what comes next!", the same for every question |
 | `ask`, `yes-sh`, `ask-picture`, `say-ship`, `yes-ship`, ... | `pair-sound`: "What letters make this sound?" and "Yes! S and H make that sound." for each pair any level asks. For a level of pictures: "Which one starts with this sound?", "The ship." as each picture lights up, and "Yes! Ship starts with that sound." for each right word. The sound itself is a recording from `content/sounds/` |
 | `word-cat`, `ask-cat`, `yes-cat-hat`, ... | `rhyme`: each word said by name ("Cat."), "What rhymes with cat?" for each word in a family, and "Yes! Cat, hat. They rhyme!" for each ordered pair within a family |
-| `ask`, `yes`, `A`, `B`, ..., `Z` | `type-name`: "Can you write your name?", "Yes! You wrote your name!", and each letter said as it is typed ("Letter A."). The player's name is never spoken |
+| `ask-first`, `ask-missing`, `ask-count`, `ask`, the corresponding praise and letter names | The name lesson asks for the initial, a missing letter (or a count), then the full name. The game never speaks a player’s name. The fallback word DINO has separate prompts. |
 | `finished` | every animal: "You already finished my lesson!" |
 | `visit-<id>` | every animal, one for each other animal: "Go and visit the Triceratops!" (the Microraptors are a flock: "Go and visit the Microraptors!"). The pronunciation matches the greeting. |
 | `everyone` | every animal: "You visited everyone! Look at the volcano!" |

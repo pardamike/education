@@ -184,6 +184,12 @@
     "speed": 1,
     "hash": "e9a618dbba55"
   },
+  "ask-spots": {
+    "text": "How many spots do you see? Pick that number.",
+    "voice": "am_puck",
+    "speed": 1,
+    "hash": "b3168105eb69"
+  },
   "ask-0": {
     "text": "Can you find the number zero?",
     "voice": "am_puck",

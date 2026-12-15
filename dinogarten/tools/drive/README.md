@@ -33,6 +33,10 @@ picks that player; with no `--player` the game starts empty and shows the name p
 
 Several can run at once if each has its own `--data` name.
 
+## Round variety (`pnpm check:rounds`)
+
+Run `pnpm check:rounds` here after installing the game and driver dependencies. It uses Vite to run the actual generators with 500 seeds for every card lesson at every level. It checks the targets, recorded prompts, stage order and both resume points. It also checks that the five hunts cover A through Z once. Add a check for the skill target when adding a lesson type.
+
 ## Play-through test (`pnpm smoke`)
 
 `smoke.mjs` plays the whole game through the page, the way a player does (clicks and key presses), and prints one line per check, PASS or FAIL with the reason. It exits 1 if anything failed, and any page or console error fails the check it happened in. Run `pnpm build` in `dinogarten` first. It shares its launching and seeding with `drive.mjs` (`game.mjs`) and uses folders `.data/smoke-*`.

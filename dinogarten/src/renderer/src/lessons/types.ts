@@ -19,6 +19,8 @@ export interface Lesson {
 export interface LessonContext {
   /** The name of the player, as saved. */
   playerName: string
+  /** A stable shuffle for this playthrough. */
+  roundSeed: string
 }
 
 /** What the screen for one question is given. */

@@ -2,12 +2,12 @@ import { Icon } from '../Icon'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLeave } from '../leave'
 import { hush, say } from '../voice'
-import { lessonKind } from './index'
+import { lessonKind, roundQuestions } from './index'
 import { TURNS, type Lesson, type LessonContext } from './types'
 import './Round.css'
 
 // A card lesson: its turns come one after the other, with three dots to show how far he has got. It
-// can start part of the way through, at the turn saved last time. The questions are made fresh each time.
+// can start part of the way through, at the turn saved last time, with the same remaining questions.
 // Nothing here names a particular lesson: the kind comes from the registry (lessons/index.ts).
 
 /** How long to wait after the "yes!" before the next question, in milliseconds. */
@@ -48,19 +48,7 @@ export function Round({
   /** Called after the last turn, once the dinosaur has said it is done. */
   onDone: () => void
 }) {
-  const [questions] = useState(() => {
-    const kind = lessonKind(lesson.type)
-    const options = lesson.levels[level - 1]
-    if (!kind || options === undefined) {
-      console.error(`Cannot play level ${level} of lesson "${lesson.type}": ${kind ? 'that level is missing' : 'no folder in lessons/ has that type'}`)
-      return []
-    }
-    const wanted = Math.max(0, TURNS - startTurn)
-    let made = kind.questions(options, wanted, context)
-    // A level with too few things to ask about must not leave the lesson stuck: ask some again.
-    while (made.length > 0 && made.length < wanted) made = [...made, ...kind.questions(options, wanted - made.length, context)]
-    return made.slice(0, wanted)
-  })
+  const [questions] = useState(() => roundQuestions(dinosaur, lesson, level, context, startTurn))
   const Question = lessonKind(lesson.type)?.Question
   /** Which of the questions is being asked now. */
   const [current, setCurrent] = useState(0)

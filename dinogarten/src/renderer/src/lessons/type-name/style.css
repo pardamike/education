@@ -8,10 +8,26 @@
   gap: 1.6vh;
 }
 
+.name-tiles {
+  display: flex;
+  gap: min(2vh, 2vw);
+}
+
+.name-tiles .tile {
+  width: min(17vh, 21vw);
+  height: min(17vh, 21vw);
+  font-size: min(11vh, 14vw);
+}
+
+.name-choices button:focus-visible {
+  outline: 0.5vh solid var(--ink);
+  outline-offset: 0.3vh;
+}
+
 .name-card {
   /* Slots shrink for a long name, so any name fits in one row (about 92vh at the most). */
   --n: 6;
-  --slot: min(7.6vh, calc(80vh / var(--n)));
+  --slot: min(7.6vh, calc(80vh / var(--n)), calc(62vw / var(--n)));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,13 +54,24 @@
   text-align: center;
 }
 
-/* Level 4 shows the name faintly; level 5 not at all until it is typed. */
+/* The first tile turn shows a steady marker on the letter to match. */
+.name-slot.name-first {
+  border-bottom-color: #246b89;
+  background: #d8eff8;
+  color: #18516b;
+}
+
 .name-slot.name-faint {
   color: rgb(59 59 77 / 0.25);
 }
 
-.name-slot.name-hidden {
-  color: transparent;
+/* Screen readers hear "blank" in an empty slot. */
+.name-blank {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* The one to type now: it breathes gently, so the eye finds it. */
@@ -64,4 +91,12 @@
   border-bottom-color: var(--green-dark);
   background: var(--green);
   color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-slot.name-next,
+  .name-slot.name-filled,
+  .name-tiles .tile {
+    animation: none;
+  }
 }

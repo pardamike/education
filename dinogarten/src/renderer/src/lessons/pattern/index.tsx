@@ -1,6 +1,6 @@
 import { say } from '../../voice'
 import { answerWrong, useAsk } from '../feedback'
-import { pickSome, shuffled } from '../random'
+import { pickSome, shuffled, varyPositions } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
 import { useAnswerFlight } from '../useAnswerFlight'
@@ -52,36 +52,41 @@ interface PatternQuestion {
 
 const key = (plate: Plate): string => `${plate.colour}-${plate.shape}`
 
-/** Gives each letter of the pattern its own plate, in the way the level asks for. */
-function platesFor(by: Level['by'], count: number): Plate[] {
-  const colours = pickSome([...COLOURS], count)
-  const shapes = pickSome([...SHAPES], count)
-  // Colour patterns share one chunky shape and shape patterns share one colour, so only one thing changes.
-  const sameShape = pickSome<Shape>(['square', 'circle'], 1)[0]!
-  const sameColour = pickSome<Colour>(['blue', 'red', 'yellow'], 1)[0]!
-  return Array.from({ length: count }, (_, i) => ({
-    colour: by === 'shape' ? sameColour : colours[i]!,
-    shape: by === 'colour' ? sameShape : shapes[i]!
-  }))
-}
-
-/** The questions for one level. */
+/** Choose the answers together so even a colour-only or shape-only round has three distinct targets. */
 function patternQuestions(level: Level, count: number): PatternQuestion[] {
-  return Array.from({ length: count }, () => {
-    const pattern = pickSome(level.patterns, 1)[0]!
+  const colours = shuffled([...COLOURS])
+  const shapes = shuffled([...SHAPES])
+  const patterns = shuffled(level.patterns)
+  // The missing plate is always next, as the recording asks. Vary where the row stops
+  // within the repeating cycle, after enough examples for a child to see the rule.
+  const extensions = shuffled([0, 1, 2])
+  const questions = Array.from({ length: count }, (_, turn) => {
+    const pattern = patterns[turn % patterns.length]!
     const letters = [...new Set(pattern)]
-    // One extra plate beyond the pattern's own, kept for a tile that cannot be right.
-    const plates = platesFor(level.by, letters.length + 1)
-    const plateOf = (letter: string): Plate => plates[letters.indexOf(letter)]!
-    // Two whole turns of the pattern are always shown, then a few more, so the answer is not always the first plate.
-    const shown = pattern.length * 2 + Math.floor(Math.random() * pattern.length)
+    const shown = pattern.length * 2 + extensions[turn % extensions.length]!
     const at = (place: number): string => pattern[place % pattern.length]!
-    const row = Array.from({ length: shown }, (_, place) => plateOf(at(place)))
-    const answer = plateOf(at(shown))
-    const wrong = [...letters.map(plateOf), plates[letters.length]!].filter((plate) => key(plate) !== key(answer))
-    const tiles = shuffled([answer, ...wrong.slice(0, level.tiles - 1)])
+    const answerLetter = at(shown)
+    const colour = colours[turn % colours.length]!
+    const shape = shapes[turn % shapes.length]!
+    const answer = { colour, shape }
+    const otherColours = shuffled(COLOURS.filter((other) => other !== colour))
+    const otherShapes = shuffled(SHAPES.filter((other) => other !== shape))
+    const alternatives = otherColours.map((other, index) => ({
+      colour: level.by === 'shape' ? colour : other,
+      shape: level.by === 'colour' ? shape : otherShapes[index]!
+    }))
+    const plates = new Map([[answerLetter, answer]])
+    letters.filter((letter) => letter !== answerLetter).forEach((letter, index) => {
+      plates.set(letter, alternatives[index]!)
+    })
+    const row = Array.from({ length: shown }, (_, place) => plates.get(at(place))!)
+    // Always include a plate from the row as a distractor, even with just two tiles.
+    const wrong = alternatives.slice(0, letters.length - 1)
+    if (wrong.length < level.tiles - 1) wrong.push(alternatives[wrong.length]!)
+    const tiles = shuffled([answer, ...pickSome(wrong, level.tiles - 1)])
     return { row, tiles, right: tiles.indexOf(answer), ask: 'ask', yes: 'yes' }
   })
+  return varyPositions(questions, (q) => q.tiles)
 }
 
 /** A plate drawn as chunky rounded SVG, like the bony plates on the Ankylosaurus's back. */

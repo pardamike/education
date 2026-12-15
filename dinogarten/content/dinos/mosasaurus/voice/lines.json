@@ -239,42 +239,6 @@
     "speed": 0.95,
     "hash": "f1facedc1476"
   },
-  "say-chair": {
-    "text": "The chair.",
-    "voice": "am_michael",
-    "speed": 0.95,
-    "hash": "76f8342d06bd"
-  },
-  "say-cheese": {
-    "text": "The cheese.",
-    "voice": "am_michael",
-    "speed": 0.95,
-    "hash": "48bcf928e2e3"
-  },
-  "say-cherry": {
-    "text": "The cherry.",
-    "voice": "am_michael",
-    "speed": 0.95,
-    "hash": "5dae0362bb68"
-  },
-  "say-chick": {
-    "text": "The chick.",
-    "voice": "am_michael",
-    "speed": 0.95,
-    "hash": "ff68c8e8e900"
-  },
-  "say-whale": {
-    "text": "The whale.",
-    "voice": "am_michael",
-    "speed": 0.95,
-    "hash": "4815f8914c52"
-  },
-  "say-wheel": {
-    "text": "The wheel.",
-    "voice": "am_michael",
-    "speed": 0.95,
-    "hash": "f4868848117c"
-  },
   "say-dog": {
     "text": "The dog.",
     "voice": "am_michael",
@@ -292,6 +256,42 @@
     "voice": "am_michael",
     "speed": 0.95,
     "hash": "2cacf632f089"
+  },
+  "say-chair": {
+    "text": "The chair.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "76f8342d06bd"
+  },
+  "say-cheese": {
+    "text": "The cheese.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "48bcf928e2e3"
+  },
+  "say-whale": {
+    "text": "The whale.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "4815f8914c52"
+  },
+  "say-wheel": {
+    "text": "The wheel.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "f4868848117c"
+  },
+  "say-cherry": {
+    "text": "The cherry.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "5dae0362bb68"
+  },
+  "say-chick": {
+    "text": "The chick.",
+    "voice": "am_michael",
+    "speed": 0.95,
+    "hash": "ff68c8e8e900"
   },
   "say-box": {
     "text": "The box.",

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { pictureOf } from './pictures'
 import { shuffled } from './random'
 import { StarBurst } from './StarBurst'
@@ -16,6 +16,7 @@ export function Tiles<Choice extends string | number>({
   others,
   waiting = false,
   pictures = false,
+  renderChoice,
   onWrong,
   onRight
 }: {
@@ -25,6 +26,8 @@ export function Tiles<Choice extends string | number>({
   waiting?: boolean
   /** True when the choices are words, shown as their pictures. `data-choice` still holds the word. */
   pictures?: boolean
+  /** Custom tile contents, for example a nest with a given number of eggs. */
+  renderChoice?: (choice: Choice) => ReactNode
   /** A wrong tile was picked. `lastOne` is true when that leaves only the right tile. */
   onWrong: (lastOne: boolean) => void
   /** A right tile was picked. The lesson can animate from the tile's position. */
@@ -58,7 +61,7 @@ export function Tiles<Choice extends string | number>({
             disabled={waiting || tries.isOut(choice, isRight)}
             onClick={(event) => pick(choice, event.currentTarget)}
           >
-            {pictures ? <img className="tile-picture" src={pictureOf(String(choice))} alt="" draggable={false} /> : choice}
+            {renderChoice ? renderChoice(choice) : pictures ? <img className="tile-picture" src={pictureOf(String(choice))} alt="" draggable={false} /> : choice}
             {isRight && tries.found && <StarBurst kind="tile" />}
           </button>
         )

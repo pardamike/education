@@ -1,7 +1,7 @@
 import { say } from '../../voice'
 import { useAsk } from '../feedback'
 import { Keyboard, type KeyMark } from '../Keyboard'
-import { pickSome } from '../random'
+import { typingTargets } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { defineLesson, type QuestionProps } from '../types'
 import { useTries } from '../useTries'
@@ -37,7 +37,7 @@ interface KeyQuestion {
 
 /** The questions for one level. Each asks for a different key. */
 function keyQuestions(level: Level, count: number): KeyQuestion[] {
-  return pickSome([...new Set(level.keys.toUpperCase().split(''))], count).map((key) => ({
+  return typingTargets([...new Set(level.keys.toUpperCase().split(''))], count).map((key) => ({
     kind: 'key',
     key,
     ask: `ask-${key}`,

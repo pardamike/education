@@ -1,7 +1,7 @@
 import { say } from '../../voice'
 import { Keyboard } from '../Keyboard'
 import { pictureOf } from '../pictures'
-import { range, pickSome } from '../random'
+import { range, typingTargets } from '../random'
 import { SpeakerButton } from '../SpeakerButton'
 import { StarBurst } from '../StarBurst'
 import { defineLesson, type QuestionProps } from '../types'
@@ -41,7 +41,7 @@ interface TypeQuestion {
 function typeQuestions(level: Level, count: number): TypeQuestion[] {
   const picture = 'words' in level
   const texts = 'words' in level ? level.words : range(...level.numbers).map(String)
-  return pickSome(texts, count).map((text) => ({
+  return typingTargets(texts, count).map((text) => ({
     kind: 'type',
     text,
     picture,
