@@ -9,16 +9,16 @@ importers:
   .:
     dependencies:
       playwright-core:
-        specifier: ^1.55.0
-        version: 1.66.0
+        specifier: 1.55.1
+        version: 1.55.1
 
 packages:
 
-  playwright-core@1.66.0:
-    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
-    engines: {node: '>=20'}
+  playwright-core@1.55.1:
+    resolution: {integrity: sha512-Z6Mh9mkwX+zxSlHqdr5AOcJnfp+xUWLCt9uKV18fhzA8eyxUd8NUWzAjxUh55RZKSYwDGX0cfaySdhZJGMoJ+w==}
+    engines: {node: '>=18'}
     hasBin: true
 
 snapshots:
 
-  playwright-core@1.66.0: {}
+  playwright-core@1.55.1: {}

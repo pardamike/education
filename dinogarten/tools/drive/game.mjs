@@ -76,6 +76,8 @@ export async function launch({ dataDir, player, speed = 1, onError = () => {} })
       window.__played = [];
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
+        // Keep the playback events and timing without sending lessons to the tester's speakers.
+        this.muted = true;
         window.__played.push((this.currentSrc || this.src).split("/").pop().split("?")[0]);
         if (rate !== 1) this.playbackRate = rate;
         return play.apply(this, arguments);
