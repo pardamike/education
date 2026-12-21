@@ -1,5 +1,6 @@
 {
   "name": "Quetzalcoatlus",
+  "model": "pterosaur.glb",
   "sayIt": "KWET-zul-koh-AT-lus",
   "eats": "meat",
   "voice": {

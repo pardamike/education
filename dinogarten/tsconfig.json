@@ -17,5 +17,5 @@
       "@content/*": ["./content/*"]
     }
   },
-  "include": ["src", "content", "electron.vite.config.ts"]
+  "include": ["src", "web", "content"]
 }

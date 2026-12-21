@@ -2,8 +2,8 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, globSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
-import react from '@vitejs/plugin-react'
+import { createRequire } from 'node:module'
+import { dirname, join, resolve, sep } from 'node:path'
 import ffmpeg from 'ffmpeg-static'
 import { build } from 'vite'
 import { audioPacks } from './audio.mjs'
@@ -13,29 +13,31 @@ const file = name => join(outDir, name)
 const packs = await audioPacks()
 const voices = { opus: packs.opus.file, mp3: packs.mp3.file }
 await build({
-  root: resolve('src/renderer/web'),
+  root: resolve('web'),
   base: '/app/',
   configFile: false,
   logLevel: 'error',
-  plugins: [react()],
   define: { __VOICE_FILES__: JSON.stringify(voices) },
-  resolve: {
-    alias: { '@content': resolve('content') },
-    // Prefer voice.web.ts here. The Electron test driver still observes individual .ogg files.
-    extensions: ['.web.ts', '.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json']
-  },
+  resolve: { alias: { '@content': resolve('content') } },
   build: { target: ['es2022', 'safari16.4'], assetsInlineLimit: 0, outDir, emptyOutDir: true }
 })
 
 for (const { file: name, data } of Object.values(packs)) writeFileSync(file(name), data)
 for (const size of [192, 512]) {
   execFileSync(ffmpeg, [
-    '-loglevel', 'error', '-i', 'build/icon.png', '-vf', `scale=${size}:${size}:flags=lanczos`,
+    '-loglevel', 'error', '-i', 'web/icon.png', '-vf', `scale=${size}:${size}:flags=lanczos`,
     '-frames:v', '1', '-y', file(`dino-${size}.png`)
   ])
 }
 copyFileSync('CREDITS.md', file('credits.txt'))
-copyFileSync('../LICENSE', file('license.txt'))
+// Include the notices for the libraries bundled into the game, including React DOM's scheduler.
+const require = createRequire(import.meta.url)
+const notices = ['react', 'react-dom', 'scheduler', 'three'].map(name => {
+  const from = name === 'scheduler' ? createRequire(require.resolve('react-dom')) : require
+  const dir = name === 'three' ? resolve('node_modules/three') : dirname(from.resolve(name + '/package.json'))
+  return name + '\n' + readFileSync(join(dir, 'LICENSE'), 'utf8').trim()
+})
+writeFileSync(file('license.txt'), [readFileSync('../LICENSE', 'utf8').trim(), ...notices].join('\n\n') + '\n')
 
 // Build the worker last. Its URL stays put, its contents change with any asset,
 // and a partial deployment can't mix old and new files in the offline copy.

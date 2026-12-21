@@ -34,12 +34,11 @@ jobs:
       - name: Install pinned build and test dependencies
         run: |
           pnpm install --frozen-lockfile
-          pnpm --dir tools/drive install --frozen-lockfile
           google-chrome --version
       - name: Check types and all animals at every level
         run: |
           pnpm typecheck
-          pnpm --dir tools/drive run check:rounds
+          pnpm test:rounds
       - name: Build the website, PWA and both audio formats
         run: pnpm build
       - name: Check pages, links, metadata and phone layouts

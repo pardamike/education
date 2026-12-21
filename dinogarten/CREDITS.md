@@ -1,38 +1,33 @@
 # Credits
 
+The game uses React, React DOM, Scheduler, and Three.js. The [published license file](https://dinogarten.com/app/license.txt) includes their notices and the license for Dinogarten’s code.
+
 ## Dinosaur models
 
 The dinosaur models and their animations are by [Quaternius](https://quaternius.com), released into the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Thank you!
 
 | File | Model | Downloaded from |
 | --- | --- | --- |
-| `content/player/model.glb` | T-Rex | https://poly.pizza/m/UYtneO5FpF |
-| `content/dinos/triceratops/model.glb` | Triceratops | https://poly.pizza/m/IGvrUqGrRM |
-| `content/dinos/stegosaurus/model.glb` | Stegosaurus | https://poly.pizza/m/eFcNbOlpvl |
-| `content/dinos/apatosaurus/model.glb` | Apatosaurus | https://poly.pizza/m/fvo0x8Zk3z |
-| `content/dinos/parasaurolophus/model.glb` | Parasaurolophus | https://poly.pizza/m/KeeQrrouRK |
-| `content/dinos/velociraptor/model.glb` | Velociraptor | https://poly.pizza/m/cnlGH2UcDd |
-| `content/dinos/spinosaurus/model.glb` | T-Rex (the same file as the player; the game reshapes it) | https://poly.pizza/m/UYtneO5FpF |
-| `content/dinos/giganotosaurus/model.glb` | T-Rex (the same file again) | https://poly.pizza/m/UYtneO5FpF |
-| `content/dinos/allosaurus/model.glb` | T-Rex (the same file again) | https://poly.pizza/m/UYtneO5FpF |
-| `content/dinos/dilophosaurus/model.glb` | Velociraptor (the same file as the Velociraptor's) | https://poly.pizza/m/cnlGH2UcDd |
-| `content/dinos/brachiosaurus/model.glb` | Apatosaurus (the same file as the Apatosaurus's) | https://poly.pizza/m/fvo0x8Zk3z |
-| `content/dinos/ankylosaurus/model.glb` | Stegosaurus (the same file as the Stegosaurus's) | https://poly.pizza/m/eFcNbOlpvl |
-| `content/dinos/microraptor/model.glb` | Velociraptor (the same file as the Velociraptor's) | https://poly.pizza/m/cnlGH2UcDd |
+| `content/models/t-rex.glb` | T-Rex | https://poly.pizza/m/UYtneO5FpF |
+| `content/models/triceratops.glb` | Triceratops | https://poly.pizza/m/IGvrUqGrRM |
+| `content/models/stegosaurus.glb` | Stegosaurus | https://poly.pizza/m/eFcNbOlpvl |
+| `content/models/apatosaurus.glb` | Apatosaurus | https://poly.pizza/m/fvo0x8Zk3z |
+| `content/models/parasaurolophus.glb` | Parasaurolophus | https://poly.pizza/m/KeeQrrouRK |
+| `content/models/velociraptor.glb` | Velociraptor | https://poly.pizza/m/cnlGH2UcDd |
 
-The model files are used unchanged. Their colours, cartoon eyes, proportions, stance, rounded shapes, smooth shading and any extra horns, crests, sails and armour are applied by the game when it loads them.
+The model files are used unchanged. Their colors, cartoon eyes, proportions, stance, rounded shapes, smooth shading and any extra horns, crests, sails and armor are applied by the game when it loads them.
 
-That is the whole set. The animals still to come are built from these; the full planned cast is in [DINOSAURS.md](DINOSAURS.md).
+See [the animal guide](DINOSAURS.md) for all 16 prehistoric animals and their lessons.
 
 ## Flying reptiles
 
 The Pterodactyl and the Quetzalcoatlus are both made from [Low Spec Pterosaur](https://opengameart.org/content/low-spec-pterosaur) by pistachio on OpenGameArt, released into the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Thank you!
 
-That model ships as a Blender file. `content/dinos/pterodactyl/model.glb` and `content/dinos/quetzalcoatlus/model.glb` are the same conversion of it, made with Blender, keeping the model, its skeleton and its two flying animations and leaving out its texture. The game paints and reshapes it when it loads.
+That model ships as a Blender file. Both animals share `content/models/pterosaur.glb`, a conversion that keeps the model, its skeleton, and its two flying animations. The original texture was removed. The game paints and reshapes it when it loads.
 
 ## Voices
 
-The dinosaurs' voices are computer speech, made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, an open text-to-speech model released under the Apache 2.0 licence. Thank you! The tool that makes them is in `tools/voices`.
+The dinosaurs' voices are computer speech, made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, an open text-to-speech model released under the Apache 2.0 license. Thank you! The tool that makes them is in `tools/voices`.
 
 ## Letter sounds
 

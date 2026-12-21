@@ -1,5 +1,6 @@
 {
   "name": "Triceratops",
+  "model": "triceratops.glb",
   "sayIt": "try-SAIR-uh-tops",
   "eats": "plants",
   "lesson": {

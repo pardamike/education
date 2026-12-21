@@ -1,5 +1,6 @@
 {
   "name": "Apatosaurus",
+  "model": "apatosaurus.glb",
   "sayIt": "uh-PAT-uh-SORE-us",
   "eats": "plants",
   "lesson": {

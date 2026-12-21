@@ -1,5 +1,6 @@
 {
   "name": "Allosaurus",
+  "model": "t-rex.glb",
   "sayIt": "AL-uh-SORE-us",
   "eats": "meat",
   "lesson": {

@@ -1,5 +1,6 @@
 {
   "name": "Stegosaurus",
+  "model": "stegosaurus.glb",
   "sayIt": "STEG-uh-SORE-us",
   "eats": "plants",
   "lesson": {

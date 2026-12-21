@@ -1,5 +1,6 @@
 {
   "name": "Pterodactyl",
+  "model": "pterosaur.glb",
   "sayIt": "TAIR-uh-DAK-til",
   "eats": "fish",
   "lesson": {

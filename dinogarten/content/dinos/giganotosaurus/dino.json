@@ -1,5 +1,6 @@
 {
   "name": "Giganotosaurus",
+  "model": "t-rex.glb",
   "sayIt": "jy-GAN-toe-SORE-us",
   "eats": "meat",
   "lesson": {

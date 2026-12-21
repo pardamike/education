@@ -1,5 +1,6 @@
 {
   "name": "Parasaurolophus",
+  "model": "parasaurolophus.glb",
   "sayIt": "pair-uh-sore-OL-uh-fus",
   "eats": "plants",
   "lesson": {

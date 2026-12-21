@@ -1,5 +1,6 @@
 {
   "name": "Velociraptor",
+  "model": "velociraptor.glb",
   "sayIt": "veh-LOSS-ih-RAP-tor",
   "eats": "meat",
   "lesson": {

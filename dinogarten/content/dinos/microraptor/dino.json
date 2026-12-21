@@ -1,5 +1,6 @@
 {
   "name": "Microraptor",
+  "model": "velociraptor.glb",
   "sayIt": "MY-kroh-RAP-tor",
   "eats": "meat",
   "voice": {

@@ -1,13 +1,17 @@
 # Education
 
-Free, open-source learning games for kids.
+Free, open-source games for kids. Play in a browser or install a game for offline use. No ads, tracking, or sign-up.
 
-## Dinogarten
+| Game | Best for | What kids practice | Get started |
+| --- | --- | --- | --- |
+| [Dinogarten](https://dinogarten.com/) | Kindergarten · Ages 5–6 | Letter sounds, spelling, counting, early math, and patterns | [Play now](https://dinogarten.com/app/) · [Install](https://dinogarten.com/#offline) |
 
-Explore a 3D dinosaur world as a little T. rex. Sixteen prehistoric animals lead kindergarteners through letters, sounds, counting, patterns, and more in US English. Play in a browser on a touch screen or with a mouse and keyboard. [Visit Dinogarten](https://dinogarten.com/) · [Play the game](https://dinogarten.com/app/)
+## Play offline
 
-To play offline, open the game online and wait for **Ready offline** on the player screen. If you want a Home Screen icon, install the game first, then open it from that icon while online and wait for **Ready offline** before creating a player. A browser tab and an installed app can keep separate saves.
+1. Open [Dinogarten](https://dinogarten.com/) while online and choose **Install**. Follow the prompt or the instructions for your device.
+2. Open the game from its new icon and wait for **Ready offline** on the player screen.
+3. Choose a nickname and an egg color. Use the same icon each time so your child can pick up where they left off.
 
-Each player picks a nickname and an egg. Progress stays on that device in that browser or installed app. Clearing site data can erase players and the offline copy. There are no accounts, ads, or telemetry. The web host receives ordinary HTTP requests for the game files.
+Prefer to play in a tab? [Open the game](https://dinogarten.com/app/), bookmark it, and wait for **Ready offline**. A browser tab and an installed app can keep separate saves.
 
-The [game guide](dinogarten/README.md) covers controls, development, and testing. See the [deployment guide](DEPLOYMENT.md) for Cloudflare Pages. The [MIT license](LICENSE) covers the code. [Credits](dinogarten/CREDITS.md) list the art and audio sources.
+[How to play](dinogarten/README.md) · [Learning guide](https://dinogarten.com/guide/) · [Privacy](https://dinogarten.com/privacy/) · [Credits](dinogarten/CREDITS.md) · [MIT license](LICENSE)

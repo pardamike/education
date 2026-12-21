@@ -1,18 +1,18 @@
+# Local tools and build output
 node_modules/
 out/
 dist/
 .DS_Store
-
-# Throwaway listening-test clips for single letter sounds: never committed
-dinogarten/tools/voices/samples/
-
-# Legacy local installer outputs
-dinogarten/release/
-
-# Throwaway save folders and screenshots from the test driver
-dinogarten/tools/drive/.data/
-dinogarten/tools/drive/.shots/
-
-# Local Cloudflare development state
+.claude/
 .wrangler/
+.env
+.env.*
+!.env.example
 .dev.vars*
+
+# Generated listening tests and local player data
+dinogarten/tools/voices/samples/
+Dinogarten-voices.html
+.data/
+.shots/
+dinogarten/release/

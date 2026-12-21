@@ -1,5 +1,6 @@
 {
   "name": "Ankylosaurus",
+  "model": "stegosaurus.glb",
   "sayIt": "Ankelo-saw-rus",
   "eats": "plants",
   "lesson": {

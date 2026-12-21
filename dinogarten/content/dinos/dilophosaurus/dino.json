@@ -1,5 +1,6 @@
 {
   "name": "Dilophosaurus",
+  "model": "velociraptor.glb",
   "sayIt": "dy-loaf-uh-SORE-us",
   "eats": "meat",
   "voice": {

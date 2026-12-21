@@ -1,5 +1,6 @@
 {
   "name": "Spinosaurus",
+  "model": "t-rex.glb",
   "sayIt": "SPY-nuh-SORE-us",
   "eats": "fish",
   "lesson": {
