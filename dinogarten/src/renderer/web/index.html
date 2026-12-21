@@ -15,7 +15,22 @@
       <p class="opening">Opening Dinogarten…<br />If loading stops, reconnect and <a href="/app/">try again</a>.</p>
       <noscript>Turn on JavaScript to play Dinogarten.</noscript>
     </div>
-    <div id="offline" role="status">Saving for offline play…</div>
+    <div id="game-corner">
+      <div id="offline" role="status">Saving for offline play…</div>
+      <button id="fullscreen" type="button" aria-label="Enter fullscreen" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="expand" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+          <path class="shrink" d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" />
+        </svg>
+      </button>
+    </div>
+    <dialog id="fullscreen-help" aria-labelledby="fullscreen-title">
+      <form method="dialog">
+        <h2 id="fullscreen-title">Fullscreen is unavailable</h2>
+        <p id="fullscreen-tip"></p>
+        <button>Got it</button>
+      </form>
+    </dialog>
     <button id="guide" type="button">How to play offline</button>
     <dialog id="help" aria-labelledby="help-title">
       <form method="dialog">

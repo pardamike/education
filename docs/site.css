@@ -18,7 +18,7 @@ img{height:auto;max-width:100%}
 .wrap{width:min(87%,1220px);margin-inline:auto}
 .skip{position:absolute;left:1rem;top:-100px;z-index:5;background:white;padding:.75em}
 .skip:focus{top:1rem}
-.bar,.brand,.top nav,.play,.actions,.offline-link,.promises,.promises li,.promises a,.bottom,.bottom nav,.finish,figcaption,summary{display:flex;align-items:center}
+.bar,.brand,.top nav,.play,.actions,.promises,.promises li,.promises a,.bottom,.bottom nav,.finish,figcaption,summary{display:flex;align-items:center}
 .top{position:relative;z-index:3}
 .bar,.bottom,.finish{justify-content:space-between}
 .bar{min-height:86px;gap:1.8rem}
@@ -54,8 +54,28 @@ h1{font-size:clamp(66px,6.55vw,105px);line-height:.98;font-weight:650}
 h1 span{display:inline-block;color:var(--leaf);position:relative}
 .pitch p{margin:22px 0 28px;font-size:clamp(19px,1.58vw,25px);line-height:1.4;max-width:21em;font-weight:750;color:#244b3e;text-wrap:pretty}
 .actions{gap:clamp(18px,2vw,35px)}
-.offline-link{color:#144b39;gap:8px;font-weight:900;white-space:nowrap}
-.offline-link svg{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.install-action{
+  display:inline-flex;justify-content:center;align-items:center;min-height:46px;white-space:nowrap;
+  border:2px solid #196547;border-radius:100px;background:var(--paper);
+  padding:12px 21px;gap:8px;box-shadow:0 3px #196547;
+  font:600 21px/1.1 var(--display);color:#145b42;transition:transform .16s;
+}
+.install-action:hover{transform:translateY(-2px);background:white}
+.install-action:active{transform:translateY(2px)}
+.install .install-action{margin:18px 0 2px;color:white;background:#147c52;box-shadow:0 3px #095236}
+#install-dialog{
+  width:min(92%,515px);border:0;border-radius:24px;background:var(--paper);color:var(--ink);
+  box-shadow:0 14px 60px #083c3144;padding:clamp(20px,5vw,34px);
+  max-height:88dvh;overscroll-behavior:contain;
+}
+#install-dialog::backdrop{background:#092f32a8}
+#install-dialog form{float:right;margin:-6px -7px 0 5px}
+#install-dialog form button{border-radius:50%;width:44px;height:44px;font:650 30px/1 var(--display);background:#e1f1d8}
+#install-dialog h2{font-size:clamp(26px,5vw,34px);margin-bottom:20px}
+#install-steps{font-size:17px}
+#install-dialog .play{margin-top:20px;color:white}
+body:has(#install-dialog[open]){overflow:hidden}
+.install-action svg{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .promises{justify-content:space-between;padding:1.35em 2.5% 1.85em;list-style:none;gap:1em;font-size:clamp(17px,1.55vw,24px);border-bottom:2px dashed var(--rule)}
 .promises li,.promises a{gap:.48em;color:var(--ink);text-decoration:none}
 .promises svg{width:1.85em;fill:none;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
@@ -127,7 +147,7 @@ footer{background:#123f38;color:var(--paper)}
   .hero:before{background:radial-gradient(ellipse 37% 58% at 19% 57%,#fff7dffa 10%,#fff7dfdc 62%,transparent 92%)}
   .hero .valley{object-position:43% 50%}
   .actions{gap:18px}
-  .promises{width:91%;padding-inline:1%}
+  .promises{width:91%;padding-inline:1%;font-size:clamp(15px,1.65vw,18px);gap:12px}
   .bar{gap:15px}
   .top nav{font-size:16px;gap:21px}
   .tour{gap:3%}
@@ -144,12 +164,11 @@ footer{background:#123f38;color:var(--paper)}
   .pitch{width:47%;padding-block:36px 66px}
   h1{font-size:7.3vw}
   .pitch p{font-size:18px;margin:19px 0}
-  .actions{gap:15px}
-  .offline-link{background:#fffae9d9;padding:8px;border-radius:15px}
+  .actions{gap:14px}
   .big{font-size:21px;padding:.78em 1em}
-  .offline-link{font-size:16px;gap:5px}
-  .offline-link svg{width:18px}
-  .promises{font-size:16px;gap:12px}
+  .actions .install-action{padding:10px 14px;gap:5px;font-size:18px}
+  .install-action svg{width:18px}
+  .promises{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-evenly;gap:18px 15px;font-size:18px}
   .promises svg{width:1.65em}
   .tour{display:flex;flex-direction:column-reverse;align-items:stretch;margin-block:30px;gap:24px}
   .lessons{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -183,9 +202,8 @@ footer{background:#123f38;color:var(--paper)}
   .pitch{padding:34px 20px 0;text-align:center;margin:auto;width:100%;max-width:505px}
   h1{font-size:clamp(54px,13.8vw,74px)}
   .pitch p{margin:16px auto 20px;text-wrap:balance;font-size:clamp(17px,4.4vw,20px)}
-  .actions{justify-content:center;gap:21px}
-  .offline-link{background:none;padding:0}
-  .promises{flex-wrap:wrap;justify-content:center;gap:16px 24px;font-size:16px;padding:1.2em 0 1.8em}
+  .actions{justify-content:center}
+  .promises{padding:1.2em 0 1.8em}
   .promises svg{width:1.6em}
   .promises li,.promises a{gap:6px}
   .section{padding-block:48px}
@@ -212,14 +230,16 @@ footer{background:#123f38;color:var(--paper)}
   .menu{width:36px}
   .lessons button{padding-inline:6px}
   .tour{gap:16px}
-  .promises{gap:13px 21px}
+  .promises{width:95%;font-size:clamp(14px,3.8vw,17px);gap:14px 8px}
+  .promises li,.promises a{gap:4px}
   .pack{max-width:160px}
 }
 @media(max-width:380px){
   .pitch{padding-inline:10px}
-  .actions{gap:13px}
+  .actions{gap:11px}
+  .actions .install-action{padding:9px 10px;font-size:17px}
   .big{font-size:20px;padding-inline:14px}
   .small i{display:none}
-  .promises{font-size:15px;gap:10px 14px}
+  .promises{grid-template-columns:repeat(2,auto);font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

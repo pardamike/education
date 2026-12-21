@@ -1,4 +1,5 @@
 import './saves'
+import './fullscreen'
 import '../src/main'
 import './web.css'
 

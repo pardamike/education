@@ -18,6 +18,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="manifest" href="/app/app.webmanifest">
+  <link rel="apple-touch-icon" href="/app/dino-192.png">
   <link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
   <script type="application/ld+json">
@@ -74,7 +76,7 @@
         <p>A free 3D adventure for kindergarteners. Play as a little T. rex and practice letters, counting, patterns and more.</p>
         <div class="actions">
           <a class="play big" href="/app/"><i aria-hidden="true"></i>Play for free</a>
-          <a class="offline-link" href="#offline"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Play offline</a>
+          <button class="install-action" type="button" data-install><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Install</button>
         </div>
       </div>
     </div>
@@ -84,6 +86,7 @@
     <li><svg viewBox="0 0 50 50" aria-hidden="true"><g fill="#ffca40" stroke="#bb7314"><path d="M25 5Q27 5 29 10l4 8 10 1q6 1 2 6l-8 7 2 10q1 5-4 3l-10-5-10 5q-5 2-4-3l2-10-8-7q-4-5 2-6l10-1 4-8q2-5 4-5Z"/><path stroke="#fff4bd" d="m13 23 8-1 4-9"/></g></svg>100% free</li>
     <li><svg viewBox="0 0 50 50" aria-hidden="true"><g stroke="#ad3e37" fill="#ff8374"><circle cx="25" cy="25" r="20"/><circle cx="25" cy="25" r="14" fill="#fffaf0"/><path d="M9 13 13 9 41 37 37 41Z"/></g></svg>No ads</li>
     <li><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M24 4Q14 10 6 10c0 19 3 28 19 36 16-8 19-17 19-36-8 0-16-5-20-6Z" fill="#67ca8b" stroke="#207856"/><path d="m15 24 7 7 13-14" stroke="#fff" stroke-width="5"/></svg>No sign-up</li>
+    <li><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M14 23v-8a11 11 0 0 1 22 0v8" stroke="#29645e" stroke-width="5"/><rect x="8" y="19" width="34" height="26" rx="7" stroke="#23726b" fill="#64d5cc"/><circle cx="25" cy="30" r="4" fill="#144e4a"/><path d="M25 31v6" stroke="#144e4a" stroke-width="4"/></svg>No tracking</li>
     <li><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M4 16q21-17 42 0M11 24q14-12 28 0M18 32q7-6 14 0" stroke="#328dca" stroke-width="5.5"/><circle cx="25" cy="40" r="3.5" fill="#328dca"/><path d="m7 5 36 39" stroke="#fffcf2" stroke-width="10"/><path d="m7 5 36 39" stroke="#22517a" stroke-width="4"/></svg>Works offline</li>
     <li><a href="https://github.com/pardamike/education"><svg viewBox="0 0 50 50" aria-hidden="true"><g stroke="#7148ac"><rect x="3" y="7" width="44" height="36" rx="8" fill="#c6a3fd"/><path d="m16 20-6 5 6 5m18-10 6 5-6 5m-6-13-6 16" stroke-width="3.5"/></g></svg>Open source</a></li>
   </ul>
@@ -126,6 +129,7 @@
       <div>
         <h2>Take the game offline</h2>
         <p>Play right in your browser, or add Dinogarten to your device for easy access. Set it up once while you’re online.</p>
+        <button class="install-action" type="button" data-install><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Install Dinogarten</button>
         <div class="instructions">
           <details name="device" id="apple">
             <summary>iPhone &amp; iPad</summary>
@@ -165,11 +169,11 @@
     <h2>For parents &amp; teachers</h2>
     <details open>
       <summary>Where does my child’s information go?</summary>
-      <p>Your child’s nickname, egg color and progress stay in this browser or installed app on this device. The game never uploads them. There’s no account, advertising or gameplay tracking. Cloudflare serves the files and handles normal web requests when you load the game or check for updates. <a href="/privacy/">Read about privacy</a>.</p>
+      <p>Your child’s nickname, egg color and progress stay in this browser or installed app on this device. The game never uploads them. There’s no account, advertising or gameplay tracking. Cloudflare handles normal web requests when you open the game or check for updates. <a href="/privacy/">Read about privacy</a>.</p>
     </details>
     <details>
       <summary>How do we get started?</summary>
-      <p>Choose a nickname and egg color, then press Play. Turn the sound on to hear instructions in US English. Tap the ground to move, or choose a dinosaur portrait to walk straight to a lesson. On a phone, tap <strong>Dinos</strong> to see everyone. The speaker button repeats a question.</p>
+      <p>Choose a nickname and egg color, then press Play. Turn the sound on to hear instructions in US English. Tap the ground to move, or choose a dinosaur portrait to walk straight to a lesson. On a phone, tap <strong>Dinos</strong> to see everyone. The speaker button repeats a question. Tap the square in the bottom-right corner for fullscreen or tips for your device.</p>
     </details>
     <details>
       <summary>Who is Dinogarten for?</summary>
@@ -186,10 +190,16 @@
     </details>
     <details>
       <summary>Is the whole game really free?</summary>
-      <p>Yes. All five levels are free, with no ads, purchases or subscriptions. Dinogarten is <a href="https://github.com/pardamike/education">open source</a>. Share the link with families or use it in your classroom.</p>
+      <p>Yes. All five levels are free, with no ads, purchases or subscriptions. Dinogarten is <a href="https://github.com/pardamike/education">open source</a>. A big thank-you to <a href="https://pages.cloudflare.com/">Cloudflare Pages</a> for hosting the game for free. That helps us keep it free for families and classrooms.</p>
     </details>
   </section>
 </main>
+<dialog id="install-dialog" aria-labelledby="install-title">
+  <form method="dialog"><button aria-label="Close install instructions" autofocus>×</button></form>
+  <h2 id="install-title">Install Dinogarten</h2>
+  <div id="install-steps"></div>
+  <a class="play small" href="/app/">Open the game</a>
+</dialog>
 <footer>
   <div class="wrap">
     <div class="finish"><h2>Ready to meet the herd?</h2><a class="play big" href="/app/"><i aria-hidden="true"></i>Play for free</a></div>

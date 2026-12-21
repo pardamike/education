@@ -57,6 +57,9 @@ try {
     if (url.hash) assert.ok(ids.get(url.pathname)?.includes(url.hash.slice(1)), ref)
   }
   await page.goto(site.origin)
+  assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'), '/app/app.webmanifest')
+  assert.match(await page.locator('.promises').innerText(), /No tracking/)
+  assert.match(await page.locator('#parents').textContent(), /Cloudflare Pages.*hosting the game for free/)
   const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
   assert.equal(schema['@graph'].find(item => item['@type'] === 'WebSite').url, publicOrigin + '/')
   for (const button of await page.locator('[data-shot]').all()) {
@@ -75,8 +78,37 @@ try {
     assert.ok(await item.locator('a[href="/app/"]').isVisible())
     assert.match(await item.innerText(), /Ready offline/)
   }
+  // Exercise both install buttons without installing an app on the test machine.
+  const install = page.locator('[data-install]')
+  const dialog = page.locator('#install-dialog')
+  assert.equal(await install.count(), 2)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'install', { configurable: true, value: undefined })
+    const event = new Event('beforeinstallprompt', { cancelable: true })
+    window.promptCalls = 0
+    event.prompt = async () => { window.promptCalls++ }
+    event.userChoice = Promise.resolve({ outcome: 'dismissed' })
+    window.dispatchEvent(event)
+  })
+  await install.first().click()
+  assert.equal(await page.evaluate(() => window.promptCalls), 1)
+  assert.equal(await dialog.isVisible(), false)
+  await install.last().click()
+  await dialog.waitFor()
+  assert.match(await dialog.innerText(), /Computer or Chromebook/)
+  assert.match(await dialog.innerText(), /Ready offline/)
+  assert.equal(await dialog.locator('.play').getAttribute('href'), '/app/')
+  await dialog.locator('button').click()
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'install', { value: async () => ({}) })
+  })
+  await install.last().click()
+  await dialog.waitFor()
+  assert.match(await dialog.innerText(), /new icon/)
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
   assert.deepEqual([...problems], [])
-  console.log('PASS public pages, screenshots, search metadata, internal links and device instructions')
+  console.log('PASS public pages, screenshots, search metadata, internal links, install buttons and device instructions')
 } finally {
   await browser.close()
   await site.stop()

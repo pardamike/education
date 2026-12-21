@@ -22,8 +22,6 @@ button { touch-action: manipulation }
 #guide,
 #offline,
 #warn {
-  position: fixed;
-  z-index: 5;
   padding: 0.54em 1em;
   border-radius: 2em;
   box-shadow: 0 3px 10px #183f3628;
@@ -34,11 +32,46 @@ button { touch-action: manipulation }
 }
 
 #guide,
-#offline {
-  display: none;
+#game-corner,
+#warn {
+  position: fixed;
+  z-index: 5;
+}
+
+#guide,
+#game-corner {
   bottom: max(12px, env(safe-area-inset-bottom));
 }
 
+#game-corner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  right: max(12px, env(safe-area-inset-right));
+  pointer-events: none;
+}
+
+#fullscreen {
+  width: clamp(44px, 5.75dvh, 54px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid white;
+  border-radius: 12px;
+  background: #fff8e4;
+  color: #185b43;
+  box-shadow: 0 3px 0 #21395748, 0 5px 14px #123b4030;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#fullscreen svg { display: block; margin: auto }
+#fullscreen:hover { background: #ffedab }
+#fullscreen:active { background: #ffdc75 }
+#fullscreen:focus-visible { outline: 3px solid #237d60; outline-offset: 2px }
+#fullscreen[aria-pressed="true"] .expand,
+#fullscreen[aria-pressed="false"] .shrink { display: none }
+
+#guide, #offline { display: none }
 #guide {
   left: max(12px, env(safe-area-inset-left));
   border: none;
@@ -46,7 +79,6 @@ button { touch-action: manipulation }
   pointer-events: auto;
 }
 
-#offline { right: max(12px, env(safe-area-inset-right)) }
 #offline[data-ready] { color: #fffceb; background: #185b43e8 }
 body:has(.picker) :is(#guide, #offline) { display: block }
 
@@ -59,7 +91,7 @@ body:has(.picker) :is(#guide, #offline) { display: block }
   text-align: center;
 }
 
-#help {
+dialog {
   padding: 1.6em;
   max-width: min(75vw, 420px);
   border: none;
@@ -69,10 +101,10 @@ body:has(.picker) :is(#guide, #offline) { display: block }
   font: 600 16px/1.45 var(--font);
 }
 
-#help h2 { margin: 0 }
-#help::backdrop { background: #183f3680 }
+dialog h2 { margin: 0 }
+dialog::backdrop { background: #183f3680 }
 
-#help button,
+dialog button,
 .load-failure button {
   border: none;
   border-radius: 18px;
@@ -86,6 +118,8 @@ body:has(.picker) :is(#guide, #offline) { display: block }
 #rotate { display: none }
 
 @media (orientation: portrait) {
+  #game-corner { z-index: 13 }
+  body:has(.picker) #offline { display: none }
   #rotate {
     display: flex;
     position: fixed;
@@ -226,7 +260,8 @@ body:has(.picker) :is(#guide, #offline) { display: block }
 }
 
 @media (max-height: 330px) and (orientation: landscape) {
-  #offline, #guide { bottom: max(5px, env(safe-area-inset-bottom)); font-size: 11px }
+  #game-corner, #guide { bottom: max(6px, env(safe-area-inset-bottom)) }
+  #offline, #guide { font-size: 11px }
   .picker-brand { --picker-unit: 0.78dvh }
   .picker:has(.new-player) .picker-brand { display: none }
   .keyboard-choices .keyboard { --key: min(11.2dvh, 6.6vw) }
@@ -239,4 +274,19 @@ body:has(.picker) :is(#guide, #offline) { display: block }
 @media (max-height: 535px) and (max-aspect-ratio: 9/5) {
   .keyboard-choices.find-key .keyboard { --key: min(11.2dvh, 5.8vw, 48px) }
   .keyboard-choices:has(> .type-card) .keyboard { --key: min(11.2dvh, 5.2vw, 48px) }
+}
+
+/* Leave a gap under the open menu for the fullscreen button. The last key
+   row is shorter, so the button can sit beside it on the narrowest phones. */
+@media (max-height: 420px) and (orientation: landscape) {
+  .scoreboard { gap: 6px }
+  .scoreboard[data-open=true] .score-chips { padding: 8px; gap: 6px }
+  .scoreboard[data-open=true] .score-chip {
+    --chip-size: clamp(34px, calc(25dvh - 39px - env(safe-area-inset-bottom) / 4), 54px);
+    width: var(--chip-size);
+    height: var(--chip-size);
+  }
+  .meeting:has(.keyboard) {
+    padding-bottom: max(3.3dvh, env(safe-area-inset-bottom), calc(64px - 5vw + env(safe-area-inset-bottom)));
+  }
 }

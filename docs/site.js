@@ -37,3 +37,60 @@ const platform = apple ? 'apple' : /Android/.test(navigator.userAgent) ? 'androi
 const section = document.querySelector('.instructions')
 const target = [...section.children].find(el => el.id === location.hash.slice(1)) ?? document.getElementById(platform)
 target.open = true
+
+// The landing page and the game point to the same manifest and /app/ start URL.
+// Keep the browser prompt for a tap. Safari and some managed devices require manual steps.
+const installDialog = document.querySelector('#install-dialog')
+const installTitle = document.querySelector('#install-title')
+const installSteps = document.querySelector('#install-steps')
+let promptEvent
+let installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault()
+  promptEvent = event
+})
+window.addEventListener('appinstalled', () => {
+  installed = true
+  promptEvent = undefined
+})
+
+function explainInstall() {
+  const device = document.getElementById(platform)
+  installTitle.textContent = 'Install on ' + device.querySelector('summary').textContent
+  installSteps.replaceChildren(device.querySelector('ol').cloneNode(true))
+  installDialog.showModal()
+}
+
+function afterInstall() {
+  installTitle.textContent = 'Ready to play?'
+  installSteps.textContent = 'Open Dinogarten from its new icon while online. Wait for “Ready offline” before you disconnect or create a player.'
+  installDialog.showModal()
+}
+
+async function installGame() {
+  if (installed) return afterInstall()
+  try {
+    if (promptEvent) {
+      // A browser-provided install prompt is single-use, even when dismissed.
+      const event = promptEvent
+      promptEvent = undefined
+      await event.prompt()
+      if ((await event.userChoice).outcome === 'accepted') afterInstall()
+      return
+    }
+    if (typeof navigator.install === 'function') {
+      await navigator.install()
+      afterInstall()
+      return
+    }
+  } catch (error) {
+    // Respect a dismissal. If the browser doesn't support this install, show its steps.
+    if (error.name === 'AbortError') return
+  }
+  explainInstall()
+}
+
+for (const button of document.querySelectorAll('[data-install]')) {
+  button.addEventListener('click', installGame)
+}

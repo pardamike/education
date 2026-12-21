@@ -79,6 +79,14 @@ async function openGame(offline) {
     return socket.close()
   })
   await context.addInitScript(installSilentAudioProbe)
+  if (offline) {
+    // Exercise the fallback on the cold launch as if the browser disallowed fullscreen.
+    await context.addInitScript(() => {
+      for (const key of ['fullscreenEnabled', 'webkitFullscreenEnabled']) {
+        Object.defineProperty(document, key, { value: false })
+      }
+    })
+  }
   const page = context.pages()[0]
   page.on('pageerror', error => problems.add(error.message))
   const response = await page.goto(appURL, { waitUntil: 'domcontentloaded' })
@@ -102,6 +110,37 @@ async function checkManifest(page) {
   await cdp.detach()
 }
 
+async function checkFullscreenPlacement(page) {
+  const conflicts = await page.locator('#fullscreen').evaluate(toggle => {
+    const rect = toggle.getBoundingClientRect()
+    const hits = []
+    if (rect.width === 0 || rect.height === 0 || rect.left < 0 || rect.top < 0 ||
+        rect.right > innerWidth || rect.bottom > innerHeight) hits.push('viewport')
+    if (!toggle.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
+      hits.push('touch target')
+    }
+    for (const control of document.querySelectorAll('button, input, #offline')) {
+      if (control === toggle || !control.checkVisibility()) continue
+      const other = control.getBoundingClientRect()
+      if (rect.left < other.right && rect.right > other.left && rect.top < other.bottom && rect.bottom > other.top) {
+        hits.push(control.id || control.getAttribute('aria-label') || control.className)
+      }
+    }
+    return hits
+  })
+  assert.deepEqual(conflicts, [], 'Fullscreen control must be reachable and clear of other controls')
+}
+
+async function checkFullscreenToggle(page) {
+  await checkFullscreenPlacement(page)
+  await page.getByRole('button', { name: 'Enter fullscreen', exact: true }).tap()
+  await page.waitForFunction(() => document.fullscreenElement === document.documentElement)
+  const exit = page.getByRole('button', { name: 'Exit fullscreen', exact: true, pressed: true })
+  await exit.tap()
+  await page.waitForFunction(() => document.fullscreenElement === null)
+  await page.getByRole('button', { name: 'Enter fullscreen', exact: true, pressed: false }).waitFor()
+}
+
 // Check the whole control grid before Playwright has a chance to scroll a button into view.
 async function checkFits(page, selector, count) {
   await page.waitForFunction(({ selector, count }) => {
@@ -118,7 +157,10 @@ async function visitDinosaur(page) {
   await page.locator('.choose-dino').tap()
   const dinosaur = page.locator('.score-chip[data-animal="quetzalcoatlus"]')
   assert.equal(await page.locator('.choose-dino').getAttribute('aria-expanded'), 'true')
+  await page.setViewportSize({ width: 568, height: 320 })
   await checkFits(page, '.score-chip', 16)
+  await checkFullscreenPlacement(page)
+  await page.setViewportSize({ width: 844, height: 390 })
   await dinosaur.tap()
   await page.locator('.choose-dino[aria-expanded="false"]').waitFor({ state: 'attached' })
 }
@@ -147,6 +189,7 @@ async function play() {
   await online.locator('#rotate').waitFor()
   await online.setViewportSize({ width: 844, height: 390 })
   await online.locator('#rotate').waitFor({ state: 'hidden' })
+  await checkFullscreenToggle(online)
   await online.getByRole('textbox', { name: 'Name' }).fill('Pip')
   await online.locator('.new-player .go').tap()
   const start = await online.evaluate(() => window.dinogarten.state())
@@ -168,27 +211,35 @@ async function play() {
   const packs = site.requests.filter(({ path }) => path.endsWith('.bin'))
   assert.equal(packs.length, 1, `Expected one audio pack download, got ${JSON.stringify(packs)}`)
   assert.match(packs[0].path, /\/voices-opus-[^/]+\.bin$/)
-  console.log('Online installation, touch selection, lesson audio and first turn passed.')
+  console.log('Online installation, fullscreen entry and exit, touch selection, lesson audio and first turn passed.')
 
   await context.close()
   context = undefined
   await site.stop()
   console.log('Server stopped. Opening the saved profile in a new Chrome process.')
   const offline = await openGame(true)
+  await offline.getByRole('button', { name: 'Fullscreen options' }).tap()
+  const help = offline.locator('#fullscreen-help')
+  await help.waitFor()
+  assert.ok(await offline.locator('#fullscreen-tip').innerText(), 'Fullscreen help explains how to continue')
+  await help.getByRole('button').tap()
+  await help.waitFor({ state: 'hidden' })
   await offline.locator('button[data-player="Pip"]').tap()
   await offline.locator('.score-chip').first().waitFor({ state: 'attached' })
   assert.equal(await offline.evaluate(() => window.dinogarten.progress().turns.quetzalcoatlus), 1)
   // Skip only the return walk. The player still hears and answers the real lesson.
   assert.ok(await offline.evaluate(() => window.dinogarten.meet('quetzalcoatlus')))
   await offline.locator('.choices[data-type="I"]').waitFor()
+  await offline.setViewportSize({ width: 480, height: 320 })
   await checkFits(offline, '.keyboard [data-key]', 36)
+  await checkFullscreenPlacement(offline)
   await tapPulsingKey(offline, 'I')
   await offline.locator('.choices[data-type="PIP"]').waitFor()
   await offline.keyboard.type('pip')
   await offline.waitForFunction(() => window.dinogarten.progress().turns.quetzalcoatlus === 3)
   await offline.waitForFunction(() => window.testAudio.endedWithSignal > 0)
   assert.equal(await offline.locator('#warn').textContent(), '')
-  console.log('Cold offline launch, saved turn, touch and physical keys, and offline decoded audio passed.')
+  console.log('Cold offline launch, fullscreen fallback, saved turn, touch and physical keys, and offline decoded audio passed.')
 }
 
 try {
