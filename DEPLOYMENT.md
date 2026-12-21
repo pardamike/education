@@ -13,13 +13,13 @@ pnpm deploy:check
 
 The check reads GitHub and Cloudflare without uploading. It looks for the latest [Website and offline game run](https://github.com/pardamike/education/actions/workflows/site.yml) for the current **remote main** commit, downloads its artifact and checks the site and app files. It ignores the contents of a developer’s local build folder. If the run is still in progress, wait for it to finish. Artifacts are kept for 14 days. Run the workflow again on main to refresh one.
 
-To publish a **public test URL** under pages.dev, run the following.
+To preview the tested release **on this computer only**, run the following.
 
 ```sh
 pnpm deploy:preview
 ```
 
-Use the URL printed by Wrangler. Test the homepage, device instructions, and the game in landscape on a phone, tablet, and computer. Once you see **Ready offline** inside the game, turn off the network, completely close it, reopen using the same icon or bookmark, then resume a lesson and check the sound. On Apple devices, open the installed app online before starting a player. Preview saves are separate from the live site.
+Open http://127.0.0.1:8794/ on the same computer. This command downloads the tested GitHub artifact and serves it on the loopback interface. It never publishes a Pages preview. Press Control-C to stop. Check the homepage, device instructions and game in desktop and landscape phone layouts. Once you see **Ready offline** inside the game, turn off the network, completely close it, reopen using the same icon or bookmark, then resume a lesson and check the sound. On Apple devices, open the installed app online before starting a player. Preview saves are separate from the live site.
 
 For **production**, check that the commit printed by the check is the one you intend to release. If main has changed since the preview, the command will select the new main build. To publish, run the following.
 
@@ -27,13 +27,13 @@ For **production**, check that the commit printed by the check is the one you in
 pnpm deploy:production
 ```
 
-This uploads the tested artifact to the Pages production branch, `main`. No separate assets, app store packages, database, Pages Functions, or signing keys are required. The initial deployment is reachable on the project’s pages.dev address.
+This uploads the tested artifact to the Pages production branch, `main`. No separate assets, app store packages, database, Pages Functions, or signing keys are required. Share https://dinogarten.com/ and https://dinogarten.com/app/ with families. Use the live address to verify installation on real phones and tablets.
 
 ## First launch and DNS
 
 1. Confirm that the dinogarten.com zone is active in the Cloudflare account that owns the **dinogarten** Pages project. Preserve existing email and verification records.
 2. Under **Workers & Pages → dinogarten → Custom domains**, add **dinogarten.com**. Allow Pages to configure the apex record and wait for the domain and HTTPS certificate to be active. Use [Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/) to associate the hostname before adding any manual DNS records.
-3. Redirect `www.dinogarten.com` to `https://dinogarten.com` with a permanent, path-preserving redirect. Redirect the exact production alias `dinogarten.pages.dev` to the same destination per [Cloudflare’s guide](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/). Leave preview subdomains available for testing. Keep the public address stable because each origin has separate storage.
+3. In [Bulk Redirects](https://dash.cloudflare.com/?to=/:account/bulk-redirects), import [the two redirect rows](dinogarten/tools/cloudflare-redirects.csv) as a list and enable a rule for it. Both `www.dinogarten.com` and `dinogarten.pages.dev` should permanently redirect to `https://dinogarten.com` with the path and query intact. The Pages row includes subdomains to cover deployment hashes and branch aliases. If a list already exists, update its entries instead of adding duplicate rules. Check the response for `/app/` on both hostnames. Each origin has separate player storage. See [Cloudflare’s instructions](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/).
 4. Leave automatic analytics, third-party script injection, HTML rewriting, and custom cache rules off. The service worker verifies the game files during installation. Changing their bytes in transit can prevent offline setup. Pages serves the files and processes ordinary web requests. The game has no player API.
 5. Check the public URLs below. Confirm the homepage has no noindex directive, the game shows **Ready offline**, and an unknown URL returns HTTP 404. Test with a fresh profile. Check a second time with a saved player after an update.
 

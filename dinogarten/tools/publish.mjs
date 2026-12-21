@@ -33,16 +33,21 @@ try {
     if (!statSync(join(dir, file)).size) throw Error('Missing ' + file)
   }
   if (JSON.parse(readFileSync(join(dir, 'app/app.webmanifest'))).start_url !== '/app/') throw Error('Unexpected start URL')
-  // A read-only call also prevents a typo or different account from silently creating a new project.
-  pages('deployment', 'list', '--project-name', project, '--environment', 'production')
-  if (mode === 'check') {
-    console.log('Verified the GitHub release and Cloudflare connection. Nothing was deployed.')
+  if (mode === 'preview') {
+    // Serve the tested artifact on loopback. Never create a public preview or branch alias.
+    console.log('Local preview only. Press Ctrl+C to stop.')
+    pages('dev', dir, '--ip', '127.0.0.1', '--port', '8794', '--compatibility-date', '2026-12-15')
   } else {
-    if (main() !== sha) throw Error('Main changed during the download. Check the latest build before deploying.')
-    const branch = mode === 'production' ? 'main' : 'preview'
-    console.log('Publishing to ' + project + ' on branch ' + branch)
-    pages('deploy', dir, '--project-name', project, '--branch', branch, '--commit-hash', sha,
-      '--commit-message', 'Dinogarten ' + sha.slice(0, 8), '--commit-dirty=false')
+    // A read-only call prevents silently creating a new project under a different account.
+    pages('deployment', 'list', '--project-name', project, '--environment', 'production')
+    if (mode === 'production') {
+      if (main() !== sha) throw Error('Main changed during the download. Check the latest build before deploying.')
+      console.log('Publishing to ' + project + ' on branch main')
+      pages('deploy', dir, '--project-name', project, '--branch', 'main', '--commit-hash', sha,
+        '--commit-message', 'Dinogarten ' + sha.slice(0, 8), '--commit-dirty=false')
+    } else {
+      console.log('Verified the GitHub release and Cloudflare connection. Nothing was deployed.')
+    }
   }
 } finally {
   rmSync(dir, { recursive: true, force: true })
