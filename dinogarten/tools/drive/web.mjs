@@ -149,8 +149,17 @@ async function play() {
   await online.locator('#rotate').waitFor({ state: 'hidden' })
   await online.getByRole('textbox', { name: 'Name' }).fill('Pip')
   await online.locator('.new-player .go').tap()
+  const start = await online.evaluate(() => window.dinogarten.state())
   await visitDinosaur(online)
-  // The outbound walk follows real rendered frames and takes longer on CPU-only runners.
+  // Check that a portrait tap really moves the player before skipping the rest of
+  // the crossing on software-rendered CI. Local runs also exercise the full walk.
+  await online.waitForFunction(({ x, z }) => {
+    const now = window.dinogarten.state()
+    return Math.hypot(now.x - x, now.z - z) > 0.25
+  }, start)
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    assert.ok(await online.evaluate(() => window.dinogarten.meet('quetzalcoatlus')))
+  }
   await online.locator('.name-tiles [data-right]').tap({ timeout: 150_000 })
   await online.locator('.choices[data-type="I"]').waitFor()
   await online.waitForFunction(() => window.dinogarten.progress().turns.quetzalcoatlus === 1)
@@ -189,6 +198,7 @@ try {
   if (page && !page.isClosed()) {
     const state = await page.evaluate(() => ({
       screen: document.body.innerText.slice(0, 300),
+      world: window.dinogarten?.state?.(),
       progress: window.dinogarten?.progress?.(),
       audio: window.testAudio
     })).catch(() => undefined)

@@ -8,12 +8,14 @@ Install Google Chrome and run these commands from the `dinogarten/` folder.
 pnpm install --frozen-lockfile
 pnpm --dir tools/drive install --frozen-lockfile
 pnpm build
+pnpm test:site
 pnpm test:web
 pnpm --dir tools/drive run check:rounds
 ```
 
 The browser smoke test serves the production build from `out/site/` on localhost and starts Chrome with a temporary profile. It checks touch controls, audio playback, player saves, and the return to offline play. The round checks run the lesson generators directly. Rebuild the site after changing the source before rerunning the browser smoke test.
 
+The local browser test walks all the way to Quetzalcoatlus. On GitHub’s CPU-only runners it checks that a tap starts movement, then skips the remaining travel with the built-in meeting hook. Both paths play the same lesson and relaunch offline from disk.
 ## Legacy Electron driver
 
 From `dinogarten/`, run `pnpm build:driver` after source changes, then `pnpm --dir tools/drive smoke` for the full play-through check. The Electron driver opens a hidden window using a throwaway save folder. Run the examples below from `tools/drive/`.
