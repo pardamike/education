@@ -1,354 +1,203 @@
 <!doctype html>
 <html lang="en-US">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="favicon.png">
-<title>Dinogarten: a free dinosaur game for kindergarteners</title>
-<meta name="description" content="Dinogarten is a free, offline dinosaur game that teaches kindergarteners letters, letter sounds, numbers and counting. No ads, no accounts. For Mac and Windows.">
-<style>
-:root{
-  --sky:#d9eefb; --sky-deep:#bfe3f7; --meadow:#7bc062; --meadow-deep:#2f6b2a;
-  --sand:#f7ecc9; --sand-deep:#eadba5; --accent:#f08a24; --accent-dark:#b3560a;
-  --ink:#26324a; --ink-soft:#4a5670; --card:#ffffff;
-  --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--font);color:var(--ink);background:var(--sand);font-size:1.125rem;line-height:1.6}
-img{max-width:100%;height:auto;display:block}
-a{color:var(--accent-dark)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-section{padding:56px 0}
-h1,h2,h3{line-height:1.15;margin:0 0 .5em}
-h2{font-size:clamp(1.7rem,4vw,2.3rem)}
-h3{font-size:1.3rem}
-p{margin:0 0 1em}
-
-/* ---------- opening scene ---------- */
-.scene{--s:min(1vw,1.55vh);--band:max(220px,calc(var(--s)*21));position:relative;z-index:2;min-height:max(640px,100vh);min-height:max(640px,100svh);overflow-x:clip;display:flex;flex-direction:column;background:linear-gradient(#5db6ee 0%,#9ad3f4 38%,#d6eefb 66%,#f1f9fd 100%)}
-.sky{position:absolute;inset:0;overflow:hidden;z-index:1}
-.sky .glow{position:absolute;inset:0;background:radial-gradient(circle at 90% 6%,rgba(255,248,214,1) 0,rgba(255,236,160,.65) 5%,rgba(255,236,160,.22) 14%,transparent 30%)}
-.hills{position:absolute;left:0;bottom:0;width:100%;height:var(--band);display:block}
-.volc{position:absolute;z-index:1}
-.volc img{width:100%;height:auto;display:block}
-.volc.flip img{transform:scaleX(-1)}
-.puff{position:absolute;left:50%;top:15%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 72%);opacity:0;animation:puff 7s ease-out var(--d,0s) infinite}
-.volc.flip .puff{left:50%}
-.fly{position:absolute;left:0;z-index:1;will-change:transform}
-.fly img{display:block;width:100%;height:auto}
-.fly .m{display:block;transform:scaleX(-1)}
-.fly .b{display:block;animation:fbob 5s ease-in-out infinite}
-.cast{position:absolute;inset:0;z-index:2;pointer-events:none}
-.a{position:absolute;display:block;height:auto;transform-origin:50% 100%;animation:pop .75s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
-div.a{height:auto}
-.a img{display:block;width:100%;height:auto}
-.trex img{transform-origin:50% 100%;animation:idle 3.8s ease-in-out 1.6s infinite}
-.content{position:relative;z-index:3;text-align:center;padding:calc(var(--s)*3) 20px var(--band);margin:0 auto;width:100%;max-width:980px;flex:1}
-.content h1{font-size:calc(var(--s)*9.6);line-height:1.05;margin:0 0 .28em;font-weight:900;letter-spacing:.01em;color:#fff;-webkit-text-stroke:calc(var(--s)*1.5) var(--ink);paint-order:stroke fill;filter:drop-shadow(0 calc(var(--s)*.8) 0 var(--ink))}
-.tag{font-size:clamp(1.1rem,calc(var(--s)*1.9),1.6rem);max-width:600px;margin:0 auto 22px;color:var(--ink);font-weight:600}
-.buttons{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:18px}
-.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:84px;min-width:260px;padding:14px 32px;border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:1.4rem;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);transition:transform .12s}
-.btn small{font-weight:600;font-size:.95rem;color:var(--ink-soft)}
-.btn:hover{transform:translateY(-2px)}
-.btn:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
-.btn.on{background:var(--accent);transform:scale(1.04)}
-.btn.on small{color:var(--ink)}
-.facts{display:inline-block;max-width:640px;background:rgba(255,255,255,.82);border-radius:24px;padding:10px 20px}
-.facts p{margin:0}
-.promise{font-weight:800;color:var(--ink)}
-.reqs{font-size:.92rem;color:var(--ink-soft);margin-top:2px!important}
-.hero-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;margin:10px auto 0;font-size:1rem;font-weight:800}
-.hero-links a:first-child{color:var(--ink);text-underline-offset:4px}
-.gh-pill{display:flex;width:fit-content;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:1rem;text-decoration:none;line-height:1.3}
-.gh-pill:hover{background:#3a4868}
-.gh-pill:focus-visible,.gh-btn:focus-visible,footer a:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
-.gh{flex:none;display:block}
-.note{display:none;max-width:560px;margin:0 auto 16px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:12px 18px;font-weight:700;font-size:1rem}
-.note.show{display:block}
-.front{position:absolute;inset:0;z-index:4;pointer-events:none}
-
-/* placement: s = scene unit */
-.volc.v1{left:4%;width:calc(var(--s)*34);bottom:calc(var(--band)*.52)}
-.volc.v2{right:6%;width:calc(var(--s)*36);bottom:calc(var(--band)*.5)}
-.volc.v3{left:44%;width:calc(var(--s)*18);bottom:calc(var(--band)*.5)}
-.fly.p{left:3%;top:13%;width:calc(var(--s)*13);animation:drift 24s ease-in-out infinite alternate}
-.fly.q{left:auto;right:3%;top:24%;width:calc(var(--s)*19);animation:drift-r 30s ease-in-out infinite alternate}
-@media (max-width:1000px){.fly.q{display:none}}
-.brach{left:-3%;width:calc(var(--s)*31);bottom:calc(var(--band)*.2);--d:.15s}
-.cyc1{left:20%;width:calc(var(--s)*12);bottom:calc(var(--band)*.46);--d:.35s}
-.steg{left:27%;width:calc(var(--s)*15);bottom:calc(var(--band)*.4);--d:.3s}
-.para{left:42%;width:calc(var(--s)*14);bottom:calc(var(--band)*.34);--d:.45s}
-.cyc2{left:70%;width:calc(var(--s)*10);bottom:calc(var(--band)*.55);--d:.4s}
-.tri{left:56%;width:calc(var(--s)*19);bottom:calc(var(--band)*.4);--d:.55s}
-.tree{left:-2%;width:calc(var(--s)*12);bottom:calc(var(--band)*.5);--d:.1s}
-.trex{left:72%;width:calc(var(--s)*27);bottom:calc(var(--band)*.03);--d:.7s}
-.f-fern1{left:5%;width:calc(var(--s)*17);bottom:calc(var(--s)*-2.5);--d:.8s}
-.f-horse1{left:19%;width:calc(var(--s)*9);bottom:calc(var(--s)*-1.5);--d:.9s}
-.f-rock{left:38%;width:calc(var(--s)*11);bottom:calc(var(--s)*-3);--d:.85s}
-.f-fern2{left:56%;width:calc(var(--s)*15);bottom:calc(var(--s)*-2.5);--d:.95s}
-.f-horse2{right:2%;width:calc(var(--s)*8);bottom:calc(var(--s)*-1.5);--d:1s}
-.f-fern3{right:14%;width:calc(var(--s)*13);bottom:calc(var(--s)*-3);--d:1.05s}
-.front .a{z-index:4}
-
-@keyframes pop{from{opacity:0;transform:translateY(36px) scale(.45)}to{opacity:1;transform:none}}
-@keyframes idle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(calc(var(--s)*-.5)) scale(1.012,1.025)}}
-@keyframes fbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(14px) rotate(1.5deg)}}
-@keyframes drift{from{transform:translateX(0)}to{transform:translateX(5vw)}}
-@keyframes drift-r{from{transform:translateX(0)}to{transform:translateX(-4vw)}}
-@keyframes puff{0%{opacity:0;transform:translate(-50%,0) scale(.5)}12%{opacity:.88}100%{opacity:0;transform:translate(-30%,-320%) scale(2.4)}}
-
-@media (max-width:1000px){.brach{width:calc(var(--s)*24)}}
-@media (max-width:640px){
-  .scene{--s:1vw;--band:max(210px,52vw)}
-  .hide-sm{display:none!important}
-  .content{padding-top:22px}
-  .content h1{font-size:min(15vw,4.2rem);-webkit-text-stroke-width:9px;filter:drop-shadow(0 5px 0 var(--ink))}
-  .tag{font-size:1.05rem;margin-bottom:16px}
-  .btn{min-width:100%;min-height:76px}
-  .buttons{gap:14px;margin-bottom:14px}
-  .volc.v1{left:26%;width:56vw;bottom:calc(var(--band)*.36)}
-  .fly.p{left:30%;top:68%;width:26vw}
-  .brach{left:-9%;width:50vw;bottom:calc(var(--band)*.12)}
-  .trex{left:auto;right:1%;width:44vw;bottom:calc(var(--band)*.04)}
-  .f-fern1{left:30%;width:32vw;bottom:-8vw}
-  .f-rock{left:60%;width:20vw;bottom:-6vw}
-  .f-fern3{right:-4%;width:28vw;bottom:-8vw}
-  .reqs{font-size:.85rem}
-}
-@media (prefers-reduced-motion:reduce){
-  .a,.puff,.fly,.fly .b,.trex img{animation:none!important}
-  .puff{opacity:.8;transform:translate(-50%,-90%)}
-  .fly.p{transform:translateX(18vw)}.fly.q{transform:translateX(62vw)}
-}
-
-.privacy{background:var(--meadow-deep);color:#fff}
-.privacy h2{margin-bottom:.3em}
-.privacy .lead{color:#fff;font-weight:600;margin-bottom:24px}
-.privacy ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.privacy li{background:var(--card);color:var(--ink);border-radius:24px;padding:20px 22px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.privacy li strong{display:block;font-size:1.2rem;margin-bottom:2px}
-.gh-btn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:1rem;text-decoration:none;line-height:1.3}
-.gh-btn:hover{background:#3a4868}
-.learn ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.learn li{background:var(--card);border-radius:24px;padding:20px 22px;box-shadow:0 4px 0 var(--sand-deep)}
-.learn li strong{display:block;font-size:1.2rem;margin-bottom:2px}
-.learn .more{margin-top:20px;color:var(--ink-soft)}
-.lead{max-width:660px;color:var(--ink-soft)}
-
-.shots{background:var(--sky)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
-figure{margin:0}
-figure.big{grid-column:1/-1;max-width:960px;margin:0 auto;width:100%}
-figure img{border-radius:24px;border:5px solid #fff;box-shadow:0 8px 0 var(--sky-deep)}
-figcaption{margin-top:14px;font-size:1rem;color:var(--ink)}
-
-.first{background:#fff4d6;border-top:8px dashed var(--accent);border-bottom:8px dashed var(--accent)}
-.first .badge{display:inline-block;background:var(--accent);color:var(--ink);font-weight:800;border-radius:999px;padding:4px 16px;font-size:.95rem;margin-bottom:12px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin:24px 0}
-.os{background:#fff;border-radius:28px;padding:24px 26px;box-shadow:0 5px 0 var(--sand-deep)}
-.os h3{font-size:1.5rem;margin-bottom:18px}
-.os ol{margin:0;padding:0;list-style:none;counter-reset:step}
-.os li{counter-increment:step;position:relative;padding-left:2.5rem;overflow-wrap:anywhere}
-.os li+li{margin-top:14px}
-.os li::before{content:counter(step);position:absolute;left:0;top:.05em;display:grid;place-items:center;border-radius:50%;width:1.8rem;height:1.8rem;background:var(--sky);color:var(--ink);font-weight:800;font-size:1rem}
-.os p{color:var(--ink-soft);font-size:1rem;border-top:2px solid var(--sand);margin:18px 0 0;padding-top:14px}
-.first .help{font-size:1rem;max-width:830px;margin:0}
-.first .help a{color:var(--ink);text-underline-offset:3px}
-
-.adults .box{background:var(--card);border-radius:28px;padding:28px;box-shadow:0 5px 0 var(--sand-deep);max-width:760px}
-.adults ul{padding-left:1.2em;margin:0}
-.adults li{margin-bottom:.6em}
-
-footer{background:var(--meadow-deep);color:#fff;padding:36px 0;font-size:1rem}
-footer a{color:#fff;display:inline-block;padding:8px 2px}
-footer a .gh{display:inline-block;vertical-align:-4px;margin-right:6px}
-footer ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 24px}
-footer p{margin:.8em 0 0}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Dinosaur Learning Game for Kindergarten | Dinogarten</title>
+  <meta name="description" content="Play a free 3D dinosaur game for kindergarteners. Find letters, sound out words, count eggs and spot patterns. Play online or offline with no ads or sign-up.">
+  <link rel="canonical" href="https://dinogarten.com/">
+  <meta name="theme-color" content="#fffcf1">
+  <meta property="og:site_name" content="Dinogarten">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dinogarten.com/">
+  <meta property="og:title" content="Dinogarten · A free dinosaur learning game for kindergarten">
+  <meta property="og:description" content="Explore as a little T. rex. Meet 16 prehistoric friends and practice reading, counting and patterns. Free, open source and ready for offline play.">
+  <meta property="og:image" content="https://dinogarten.com/img/share.jpg">
+  <meta property="og:image:alt" content="Dinogarten’s little green T. rex runs through a sunny prehistoric valley with Triceratops.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite", "@id": "https://dinogarten.com/#site",
+        "name": "Dinogarten", "url": "https://dinogarten.com/", "inLanguage": "en-US"
+      },
+      {
+        "@type": ["VideoGame", "WebApplication"], "@id": "https://dinogarten.com/#game",
+        "name": "Dinogarten", "url": "https://dinogarten.com/app/",
+        "mainEntityOfPage": "https://dinogarten.com/",
+        "image": "https://dinogarten.com/img/share.jpg",
+        "screenshot": "https://dinogarten.com/img/letters.webp",
+        "description": "A free 3D dinosaur learning game for kindergarteners with spoken lessons in letter sounds, spelling, counting, early math and patterns.",
+        "inLanguage": "en-US", "applicationCategory": "GameApplication", "genre": "Educational",
+        "operatingSystem": "Any", "browserRequirements": "JavaScript and WebGL 2",
+        "playMode": "https://schema.org/SinglePlayer", "isAccessibleForFree": true,
+        "audience": {"@type": "EducationalAudience", "educationalRole": "student"},
+        "educationalLevel": "Kindergarten",
+        "teaches": ["Phonics", "Spelling", "Counting", "Addition and subtraction", "Pattern recognition"],
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+      }
+    ]
+  }
+  </script>
+  <script src="/site.js" defer></script>
 </head>
 <body>
-
-<header class="scene">
-  <div class="sky" aria-hidden="true">
-    <div class="glow"></div>
-    <div class="volc v1"><img src="img/scene/volcano.webp" width="760" height="404" alt=""><span class="puff" style="--d:0s"></span><span class="puff" style="--d:2.4s"></span><span class="puff" style="--d:4.8s"></span></div>
-    <div class="volc v2 flip hide-sm"><img src="img/scene/volcano.webp" width="760" height="404" alt=""><span class="puff" style="--d:1s"></span><span class="puff" style="--d:3.4s"></span><span class="puff" style="--d:5.8s"></span></div>
-    <div class="volc v3 hide-sm"><img src="img/scene/volcano.webp" width="760" height="404" alt=""><span class="puff" style="--d:0.5s"></span><span class="puff" style="--d:2.9s"></span><span class="puff" style="--d:5.3s"></span></div>
-    <div class="fly p"><span class="b"><img src="img/scene/pterodactyl.webp" width="340" height="121" alt=""></span></div>
-    <div class="fly q hide-sm"><span class="m"><span class="b"><img src="img/scene/quetzalcoatlus.webp" width="420" height="114" alt=""></span></span></div>
-    <svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" focusable="false"><path d="M0,95 C220,25 470,45 720,78 C980,112 1210,30 1440,70 L1440,300 L0,300Z" fill="#b6e29c"/><path d="M0,150 C300,92 560,172 830,132 C1090,94 1270,112 1440,142 L1440,300 L0,300Z" fill="#88c866"/></svg>
-  </div>
-  <div class="cast" aria-hidden="true">
-    <img class="a tree hide-sm" src="img/scene/tree.webp" width="300" height="345" alt="" aria-hidden="true">
-    <img class="a cyc1 hide-sm" src="img/scene/cycad.webp" width="340" height="217" alt="" aria-hidden="true">
-    <img class="a cyc2 hide-sm" src="img/scene/cycad.webp" width="340" height="217" alt="" aria-hidden="true">
-    <img class="a brach" src="img/scene/brachiosaurus.webp" width="640" height="619" alt="" aria-hidden="true">
-    <img class="a steg hide-sm" src="img/scene/stegosaurus.webp" width="420" height="351" alt="" aria-hidden="true">
-    <img class="a para hide-sm" src="img/scene/parasaurolophus.webp" width="420" height="356" alt="" aria-hidden="true">
-    <img class="a tri hide-sm" src="img/scene/triceratops.webp" width="520" height="360" alt="" aria-hidden="true">
-    <div class="a trex"><img src="img/scene/trex.webp" width="700" height="559" alt=""></div>
-  </div>
-  <div class="content">
-    <h1>Dinogarten</h1>
-    <p class="tag">A free dinosaur game where your kindergartener plays a little T. rex and learns letters, sounds and numbers from dinosaur friends.</p>
-    <div class="buttons" id="download">
-      <a class="btn" id="btn-mac" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-mac.pkg">Download for Mac<small>PKG · about 230 MB</small></a>
-      <a class="btn" id="btn-win" href="https://github.com/pardamike/education/releases/latest/download/Dinogarten-windows.exe">Download for Windows<small>EXE · about 130 MB</small></a>
-    </div>
-    <p class="note" id="phone-note">Dinogarten runs on Mac and Windows computers, not on phones or tablets. You can save this page and download it later from a computer.</p>
-    <div class="facts">
-      <p class="promise">Free. No internet needed. Nothing is ever sent.</p>
-      <p class="reqs">macOS 13 or later (Apple silicon or Intel) · Windows 10 or 11 (x64)</p>
-    </div>
-    <div class="hero-links"><a href="#first-time">How to install</a>
-    <a class="gh-pill" href="https://github.com/pardamike/education"><svg class="gh" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Open source on GitHub</a></div>
-  </div>
-  <div class="front" aria-hidden="true">
-    <img class="a f-fern1" src="img/scene/fern.webp" width="420" height="209" alt="" aria-hidden="true">
-    <img class="a f-horse1 hide-sm" src="img/scene/horsetail.webp" width="260" height="302" alt="" aria-hidden="true">
-    <img class="a f-rock" src="img/scene/rock.webp" width="340" height="243" alt="" aria-hidden="true">
-    <img class="a f-fern2 hide-sm" src="img/scene/fern.webp" width="420" height="209" alt="" aria-hidden="true">
-    <img class="a f-horse2 hide-sm" src="img/scene/horsetail.webp" width="260" height="302" alt="" aria-hidden="true">
-    <img class="a f-fern3" src="img/scene/fern.webp" width="420" height="209" alt="" aria-hidden="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Dinogarten home"><img src="/img/hatchling.svg" alt="" width="58" height="56"><span>Dino<b>garten</b></span></a>
+    <nav id="nav" aria-label="Main">
+      <a href="#learn">What kids learn</a>
+      <a href="#offline">Play offline</a>
+      <a href="#parents">For parents</a>
+    </nav>
+    <a class="play small" href="/app/"><i aria-hidden="true"></i>Play now</a>
+    <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span></span></button>
   </div>
 </header>
-
-<main>
-<section class="privacy" id="privacy">
-  <div class="wrap">
-    <h2>Nothing leaves your computer</h2>
-    <p class="lead">Dinogarten is a quiet game. It does not talk to the internet at all.</p>
-    <ul>
-      <li><strong>Works with no internet.</strong>After the download, it never needs to go online.</li>
-      <li><strong>Nothing is sent anywhere, ever.</strong>No data, no telemetry, no analytics, no crash reports.</li>
-      <li><strong>No accounts, no ads, no purchases.</strong>Nothing to sign up for and nothing to buy.</li>
-      <li><strong>Names and progress stay here.</strong>They are kept in a small file on your own computer.</li>
-      <li><strong>It cannot go online by accident.</strong>The game blocks every network request it could make.</li>
-      <li><strong>Open source.</strong>You do not have to take our word for it. Anyone can read the code.<br><a class="gh-btn" href="https://github.com/pardamike/education"><svg class="gh" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Read the code on GitHub</a></li>
-    </ul>
-  </div>
-</section>
-
-<section class="learn" id="learn">
-  <div class="wrap">
-    <h2>What kids learn</h2>
-    <p class="lead">Walk up to any of the sixteen animals, on land, in the sea or in the sky, and it says hello out loud, tells you its name and what it eats, then gives a short lesson. The game has five levels that start very easy and get a little harder each time. A row of animal pictures down the side shows who is left to visit, and when everyone has been visited, a volcano erupts and its smoke spells out the next level. Finish level 5 and there is a big party.</p>
-    <ul>
-      <li><strong>Letters</strong>Hear a letter and find it, from a few capitals up to all 26 and small letters. Find the next letter in the alphabet.</li>
-      <li><strong>Letter sounds</strong>Hear a sound and pick the letter that makes it. Hear the sounds that two letters make together, like sh, ch and wh.</li>
-      <li><strong>First sounds and sounding out</strong>See a picture of a word and pick the letter it starts with. Then sound out short words like hat, one letter at a time.</li>
-      <li><strong>Rhyming</strong>Hear a word and pick the picture that rhymes with it, like cat and hat.</li>
-      <li><strong>Numbers and counting</strong>Find numbers from 0 up to 20 and count up to 14 eggs one by one.</li>
-      <li><strong>Adding and taking away</strong>Hear a story about fish that are eaten or caught, and say how many are left, up to 10.</li>
-      <li><strong>Bigger and smaller, more and fewer</strong>Pick the bigger, the smaller, or the group with more or fewer.</li>
-      <li><strong>Patterns</strong>Look at a row of colored plates and pick the one that comes next.</li>
-      <li><strong>Colors and shapes</strong>Pop the bubble that is red, or a star, or "the blue square".</li>
-      <li><strong>The keyboard and typing your name</strong>Find a letter or number on the real keyboard, type short words like cat and dog, and then type your very own name.</li>
-      <li><strong>ABC hunt</strong>Follow a flock of little dinosaurs through the trees and spot the big letter peeking out from its hiding place.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="shots" id="screens">
-  <div class="wrap">
-    <h2>A look inside</h2>
-    <div class="grid">
-      <figure class="big">
-        <img src="img/meadow.jpg" width="1600" height="965" loading="lazy" alt="A little green T. rex stands in a sunny fern meadow. A purple long-necked dinosaur, a blue dinosaur with yellow back plates and an orange dinosaur with horns stand nearby, with smoking volcanoes behind them.">
-        <figcaption>The meadow. Click where you want the little T. rex to go, or use the arrow keys.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/meet-triceratops.jpg" width="1600" height="965" loading="lazy" alt="The little T. rex facing an orange Triceratops. A card shows its name, how to say it, and that it eats plants. Three big letter tiles, P, D and S, wait at the bottom.">
-        <figcaption>Meet a dinosaur. It says its name out loud, then asks for a letter.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/abc-hunt.jpg" width="1600" height="1000" loading="lazy" alt="A blue T. rex follows a flock of small dark dinosaurs toward a big red letter A with googly eyes peeking out from behind a tree. A strip along the top shows the letters A to E.">
-        <figcaption>The ABC hunt. Follow the flock and find the letter hiding in the trees.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/bubbles.jpg" width="1600" height="1000" loading="lazy" alt="Under the sea, the little green T. rex faces a long-necked orange Plesiosaurus. Three bubbles float in front, with a green, an orange and a yellow dot inside. A row of animal pictures runs down the right edge.">
-        <figcaption>Under the sea, the Plesiosaurus asks you to pop the right bubble.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/pattern.jpg" width="1600" height="1000" loading="lazy" alt="The little green T. rex faces a gray Ankylosaurus. A row of blue and red squares follows a pattern and ends in an empty box with a question mark. Three squares, yellow, blue and red, wait below to choose from.">
-        <figcaption>What comes next? Finish the Ankylosaurus's pattern.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/level-up.jpg" width="1600" height="1000" loading="lazy" alt="Smoke from the erupting volcanoes spells out the words Level 2 in the sky above a row of volcanoes, trees and a beach. Animal pictures run down the right edge.">
-        <figcaption>When every animal has been visited, a volcano erupts and writes the next level in smoke.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/new-player.jpg" width="1600" height="965" loading="lazy" alt="The Dinogarten start screen with a box for a new player's name and a row of six colored eggs to choose from.">
-        <figcaption>Every child gets a name and an egg color. Their little T. rex hatches in that color.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="first" id="first-time">
-  <div class="wrap">
-    <span class="badge">For grown-ups</span>
-    <h2>Install Dinogarten</h2>
-    <p class="lead">Choose the installer for your computer. If you’re updating, quit the game first. Your players and their progress stay on this computer.</p>
-    <div class="cols">
-      <div class="os" id="steps-mac">
-        <h3>On a Mac</h3>
-        <ol role="list">
-          <li>Open <strong>Dinogarten-mac.pkg</strong> in Downloads.</li>
-          <li>Click <strong>Continue</strong>, then <strong>Install</strong>. Your Mac may ask for an administrator password.</li>
-          <li>When installation finishes, click <strong>Close</strong>. In Finder, open <strong>Applications</strong> and double-click <strong>Dinogarten</strong>.</li>
-        </ol>
-        <p>If your Mac offers to move the installer to the Trash, you can say yes. This keeps the game in Applications.</p>
-      </div>
-      <div class="os" id="steps-win">
-        <h3>On Windows</h3>
-        <ol role="list">
-          <li>Open <strong>Dinogarten-windows.exe</strong> in Downloads.</li>
-          <li>Click <strong>Next</strong> to install the game for your Windows account.</li>
-          <li>Choose <strong>Open Dinogarten now</strong> or add a desktop shortcut, then click <strong>Finish</strong>. You can also open the game from <strong>Start</strong>.</li>
-        </ol>
-        <p>After setup closes, you can move the downloaded installer to the Recycle Bin. Your game stays in the Start menu.</p>
+<main id="main">
+  <section class="hero" aria-labelledby="intro">
+    <picture>
+      <source media="(max-width: 720px)" srcset="/img/adventure.webp">
+      <img class="valley" src="/img/dinogarten.webp" alt="" fetchpriority="high" width="1983" height="793">
+    </picture>
+    <div class="wrap">
+      <div class="pitch">
+        <h1 id="intro">Learn with<br><span>dinosaurs!</span></h1>
+        <p>A free 3D adventure for kindergarteners. Play as a little T. rex and practice letters, counting, patterns and more.</p>
+        <div class="actions">
+          <a class="play big" href="/app/"><i aria-hidden="true"></i>Play for free</a>
+          <a class="offline-link" href="#offline"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Play offline</a>
+        </div>
       </div>
     </div>
-    <p class="help"><strong>See a security warning?</strong> Early builds may have an unverified publisher. If your computer blocks installation, stop and check the <a href="https://github.com/pardamike/education/releases/latest">official release notes</a> for signing details. On a school computer, ask your administrator for help.</p>
-  </div>
-</section>
-
-<section class="adults" id="grown-ups">
-  <div class="wrap">
-    <h2>For grown-ups</h2>
-    <div class="box">
-      <ul>
-        <li><strong>Players.</strong> A grown-up adds each child once: type a name and choose an egg color. After that, the child can pick their own egg whenever they sit down to play.</li>
-        <li><strong>Free to share.</strong> The code uses the MIT license, so you can give the game to other families and classrooms.</li>
-      </ul>
+    <svg class="wave" aria-hidden="true" viewBox="0 0 1440 56" preserveAspectRatio="none"><path d="M0 26Q120 3 290 27T577 26Q710 8 875 28T1172 25Q1300 9 1440 25V56H0Z"/></svg>
+  </section>
+  <ul class="promises wrap" aria-label="About Dinogarten">
+    <li><svg viewBox="0 0 50 50" aria-hidden="true"><g fill="#ffca40" stroke="#bb7314"><path d="M25 5Q27 5 29 10l4 8 10 1q6 1 2 6l-8 7 2 10q1 5-4 3l-10-5-10 5q-5 2-4-3l2-10-8-7q-4-5 2-6l10-1 4-8q2-5 4-5Z"/><path stroke="#fff4bd" d="m13 23 8-1 4-9"/></g></svg>100% free</li>
+    <li><svg viewBox="0 0 50 50" aria-hidden="true"><g stroke="#ad3e37" fill="#ff8374"><circle cx="25" cy="25" r="20"/><circle cx="25" cy="25" r="14" fill="#fffaf0"/><path d="M9 13 13 9 41 37 37 41Z"/></g></svg>No ads</li>
+    <li><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M24 4Q14 10 6 10c0 19 3 28 19 36 16-8 19-17 19-36-8 0-16-5-20-6Z" fill="#67ca8b" stroke="#207856"/><path d="m15 24 7 7 13-14" stroke="#fff" stroke-width="5"/></svg>No sign-up</li>
+    <li><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M4 16q21-17 42 0M11 24q14-12 28 0M18 32q7-6 14 0" stroke="#328dca" stroke-width="5.5"/><circle cx="25" cy="40" r="3.5" fill="#328dca"/><path d="m7 5 36 39" stroke="#fffcf2" stroke-width="10"/><path d="m7 5 36 39" stroke="#22517a" stroke-width="4"/></svg>Works offline</li>
+    <li><a href="https://github.com/pardamike/education"><svg viewBox="0 0 50 50" aria-hidden="true"><g stroke="#7148ac"><rect x="3" y="7" width="44" height="36" rx="8" fill="#c6a3fd"/><path d="m16 20-6 5 6 5m18-10 6 5-6 5m-6-13-6 16" stroke-width="3.5"/></g></svg>Open source</a></li>
+  </ul>
+  <section id="learn" class="section wrap">
+    <div class="center">
+      <h2>What kids learn</h2>
+      <p>Meet 16 prehistoric friends across five levels. Each one speaks out loud, so kids can start before they can read on their own.</p>
     </div>
-  </div>
-</section>
+    <div class="tour">
+      <div class="lessons" role="group" aria-label="See a game activity">
+        <button aria-pressed="true" data-shot="letters" data-alt="The little T. rex choosing a letter with Triceratops.">
+          <span class="badge" aria-hidden="true">Aa</span><span><strong>Letters &amp; sounds</strong>Find letters with Triceratops and listen for beginning sounds with Allosaurus.</span>
+        </button>
+        <button aria-pressed="false" data-shot="eggs" data-alt="T. rex and Parasaurolophus with a nest of eggs to count.">
+          <span class="badge" aria-hidden="true">123</span><span><strong>Counting &amp; math</strong>Tap eggs to count along with Parasaurolophus. Add and take away fish with Spinosaurus.</span>
+        </button>
+        <button aria-pressed="false" data-shot="pattern" data-alt="A row of shapes to complete in Ankylosaurus’s pattern lesson.">
+          <span class="badge" aria-hidden="true"><svg viewBox="0 0 36 32"><circle cx="10" cy="19" r="9" fill="#ea7045"/><path d="m24 4 11 23H13Z" fill="#8754be"/></svg></span><span><strong>Shapes &amp; patterns</strong>Spot what repeats with Ankylosaurus and pick the piece that comes next.</span>
+        </button>
+        <button aria-pressed="false" data-shot="typing" data-alt="The on-screen keyboard in a spelling lesson with Dilophosaurus.">
+          <span class="badge" aria-hidden="true"><svg viewBox="0 0 38 36"><path d="M19 9Q10 4 3 6v22q8-2 16 2 8-4 16-2V6q-7-2-16 3Zm0 0v21" stroke-width="3" stroke="currentColor" fill="white" stroke-linejoin="round"/></svg></span><span><strong>Reading &amp; spelling</strong>Match rhymes in the sky, then type short words with Dilophosaurus.</span>
+        </button>
+      </div>
+      <figure>
+        <div class="screen"><img id="lesson" src="/img/letters.webp" width="1280" height="800" alt="The little T. rex choosing a letter with Triceratops." loading="lazy"></div>
+        <figcaption>
+          <button class="arrow" aria-label="Previous example" data-step="-1">‹</button>
+          <span aria-live="polite" id="caption">Letters &amp; sounds · 1 of 4</span>
+          <button class="arrow" aria-label="Next example" data-step="1">›</button>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="center"><a class="text-link" href="/guide/">Meet all 16 animals and explore their lessons <span>→</span></a></div>
+  </section>
+  <section class="install" id="offline">
+    <div class="wrap section">
+      <div class="pack">
+        <img src="/img/offline.webp" width="790" height="780" loading="lazy" alt="The little green T. rex playing on a tablet.">
+      </div>
+      <div>
+        <h2>Take the game offline</h2>
+        <p>Play right in your browser, or add Dinogarten to your device for easy access. Set it up once while you’re online.</p>
+        <div class="instructions">
+          <details name="device" id="apple">
+            <summary>iPhone &amp; iPad</summary>
+            <ol>
+              <li>In Safari, <a href="/app/">open the game</a>. Check that the address ends in /app/.</li>
+              <li>Tap <strong>Share</strong> (the box with an up arrow) and choose <strong>Add to Home Screen</strong>. You may need <strong>More</strong> or <strong>View More</strong>.</li>
+              <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+              <li>Open the new icon while online. Wait for <strong>Ready offline</strong> before creating your player.</li>
+            </ol>
+          </details>
+          <details name="device" id="android">
+            <summary>Android phone or tablet</summary>
+            <ol>
+              <li><a href="/app/">Open the game</a> in Chrome.</li>
+              <li>Tap the three-dot menu. Choose <strong>Install and create shortcut</strong> or <strong>Add to Home screen</strong>, then <strong>Install</strong>.</li>
+              <li>Launch Dinogarten from its icon while online and wait for <strong>Ready offline</strong>.</li>
+            </ol>
+          </details>
+          <details name="device" id="computer">
+            <summary>Computer or Chromebook</summary>
+            <ol>
+              <li><a href="/app/">Open the game</a> in a regular browser window.</li>
+              <li>In Chrome, select the install icon in the address bar or go to <strong>More → Cast, save, and share → Install page as app</strong>. In Safari on a Mac, choose <strong>File → Add to Dock</strong>.</li>
+              <li>Confirm, then open the new app while online. Wait for <strong>Ready offline</strong> before you play.</li>
+            </ol>
+          </details>
+          <details name="device" id="bookmark">
+            <summary>Play without installing</summary>
+            <p>Open <a href="/app/">dinogarten.com/app/</a> in a regular window, bookmark it and wait for <strong>Ready offline</strong>. Return to that bookmark in the same browser on this device. If you see <strong>Online play only</strong>, stay connected and check your available storage.</p>
+          </details>
+        </div>
+        <p class="tip"><b>Before a trip</b> · Turn off Wi-Fi and cellular data briefly and reopen the game from the same icon or bookmark. Play sideways on phones and tablets.</p>
+      </div>
+    </div>
+  </section>
+  <section id="parents" class="section parents wrap">
+    <h2>For parents &amp; teachers</h2>
+    <details open>
+      <summary>Where does my child’s information go?</summary>
+      <p>Your child’s nickname, egg color and progress stay in this browser or installed app on this device. The game never uploads them. There’s no account, advertising or gameplay tracking. Cloudflare serves the files and handles normal web requests when you load the game or check for updates. <a href="/privacy/">Read about privacy</a>.</p>
+    </details>
+    <details>
+      <summary>How do we get started?</summary>
+      <p>Choose a nickname and egg color, then press Play. Turn the sound on to hear instructions in US English. Tap the ground to move, or choose a dinosaur portrait to walk straight to a lesson. On a phone, tap <strong>Dinos</strong> to see everyone. The speaker button repeats a question.</p>
+    </details>
+    <details>
+      <summary>Who is Dinogarten for?</summary>
+      <p>Dinogarten is designed for kindergarteners around age five. Younger children can count and find letters with a grown-up. Children who are ready for more can practice letter combinations, spelling, addition and subtraction. <a href="/guide/">See the learning guide</a>.</p>
+    </details>
+    <details>
+      <summary>Can siblings or classmates share a device?</summary>
+      <p>Yes. Tap the player’s name to return to the eggs. Each player can choose their own nickname and color. Everyone using that browser profile can see the local players, so use nicknames instead of full names.</p>
+    </details>
+    <details>
+      <summary>Will our progress be there next time?</summary>
+      <p>Return on the same device using the same browser profile or app icon. Progress saves as you play. An installed app can have separate storage, especially on Apple devices, so install before creating a player if you plan to use the icon.</p>
+      <p>Saves don’t sync between devices. Private browsing, clearing site data or a device running low on space can erase players and the offline game. There’s no online backup.</p>
+    </details>
+    <details>
+      <summary>Is the whole game really free?</summary>
+      <p>Yes. All five levels are free, with no ads, purchases or subscriptions. Dinogarten is <a href="https://github.com/pardamike/education">open source</a>. Share the link with families or use it in your classroom.</p>
+    </details>
+  </section>
 </main>
-
 <footer>
   <div class="wrap">
-    <ul>
-      <li><a href="https://github.com/pardamike">Made by pardamike</a></li>
-      <li><a href="https://github.com/pardamike/education"><svg class="gh" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Open source on GitHub</a></li>
-      <li><a href="https://github.com/pardamike/education/blob/main/dinogarten/CREDITS.md">Credits</a></li>
-      <li><a href="https://github.com/pardamike/education/blob/main/LICENSE">MIT license</a></li>
-      <li><a href="https://github.com/pardamike/education/issues">Found a problem? Tell us</a></li>
-    </ul>
+    <div class="finish"><h2>Ready to meet the herd?</h2><a class="play big" href="/app/"><i aria-hidden="true"></i>Play for free</a></div>
+    <div class="bottom">
+      <a class="brand" href="/"><img width="52" height="50" src="/img/hatchling.svg" alt="">Dinogarten</a>
+      <nav aria-label="Footer"><a href="/guide/">Learning guide</a><a href="/privacy/">Privacy</a><a href="https://github.com/pardamike/education">GitHub</a><a href="/app/credits.txt">Credits</a><a href="https://github.com/pardamike/education/issues">Report an issue</a></nav>
+    </div>
   </div>
 </footer>
-
-<script>
-(function(){
-  var ua=navigator.userAgent, p=navigator.platform||"";
-  var touch=/Android|iPhone|iPad|iPod/.test(ua)||(/Mac/.test(p)&&navigator.maxTouchPoints>1);
-  if(touch){document.getElementById("phone-note").className="note show";return}
-  if(/Win/.test(p)||/Windows/.test(ua))document.getElementById("btn-win").className+=" on";
-  else if(/Mac/.test(p)||/Macintosh/.test(ua))document.getElementById("btn-mac").className+=" on";
-})();
-</script>
 </body>
 </html>

@@ -2,19 +2,19 @@
 
 .whoami {
   position: fixed;
-  top: 2.5vh;
-  left: 2.5vh;
+  top: 2.5dvh;
+  left: 2.5dvh;
   display: flex;
   align-items: center;
-  gap: 1.2vh;
-  padding: 1vh 2.2vh 1.2vh 1.4vh;
+  gap: 1.2dvh;
+  padding: 1dvh 2.2dvh 1.2dvh 1.4dvh;
   border: none;
   border-radius: var(--radius);
   background: var(--chip);
   box-shadow: var(--shadow-small);
   cursor: pointer;
   font-family: var(--font);
-  font-size: 3vh;
+  font-size: 3dvh;
   font-weight: 800;
   color: var(--ink);
   transition: transform 0.12s;
@@ -22,7 +22,7 @@
 }
 
 .whoami .egg {
-  --egg: 4.4vh;
+  --egg: 4.4dvh;
 }
 
 .whoami:hover {

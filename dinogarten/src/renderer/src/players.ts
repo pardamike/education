@@ -1,7 +1,6 @@
 import { LEVELS } from './lessons/types'
 
-// Everyone who plays on this computer, and how far each has got. It is all kept in one small
-// file, which the main process reads and writes for us (see src/main/index.ts for where it lives).
+// Everyone who plays in this browser, and how far each has got.
 
 /** The colours a player can be. The little T. rex wears them, and so does the player's egg on the picker. */
 export const COLOURS = {
@@ -47,7 +46,7 @@ function loadTurns(saved: unknown): Record<string, number> {
 
 declare global {
   interface Window {
-    /** Set up by src/preload/index.ts. Missing only if the page is opened outside the game's own window. */
+    /** Browser storage in the web app, or an isolated file for the Electron test driver. */
     saves?: { read(): Promise<unknown>; write(saves: unknown): Promise<void> }
   }
 }
@@ -61,7 +60,7 @@ export async function loadPlayers(): Promise<Player[]> {
   try {
     saved = (await window.saves?.read()) as typeof saved
   } catch (error) {
-    // Better to start with nobody than a blank screen. The main process has already set an unreadable file aside.
+    // Better to start with nobody than a blank screen.
     console.error('Could not read the players', error)
     return []
   }

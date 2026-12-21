@@ -6,9 +6,13 @@ dist/
 # Throwaway listening-test clips for single letter sounds: never committed
 dinogarten/tools/voices/samples/
 
-# Installers built by pnpm dist
+# Legacy local installer outputs
 dinogarten/release/
 
 # Throwaway save folders and screenshots from the test driver
 dinogarten/tools/drive/.data/
 dinogarten/tools/drive/.shots/
+
+# Local Cloudflare development state
+.wrangler/
+.dev.vars*

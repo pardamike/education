@@ -105,7 +105,7 @@ function comparisons(level: Level, count: number): BiggerQuestion[] {
 function Contents({ picture, item, layout }: { picture: string; item: Item; layout: 'dice' | 'frame' }) {
   const src = pictureOf(picture)
   if (item.size !== undefined) {
-    return <img className="bigger-single" src={src} alt="" draggable={false} style={{ width: `${item.size}vh`, height: `${item.size}vh` }} />
+    return <img className="bigger-single" src={src} alt="" draggable={false} style={{ width: `${item.size}dvh`, height: `${item.size}dvh` }} />
   }
   const filled = layout === 'dice' ? DICE[item.count!]! : range(0, item.count! - 1)
   return (

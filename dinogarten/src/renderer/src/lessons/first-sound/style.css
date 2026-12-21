@@ -2,42 +2,42 @@
 
 .choices.blend {
   flex-direction: column;
-  gap: 2vh;
+  gap: 2dvh;
 }
 
 .blend-top,
 .blend-tiles {
   display: flex;
   align-items: center;
-  gap: 3.2vh;
+  gap: 3.2dvh;
 }
 
 .blend-card {
   display: flex;
   align-items: center;
-  gap: 1vh;
+  gap: 1dvh;
   box-sizing: border-box;
-  padding: 1vh 2vh;
+  padding: 1dvh 2dvh;
 }
 
 .blend-card.blend-matched {
   --edge: var(--green-dark);
-  gap: 0.2vh;
+  gap: 0.2dvh;
 }
 
 .blend-match {
   display: flex;
   align-items: center;
   align-self: stretch;
-  margin-right: 1.4vh;
-  padding: 0 1.6vh 0 0.2vh;
-  border-right: 0.4vh solid #d9eddd;
+  margin-right: 1.4dvh;
+  padding: 0 1.6dvh 0 0.2dvh;
+  border-right: 0.4dvh solid #d9eddd;
 }
 
 .blend-match-picture {
   display: block;
-  width: 12vh;
-  height: 12vh;
+  width: 12dvh;
+  height: 12dvh;
 }
 
 .blend-matched .blend-letter {
@@ -52,16 +52,16 @@
 
 /* One letter: a button, so it can be tapped to hear its sound. */
 .blend-letter {
-  min-width: 9vh;
-  height: 14vh;
-  padding: 0 1vh;
+  min-width: 9dvh;
+  height: 14dvh;
+  padding: 0 1dvh;
   border: none;
-  border-radius: 2.4vh;
+  border-radius: 2.4dvh;
   background: transparent;
   color: var(--ink);
-  font-size: 12vh;
+  font-size: 12dvh;
   font-weight: 800;
-  line-height: 14vh;
+  line-height: 14dvh;
   transition:
     transform 0.12s,
     background 0.12s;

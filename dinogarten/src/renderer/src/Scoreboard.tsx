@@ -1,5 +1,5 @@
 import { Icon } from './Icon'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useLeave } from './leave'
 import './Scoreboard.css'
 
@@ -35,17 +35,29 @@ export function Scoreboard({
 }) {
   const root = useRef<HTMLDivElement>(null)
   useLeave(root)
+  const [expanded, setExpanded] = useState(false)
   const ask = (id: string): void => {
     if (canAsk && !canAsk()) return
+    setExpanded(false)
     onVisit(id)
   }
   return (
-    <div ref={root} className="scoreboard">
+    <div ref={root} className="scoreboard" data-open={expanded}>
       <div className="score-level" aria-label={`Level ${level}`}>
         <span className="score-volcano"><Icon name="volcano" /></span>
         {level}
       </div>
-      <div className="score-chips">
+      <button className="choose-dino" aria-expanded={expanded} aria-controls="dinosaurs" type="button" onClick={() => setExpanded(!expanded)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {expanded ? (
+            <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" strokeWidth="3.3" strokeLinecap="round" />
+          ) : (
+            [1, 13].flatMap(x => [1, 13].map(y => <rect key={x * 24 + y} x={x} y={y} width="10" height="10" rx="3" fill="currentColor" />))
+          )}
+        </svg>
+        {expanded ? 'Close' : 'Dinos'}
+      </button>
+      <div className="score-chips" id="dinosaurs">
         {animals.map((animal) => {
           const done = finished.includes(animal.id)
           const picture = portraits?.[animal.id]

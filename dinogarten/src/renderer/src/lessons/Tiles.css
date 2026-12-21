@@ -3,9 +3,9 @@
 .tile {
   --edge: currentcolor;
   position: relative;
-  width: 22vh;
-  height: 22vh;
-  font-size: 15vh;
+  width: 22dvh;
+  height: 22dvh;
+  font-size: 15dvh;
   font-weight: 800;
   line-height: 1;
   transition:
@@ -15,12 +15,12 @@
 
 /* Two digits: a smaller number, so both fit on the tile. */
 .tile.long {
-  font-size: 11vh;
+  font-size: 11dvh;
 }
 
 /* A capital and its small letter together: "Ww" and "Mm" are the widest. */
 .tile.pair {
-  font-size: 9vh;
+  font-size: 9dvh;
 }
 
 .tile-0 {
@@ -38,11 +38,11 @@
 }
 
 .tile:hover:not(:disabled) {
-  transform: translateY(-0.8vh) scale(1.05);
+  transform: translateY(-0.8dvh) scale(1.05);
 }
 
 .tile:active:not(:disabled) {
-  transform: translateY(0.6vh);
+  transform: translateY(0.6dvh);
 }
 
 /* A wrong tile that has been tried: it shakes its head and fades into the background. */
@@ -66,13 +66,13 @@
 
 /* Picture tiles are a little smaller, so the card and the tiles fit one above the other. */
 .tile.picture {
-  width: 19vh;
-  height: 19vh;
+  width: 19dvh;
+  height: 19dvh;
 }
 
 .tile-picture {
   display: block;
-  width: 13vh;
-  height: 13vh;
+  width: 13dvh;
+  height: 13dvh;
   margin: auto;
 }

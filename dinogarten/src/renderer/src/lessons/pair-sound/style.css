@@ -2,11 +2,11 @@
 
 /* One size for a pair and for the single letters beside it, so the longer tile does not look like the answer. */
 .pair-sound .tile.letters {
-  font-size: 11vh;
+  font-size: 11dvh;
 }
 
 /* The picture whose word is being said: it lifts and lights up. */
 .pair-sound .tile.lit:not(.found) {
   background: #fff3b0;
-  transform: translateY(-0.8vh) scale(1.08);
+  transform: translateY(-0.8dvh) scale(1.08);
 }

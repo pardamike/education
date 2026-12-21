@@ -27,8 +27,8 @@
   box-sizing: border-box;
   width: calc(7.6 * var(--keyboard-unit));
   height: calc(9.4 * var(--keyboard-unit));
-  border-bottom: 0.8vh solid rgb(59 59 77 / 0.2);
-  border-radius: 1.2vh;
+  border-bottom: 0.8dvh solid rgb(59 59 77 / 0.2);
+  border-radius: 1.2dvh;
   color: rgb(59 59 77 / 0.25);
   font-size: calc(7 * var(--keyboard-unit));
   font-weight: 800;

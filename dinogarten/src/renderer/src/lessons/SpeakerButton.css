@@ -1,13 +1,13 @@
 /* ---- The speaker button that says the question again ---- */
 
 .again {
-  width: 11vh;
-  height: 11vh;
+  width: 11dvh;
+  height: 11dvh;
   border: none;
   border-radius: 50%;
   background: #fff;
   box-shadow: var(--shadow-large);
-  font-size: 5vh;
+  font-size: 5dvh;
   transition: transform 0.12s;
 }
 
@@ -21,14 +21,14 @@
 }
 
 .again:active:not(:disabled) {
-  transform: translateY(0.5vh);
+  transform: translateY(0.5dvh);
 }
 
 .again {
   color: #1b77a9;
   padding: 0;
-  border: 0.6vh solid white;
+  border: 0.6dvh solid white;
   background: linear-gradient(#fff, #dcf6ff);
-  font-size: 6vh;
-  box-shadow: 0 0.7vh 0 #75bad4, 0 1vh 1.5vh #19496640;
+  font-size: 6dvh;
+  box-shadow: 0 0.7dvh 0 #75bad4, 0 1dvh 1.5dvh #19496640;
 }

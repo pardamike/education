@@ -1,0 +1,57 @@
+name: Website and offline game
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: dinogarten
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: dinogarten/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install pinned build and test dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --dir tools/drive install --frozen-lockfile
+          google-chrome --version
+      - name: Check types and all animals at every level
+        run: |
+          pnpm typecheck
+          pnpm --dir tools/drive run check:rounds
+      - name: Build the website, PWA and both audio formats
+        run: pnpm build
+      - name: Check pages, links, metadata and phone layouts
+        run: pnpm test:site
+      - name: Play online, stop the server and resume offline
+        run: pnpm test:web
+      - name: Package the tested release for Cloudflare Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dinogarten-${{ github.sha }}
+          path: dinogarten/out/site/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1

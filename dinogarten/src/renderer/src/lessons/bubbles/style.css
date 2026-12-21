@@ -7,8 +7,8 @@
  */
 .bubble-field {
   position: fixed;
-  top: 50vh;
-  bottom: 28vh;
+  top: 50dvh;
+  bottom: 28dvh;
   left: 7vw;
   right: 7vw;
   pointer-events: none;
@@ -23,16 +23,16 @@
 
 .bubble {
   position: absolute;
-  left: -9vh;
+  left: -9dvh;
   top: 0;
-  width: 18vh;
-  height: 18vh;
+  width: 18dvh;
+  height: 18dvh;
   padding: 0;
-  border: 0.5vh solid rgb(255 255 255 / 0.85);
+  border: 0.5dvh solid rgb(255 255 255 / 0.85);
   border-radius: 50%;
   /* A clear bubble: a pale glassy middle with a bright edge. */
   background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.95) 0 8%, rgb(255 255 255 / 0.45) 30%, rgb(190 235 255 / 0.55) 75%, rgb(120 200 240 / 0.7));
-  box-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.1), inset 0 0 2vh rgb(255 255 255 / 0.7);
+  box-shadow: 0 0.8dvh 0 rgb(0 0 0 / 0.1), inset 0 0 2dvh rgb(255 255 255 / 0.7);
   pointer-events: auto;
   cursor: pointer;
   /* Rises from below once, then bobs gently where it ended up. */
@@ -76,9 +76,9 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 2vh;
-  height: 2vh;
-  margin: -1vh 0 0 -1vh;
+  width: 2dvh;
+  height: 2dvh;
+  margin: -1dvh 0 0 -1dvh;
   border-radius: 50%;
   background: rgb(190 235 255 / 0.95);
   animation: bubble-bit 0.55s ease-out both;
@@ -87,7 +87,7 @@
 @keyframes bubble-rise {
   from {
     opacity: 0;
-    transform: translateY(60vh);
+    transform: translateY(60dvh);
   }
   20% {
     opacity: 1;
@@ -100,10 +100,10 @@
 
 @keyframes bubble-bob {
   from {
-    transform: translateY(-0.8vh);
+    transform: translateY(-0.8dvh);
   }
   to {
-    transform: translateY(0.8vh);
+    transform: translateY(0.8dvh);
   }
 }
 
@@ -113,21 +113,21 @@
     transform: translateX(0);
   }
   25% {
-    transform: translateX(-1vh);
+    transform: translateX(-1dvh);
   }
   75% {
-    transform: translateX(1vh);
+    transform: translateX(1dvh);
   }
 }
 
 @keyframes bubble-glow {
   from {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgb(255 255 255 / 0), 0 0 1vh 0.5vh rgb(255 235 120 / 0.6);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0), 0 0 1dvh 0.5dvh rgb(255 235 120 / 0.6);
   }
   to {
     transform: scale(1.08);
-    box-shadow: 0 0 0 0 rgb(255 255 255 / 0), 0 0 3vh 1.2vh rgb(255 235 120 / 0.95);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0), 0 0 3dvh 1.2dvh rgb(255 235 120 / 0.95);
   }
 }
 
@@ -152,7 +152,7 @@
   }
   to {
     opacity: 0;
-    transform: rotate(var(--angle)) translateY(-13vh);
+    transform: rotate(var(--angle)) translateY(-13dvh);
   }
 }
 
@@ -168,7 +168,7 @@
 
   .bubble.pointed-out {
     animation: none;
-    box-shadow: 0 0 3vh 1.2vh rgb(255 235 120 / 0.95);
+    box-shadow: 0 0 3dvh 1.2dvh rgb(255 235 120 / 0.95);
   }
 
   .bubble.popping {

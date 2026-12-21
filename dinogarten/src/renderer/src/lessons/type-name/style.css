@@ -5,34 +5,34 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.6vh;
+  gap: 1.6dvh;
 }
 
 .name-tiles {
   display: flex;
-  gap: min(2vh, 2vw);
+  gap: min(2dvh, 2vw);
 }
 
 .name-tiles .tile {
-  width: min(17vh, 21vw);
-  height: min(17vh, 21vw);
-  font-size: min(11vh, 14vw);
+  width: min(17dvh, 21vw);
+  height: min(17dvh, 21vw);
+  font-size: min(11dvh, 14vw);
 }
 
 .name-choices button:focus-visible {
-  outline: 0.5vh solid var(--ink);
-  outline-offset: 0.3vh;
+  outline: 0.5dvh solid var(--ink);
+  outline-offset: 0.3dvh;
 }
 
 .name-card {
-  /* Slots shrink for a long name, so any name fits in one row (about 92vh at the most). */
+  /* Slots shrink for a long name, so any name fits in one row (about 92dvh at the most). */
   --n: 6;
-  --slot: min(7.6vh, calc(80vh / var(--n)), calc(62vw / var(--n)));
+  --slot: min(7.6dvh, calc(80dvh / var(--n)), calc(62vw / var(--n)));
   display: flex;
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  padding: 1.6vh 2.4vh 2vh;
+  padding: 1.6dvh 2.4dvh 2dvh;
 }
 
 .name-slots {
@@ -45,8 +45,8 @@
   box-sizing: border-box;
   width: var(--slot);
   height: calc(var(--slot) * 1.22);
-  border-bottom: 0.8vh solid rgb(59 59 77 / 0.2);
-  border-radius: 1.2vh;
+  border-bottom: 0.8dvh solid rgb(59 59 77 / 0.2);
+  border-radius: 1.2dvh;
   color: var(--ink);
   font-size: calc(var(--slot) * 0.92);
   font-weight: 800;

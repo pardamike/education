@@ -1,9 +1,22 @@
-# Driver for testing the built game
+# Testing Dinogarten
 
-Runs the built game (`out/`) with no visible window, no focus and no Dock icon, does some steps, and quits.
-Run `pnpm build` in `dinogarten` first, and again after every change to `src/`.
+## Browser smoke test
 
-Install once: `pnpm install` inside `tools/drive`.
+Install Google Chrome and run these commands from the `dinogarten/` folder.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --dir tools/drive install --frozen-lockfile
+pnpm build
+pnpm test:web
+pnpm --dir tools/drive run check:rounds
+```
+
+The browser smoke test serves the production build from `out/site/` on localhost and starts Chrome with a temporary profile. It checks touch controls, audio playback, player saves, and the return to offline play. The round checks run the lesson generators directly. Rebuild the site after changing the source before rerunning the browser smoke test.
+
+## Legacy Electron driver
+
+From `dinogarten/`, run `pnpm build:driver` after source changes, then `pnpm --dir tools/drive smoke` for the full play-through check. The Electron driver opens a hidden window using a throwaway save folder. Run the examples below from `tools/drive/`.
 
 ## Rules
 
@@ -18,7 +31,9 @@ Install once: `pnpm install` inside `tools/drive`.
 `--data <name>`, `--player Pip --level 3 --turns triceratops=2,stegosaurus=3 --won` (seeds a save and
 picks that player; with no `--player` the game starts empty and shows the name picker).
 
-## Steps (run in order; each prints `ok <step>` or fails loudly)
+## Driver steps
+
+The driver runs steps in order and prints `ok <step>` after each one.
 
 `shot:<name>` `wait:<ms>` `waitfor:<selector>` `click:<selector>` `type:<text>` `press:<key>`
 `tap:<selector>` (a click made by the page itself, for tiles that glow or bob and never hold still)
@@ -39,7 +54,7 @@ Run `pnpm check:rounds` here after installing the game and driver dependencies. 
 
 ## Play-through test (`pnpm smoke`)
 
-`smoke.mjs` plays the whole game through the page, the way a player does (clicks and key presses), and prints one line per check, PASS or FAIL with the reason. It exits 1 if anything failed, and any page or console error fails the check it happened in. Run `pnpm build` in `dinogarten` first. It shares its launching and seeding with `drive.mjs` (`game.mjs`) and uses folders `.data/smoke-*`.
+`smoke.mjs` plays the whole game through the page, the way a player does (clicks and key presses), and prints one line per check, PASS or FAIL with the reason. It exits 1 if anything failed, and any page or console error fails the check it happened in. Run `pnpm build:driver` in `dinogarten/` first. It shares its launching and seeding with `drive.mjs` (`game.mjs`) and uses folders `.data/smoke-*`.
 
     pnpm smoke                                   # all 16 animals at levels 1 and 5, plus the other checks
     pnpm smoke --levels 1,2,3,4,5                # every level
@@ -53,7 +68,7 @@ The right answer is read from the page: `data-right` on the element to click or 
 
 This optional check opens six lessons at level 4. It checks that the selected answers fill the sequence gaps, the matching picture joins the word, and the final egg hatches with the counts still visible after resuming a round. It follows the next portrait to the suggested animal and verifies that the round stayed complete. It also checks the speaker, prompt, and keyboard bounds at 1024×768 and 960×600, including a 44 px minimum target size.
 
-Run `pnpm build` in `dinogarten`, then run `pnpm check:lessons` in `tools/drive`. The check uses a fresh made-up player in `.data/lesson-checks-<pid>` and removes that folder when it finishes.
+Run `pnpm build:driver` in `dinogarten/`, then run `pnpm check:lessons` in `tools/drive`. The check uses a fresh made-up player in `.data/lesson-checks-<pid>` and removes that folder when it finishes.
 
 ## Underwater lessons (`pnpm check:swimmers`)
 

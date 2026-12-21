@@ -1,5 +1,5 @@
 // Plays the BUILT Dinogarten the way a player does (clicks and key presses on the page) and says whether
-// the game still plays. Run `pnpm build` in dinogarten first, then `pnpm smoke` here. See README.md.
+// the game still plays. Run `pnpm build:driver` in dinogarten first, then `pnpm smoke` here. See README.md.
 // Each check prints one line, PASS or FAIL with the reason. Any page error or console error during a
 // check fails it. The exit code is 1 if anything failed.
 import { readFileSync, readdirSync } from "node:fs";

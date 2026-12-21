@@ -9,8 +9,8 @@
 
 /* A ten-frame is five pictures wide, so its tile is a wide one: that lets every picture be big. */
 .bigger-tile.wide {
-  width: 32vh;
-  height: 17vh;
+  width: 32dvh;
+  height: 17dvh;
 }
 
 .bigger-single {
@@ -18,26 +18,26 @@
 }
 
 /* A group is laid out like the dots on a die (3 by 3) or a ten-frame (5 by 2), so it can be counted.
-   The grid fills the whole inside of the tile (22vh less its border is 19.8vh across). */
+   The grid fills the whole inside of the tile (22dvh less its border is 19.8dvh across). */
 .bigger-group {
   display: grid;
 }
 
 .bigger-group.dice {
-  grid-template-columns: repeat(3, 6.5vh);
-  grid-auto-rows: 6.5vh;
+  grid-template-columns: repeat(3, 6.5dvh);
+  grid-auto-rows: 6.5dvh;
 }
 
-/* The inside of the wide tile is 29.8vh by 14.8vh. */
+/* The inside of the wide tile is 29.8dvh by 14.8dvh. */
 .bigger-group.frame {
   box-sizing: border-box;
-  width: 28.4vh;
-  height: 13.6vh;
+  width: 28.4dvh;
+  height: 13.6dvh;
   grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(2, 1fr);
-  border: 0.25vh solid #c9c9d6;
-  /* The tile's inside corners are round (4.5vh less its 1.1vh border), so the grid's are too, a little tighter, and clip what is in them. */
-  border-radius: 2.6vh;
+  border: 0.25dvh solid #c9c9d6;
+  /* The tile's inside corners are round (4.5dvh less its 1.1dvh border), so the grid's are too, a little tighter, and clip what is in them. */
+  border-radius: 2.6dvh;
   overflow: hidden;
 }
 
@@ -48,7 +48,7 @@
 }
 
 .frame .bigger-cell {
-  border: 0.15vh solid #dcdce6;
+  border: 0.15dvh solid #dcdce6;
 }
 
 .bigger-cell img {

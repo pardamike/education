@@ -2,11 +2,11 @@
 
 /* `--reach` is how far a star flies for each step of its flight (in tile, key or slot widths). */
 .star {
-  --reach: 22vh;
+  --reach: 22dvh;
   position: absolute;
   left: 50%;
   top: 50%;
-  font-size: 6vh;
+  font-size: 6dvh;
   pointer-events: none;
   animation: fly 1.1s ease-out both;
 }
@@ -14,8 +14,8 @@
 /* Stars off a key or a typed letter are smaller than off a tile, and go less far. */
 .key-star,
 .slot-star {
-  --reach: 7vh;
-  font-size: 3.4vh;
+  --reach: 7dvh;
+  font-size: 3.4dvh;
 }
 
 @keyframes fly {

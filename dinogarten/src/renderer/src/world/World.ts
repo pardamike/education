@@ -80,8 +80,9 @@ const SWIMMING_SPEED = 0.85
  */
 const CAMERA_NEAR = 0.4
 const CAMERA_FAR = 500
-/** How many texels wide the sun's shadow map is. */
-const SHADOW_MAP_SIZE = 3072
+/** Leave room for models and textures on high-density mobile displays. */
+const TOUCH_SCREEN = matchMedia('(pointer: coarse)').matches
+const SHADOW_MAP_SIZE = TOUCH_SCREEN ? 1536 : 3072
 /** While the picker or the win screen is up the world only needs drawing this often, in milliseconds. */
 const IDLE_FRAME_MS = 125
 /** A waiting dinosaur turns to watch the player inside this distance. */
@@ -215,7 +216,7 @@ export class World {
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-    this.pixelRatio = new PixelRatioGovernor(this.renderer, window.devicePixelRatio)
+    this.pixelRatio = new PixelRatioGovernor(this.renderer, Math.min(window.devicePixelRatio, TOUCH_SCREEN ? 1.25 : 2))
     this.renderer.shadowMap.enabled = true
 
     this.scene.background = this.background

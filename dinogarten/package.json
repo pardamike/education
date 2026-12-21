@@ -1,13 +1,13 @@
 {
   "name": "dinogarten",
   "version": "0.1.0",
-  "description": "A free, offline dinosaur learning game for kindergarteners.",
+  "description": "A free, open-source dinosaur learning game for kindergarten. Play online or offline in your browser.",
   "license": "MIT",
   "author": {
     "name": "pardamike",
     "url": "https://github.com/pardamike"
   },
-  "homepage": "https://github.com/pardamike/education",
+  "homepage": "https://dinogarten.com/",
   "repository": {
     "type": "git",
     "url": "https://github.com/pardamike/education.git",
@@ -17,27 +17,41 @@
   "main": "./out/main/index.js",
   "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "start": "electron-vite preview",
+    "dev": "pnpm build && pnpm preview",
+    "build": "node tools/site.mjs",
+    "preview": "wrangler pages dev out/site --ip 127.0.0.1 --port 8794 --compatibility-date 2026-12-15",
     "typecheck": "tsc --noEmit",
-    "dist": "electron-vite build && electron-builder --publish never",
-    "dist:mac:signed": "electron-vite build && node tools/installers/mac-signed.mjs",
-    "dist:windows:signed": "electron-vite build && node tools/installers/windows-signed.mjs"
+    "test:web": "node tools/drive/web.mjs",
+    "build:driver": "electron-vite build",
+    "test:site": "node tools/drive/site.mjs",
+    "deploy:check": "node tools/publish.mjs check",
+    "deploy:preview": "node tools/publish.mjs preview",
+    "deploy:production": "node tools/publish.mjs production"
   },
   "devDependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "electron": "^45.5.0",
-    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "ffmpeg-static": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "wrangler": "4.176.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "ffmpeg-static",
+      "esbuild",
+      "sharp",
+      "workerd"
+    ]
   }
 }

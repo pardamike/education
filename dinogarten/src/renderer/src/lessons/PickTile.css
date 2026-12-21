@@ -2,13 +2,13 @@
 
 /* The big capital to match the small letters on the tiles. */
 .prompt {
-  min-width: 14vh;
-  font-size: 17vh;
+  min-width: 14dvh;
+  font-size: 17dvh;
   font-weight: 800;
   line-height: 1;
   text-align: center;
   color: var(--ink);
-  text-shadow: 0 0.8vh 0 rgb(255 255 255 / 0.9);
+  text-shadow: 0 0.8dvh 0 rgb(255 255 255 / 0.9);
   animation: var(--pop);
 }
 
@@ -19,20 +19,20 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 22vh;
-  height: 22vh;
+  width: 22dvh;
+  height: 22dvh;
 }
 
 .word-picture {
   display: block;
-  width: 15vh;
-  height: 15vh;
+  width: 15dvh;
+  height: 15dvh;
 }
 
 /* The letters before the one he is asked for, and an empty card for it. */
 .sequence {
   display: flex;
-  gap: 1.2vh;
+  gap: 1.2dvh;
 }
 
 .seq-card {
@@ -40,14 +40,14 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 9vh;
-  height: 11vh;
-  border: 0.8vh solid var(--blue);
-  border-radius: 2.6vh;
+  width: 9dvh;
+  height: 11dvh;
+  border: 0.8dvh solid var(--blue);
+  border-radius: 2.6dvh;
   background: #fff;
   box-shadow: var(--shadow-large);
   color: var(--blue);
-  font-size: 6.6vh;
+  font-size: 6.6dvh;
   font-weight: 800;
   line-height: 1;
 }

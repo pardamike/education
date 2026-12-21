@@ -1,13 +1,17 @@
 /* ---- The scoreboard: a round picture of every animal that gives a lesson, down the right edge ---- */
 
+.choose-dino {
+  display: none;
+}
+
 .scoreboard {
   position: fixed;
   top: 50%;
-  right: 1.75vh;
+  right: 1.75dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1vh;
+  gap: 1dvh;
   transform: translateY(-50%);
   /* Only the pictures take taps. The rest lets clicks through to the world. */
   pointer-events: none;
@@ -18,43 +22,43 @@
 .score-level {
   display: flex;
   align-items: center;
-  gap: 0.6vh;
-  padding: 0.4vh 1.4vh;
+  gap: 0.6dvh;
+  padding: 0.4dvh 1.4dvh;
   border-radius: var(--radius-small);
   background: var(--chip);
   box-shadow: var(--shadow-small);
-  font-size: 4vh;
+  font-size: 4dvh;
   font-weight: 800;
   line-height: 1.1;
   color: var(--ink);
 }
 
 .score-volcano {
-  font-size: 3.4vh;
+  font-size: 3.4dvh;
 }
 
-/* Sixteen animals make eight rows of two. At 6.55vh a row, the whole board is about 62vh tall. */
+/* Sixteen animals make eight rows of two. At 6.55dvh a row, the whole board is about 62dvh tall. */
 .score-chips {
   display: grid;
   grid-template-columns: repeat(2, auto);
-  gap: 1.18vh;
+  gap: 1.18dvh;
 }
 
 .score-chip {
   position: relative;
   display: grid;
-  width: max(6.55vh, 40px);
-  height: max(6.55vh, 40px);
+  width: max(6.55dvh, 40px);
+  height: max(6.55dvh, 40px);
   padding: 0;
   place-items: center;
   border: none;
   border-radius: 50%;
   /* A soft sky tint, not white, so pale animals (the fliers) stand out from the chip. */
   background: linear-gradient(#f1fcff, #b2d9ee);
-  outline: 0.32vh solid #f7fcff;
+  outline: 0.32dvh solid #f7fcff;
   box-shadow: var(--shadow-small);
   font: inherit;
-  font-size: 3.4vh;
+  font-size: 3.4dvh;
   font-weight: 800;
   color: var(--ink);
   cursor: pointer;
@@ -79,22 +83,22 @@
 /* Finished: the picture stays whole, with a small tick badge on the lower right of the rim, off the animal. */
 .score-chip.done {
   box-shadow:
-    0 0 0 0.35vh #2fa84f,
-    0 0.6vh 0 0.35vh rgb(0 0 0 / 0.14);
+    0 0 0 0.35dvh #2fa84f,
+    0 0.6dvh 0 0.35dvh rgb(0 0 0 / 0.14);
 }
 
 .score-check {
   position: absolute;
-  right: -0.7vh;
-  bottom: -0.9vh;
+  right: -0.7dvh;
+  bottom: -0.9dvh;
   display: grid;
-  width: 2.6vh;
-  height: 2.6vh;
+  width: 2.6dvh;
+  height: 2.6dvh;
   place-items: center;
   border-radius: 50%;
   background: #2fa84f;
-  box-shadow: 0 0 0 0.3vh #fff;
-  font-size: 1.7vh;
+  box-shadow: 0 0 0 0.3dvh #fff;
+  font-size: 1.7dvh;
   line-height: 1;
   color: #fff;
   pointer-events: none;
@@ -104,8 +108,8 @@
 .score-chip.suggested {
   background: #ffe27a;
   box-shadow:
-    0 0 0 0.5vh #ffb81c,
-    0 0.6vh 0 0.5vh rgb(0 0 0 / 0.14);
+    0 0 0 0.5dvh #ffb81c,
+    0 0.6dvh 0 0.5dvh rgb(0 0 0 / 0.14);
   animation:
     score-pulse 1s ease-in-out infinite,
     tap-in 0.2s both;

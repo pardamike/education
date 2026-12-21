@@ -36,6 +36,7 @@ export function App() {
   const [portraits, setPortraits] = useState<Record<string, string> | null>(null)
   /** True once the world has loaded, so it can say which animal is nearest. */
   const [worldReady, setWorldReady] = useState(false)
+  const [loadError, setLoadError] = useState<Error | null>(null)
   /**
    * The player as they were when the level was finished, while the show plays. The new level is saved before
    * the show starts, but the screen keeps the old level and its ticks until the show is over.
@@ -74,6 +75,7 @@ export function App() {
       .then(() => setWorldReady(true))
       .then(() => world.portraits())
       .then((pictures) => setPortraits(pictures))
+      .catch((error) => setLoadError(new Error('Could not load the world', { cause: error })))
     return () => world.dispose()
   }, [])
 
@@ -174,6 +176,7 @@ export function App() {
     playAgain()
   }
 
+  if (loadError) throw loadError
   return (
     <>
       <canvas ref={canvasRef} className="world" />

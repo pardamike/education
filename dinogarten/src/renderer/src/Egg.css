@@ -4,8 +4,8 @@
 .nest-egg {
   display: inline-block;
   box-sizing: border-box;
-  width: var(--egg, 12vh);
-  height: calc(var(--egg, 12vh) * 1.16);
+  width: var(--egg, 12dvh);
+  height: calc(var(--egg, 12dvh) * 1.16);
   padding: 0;
   border: none;
   /* Nearly round, a little fuller at the bottom. */
@@ -17,8 +17,8 @@
     radial-gradient(circle at 70% 72%, var(--speckle, #d9c7a1) 0 5%, transparent 6%),
     var(--shell, #fbf3dd);
   box-shadow:
-    inset calc(var(--egg, 12vh) * -0.08) calc(var(--egg, 12vh) * -0.1) 0 rgb(0 0 0 / 0.1),
-    0 calc(var(--egg, 12vh) * 0.07) 0 rgb(0 0 0 / 0.16);
+    inset calc(var(--egg, 12dvh) * -0.08) calc(var(--egg, 12dvh) * -0.1) 0 rgb(0 0 0 / 0.1),
+    0 calc(var(--egg, 12dvh) * 0.07) 0 rgb(0 0 0 / 0.16);
 }
 
 .picker .egg {

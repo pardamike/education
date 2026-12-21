@@ -1,0 +1,16 @@
+{
+  "name": "Dinogarten",
+  "short_name": "Dinogarten",
+  "lang": "en-US",
+  "id": "/app/",
+  "scope": "/app/",
+  "start_url": "/app/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#a9defa",
+  "theme_color": "#183f36",
+  "icons": [
+    { "src": "dino-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "dino-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

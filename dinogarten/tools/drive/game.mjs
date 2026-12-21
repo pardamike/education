@@ -24,7 +24,7 @@ export function dataDirFor(name) {
 /** Ends the run when there is no build to drive. */
 export function requireBuild() {
   if (!existsSync(join(gameRoot, "out/main/index.js"))) {
-    console.error("No build found. Run `pnpm build` in dinogarten first.");
+    console.error("No driver build found. Run `pnpm build:driver` in dinogarten first.");
     process.exit(2);
   }
 }

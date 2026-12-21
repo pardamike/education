@@ -63,10 +63,13 @@ export function PlayerPicker({
         >
           <h2>New player</h2>
           <input
-            autoFocus
+            autoFocus={!matchMedia('(pointer: coarse)').matches}
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="done"
             value={name}
             maxLength={LONGEST_NAME}
-            placeholder="Name"
+            placeholder="Nickname"
             aria-label="Name"
             onChange={(event) => setName(event.target.value)}
           />

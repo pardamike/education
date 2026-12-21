@@ -1,4 +1,4 @@
-// Drives the BUILT Dinogarten (run `pnpm build` first) with no visible window, on a throwaway save folder.
+// Drives the BUILT Dinogarten (run `pnpm build:driver` first) with no visible window, on a throwaway save folder.
 // See README.md for the steps. It never touches the real save folder: it always passes --user-data-dir and
 // aborts if the app reports any other folder.
 import { join } from "node:path";

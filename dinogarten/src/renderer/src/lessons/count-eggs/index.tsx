@@ -75,7 +75,7 @@ function NestChoices({ dinosaur, question, locked, onRight }: QuestionProps<EggQ
             className="nest nest-small"
             role="img"
             aria-label={size === 1 ? '1 egg' : `${size} eggs`}
-            style={{ '--columns': Math.min(columns, size), '--egg': columns === 3 ? '6vh' : '4vh' } as React.CSSProperties}
+            style={{ '--columns': Math.min(columns, size), '--egg': columns === 3 ? '6dvh' : '4dvh' } as React.CSSProperties}
           >
             {Array.from({ length: size }, (_, i) => <span key={i} className="nest-egg" />)}
           </span>
@@ -119,7 +119,7 @@ function CountNest({ dinosaur, question, finalTurn, locked, onRight }: QuestionP
       <SpeakerButton disabled={locked} onClick={repeat} />
       <div
         className={`nest ${asking ? 'tucked' : ''}`}
-        style={{ '--egg': `${eggSize}vh`, '--columns': columns } as React.CSSProperties}
+        style={{ '--egg': `${eggSize}dvh`, '--columns': columns } as React.CSSProperties}
       >
         {Array.from({ length: count }, (_, egg) => {
           const number = numbered.indexOf(egg) + 1

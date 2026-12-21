@@ -24,8 +24,8 @@
 
 .answer-sequence.complete::after {
   position: absolute;
-  inset: -0.65vh;
-  border: 0.5vh solid #90d39c;
+  inset: -0.65dvh;
+  border: 0.5dvh solid #90d39c;
   border-radius: var(--radius-small);
   pointer-events: none;
   content: '';
@@ -52,7 +52,7 @@
 
   30% {
     opacity: 1;
-    box-shadow: 0 0 1.7vh 0.5vh rgb(144 211 156 / 0.5);
+    box-shadow: 0 0 1.7dvh 0.5dvh rgb(144 211 156 / 0.5);
   }
 }
 
@@ -79,6 +79,6 @@
   width: 19%;
   height: 43%;
   border: solid white;
-  border-width: 0 1.6vh 1.6vh 0;
+  border-width: 0 1.6dvh 1.6dvh 0;
   transform: rotate(45deg);
 }

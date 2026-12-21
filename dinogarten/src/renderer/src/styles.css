@@ -11,12 +11,12 @@
   --green: #30b879;
   --green-dark: #149267;
   /* The flat drop shadows: the big one under a card, a tile or a panel, the small one under a chip or a button. */
-  --shadow-large: 0 0.82vh 0 #254f664d, 0 1.2vh 2vh #254f6630;
-  --shadow-small: 0 0.48vh 0 #1d475b42, 0 0.8vh 1.4vh #254f6625;
-  --text-shadow: 0 0.8vh 0 rgb(0 0 0 / 0.16);
+  --shadow-large: 0 0.82dvh 0 #254f664d, 0 1.2dvh 2dvh #254f6630;
+  --shadow-small: 0 0.48dvh 0 #1d475b42, 0 0.8dvh 1.4dvh #254f6625;
+  --text-shadow: 0 0.8dvh 0 rgb(0 0 0 / 0.16);
   /* The round corners: a card, a tile or a panel, and a chip or a button. */
-  --radius: 4.5vh;
-  --radius-small: 3vh;
+  --radius: 4.5dvh;
+  --radius-small: 3dvh;
   /* The white of a panel, and of a small chip over the world. */
   --panel: rgb(255 255 255 / 0.94);
   --chip: rgb(255 255 255 / 0.9);
@@ -39,7 +39,7 @@
 /* The white rounded card with a coloured edge that a tile, a word, a key or a name sits on. It pops in.
    The edge colour is `--edge` (blue unless a card says otherwise). Its size and what is inside are its own. */
 .card-shell {
-  border: 1.1vh solid var(--edge, var(--blue));
+  border: 1.1dvh solid var(--edge, var(--blue));
   border-radius: var(--radius);
   background: linear-gradient(#fff 65%, #f5f9fd);
   box-shadow: var(--shadow-large);
@@ -85,7 +85,7 @@ body,
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(1vh);
+    transform: translateY(1dvh);
     pointer-events: none;
   }
 }
@@ -99,13 +99,13 @@ body,
 
 @keyframes shake {
   20% {
-    transform: translateX(-1.2vh) rotate(-4deg);
+    transform: translateX(-1.2dvh) rotate(-4deg);
   }
   50% {
-    transform: translateX(1.2vh) rotate(4deg);
+    transform: translateX(1.2dvh) rotate(4deg);
   }
   80% {
-    transform: translateX(-0.6vh) rotate(-2deg);
+    transform: translateX(-0.6dvh) rotate(-2deg);
   }
 }
 
@@ -119,19 +119,19 @@ body,
     transform: scale(1.07);
     box-shadow:
       var(--shadow-large),
-      0 0 0 2.4vh rgb(255 214 64 / 0.55);
+      0 0 0 2.4dvh rgb(255 214 64 / 0.55);
   }
 }
 
 @keyframes bounce {
   30% {
-    transform: translateY(-3.5vh) scale(1.12);
+    transform: translateY(-3.5dvh) scale(1.12);
   }
   55% {
     transform: translateY(0) scale(0.96);
   }
   75% {
-    transform: translateY(-1.2vh) scale(1.04);
+    transform: translateY(-1.2dvh) scale(1.04);
   }
 }
 

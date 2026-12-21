@@ -6,10 +6,10 @@
   grid-template-columns: repeat(var(--columns), var(--egg));
   align-content: center;
   justify-content: center;
-  gap: 1.8vh;
-  padding: 1.5vh 3.5vh 2.6vh;
-  border-radius: 5vh 5vh 9vh 9vh;
-  background: linear-gradient(to bottom, transparent calc(1.5vh + var(--egg) * 0.58), #b0834f calc(1.5vh + var(--egg) * 0.58), #8d6438);
+  gap: 1.8dvh;
+  padding: 1.5dvh 3.5dvh 2.6dvh;
+  border-radius: 5dvh 5dvh 9dvh 9dvh;
+  background: linear-gradient(to bottom, transparent calc(1.5dvh + var(--egg) * 0.58), #b0834f calc(1.5dvh + var(--egg) * 0.58), #8d6438);
   transition:
     gap 0.4s,
     padding 0.4s;
@@ -18,7 +18,7 @@
 .nest-egg {
   position: relative;
   font-family: inherit;
-  font-size: calc(var(--egg, 12vh) * 0.62);
+  font-size: calc(var(--egg, 12dvh) * 0.62);
   font-weight: 800;
   line-height: 1;
   color: var(--ink);
@@ -36,18 +36,18 @@
 }
 
 button.nest-egg:hover:not(:disabled) {
-  transform: translateY(-0.8vh) scale(1.06);
+  transform: translateY(-0.8dvh) scale(1.06);
 }
 
 /* The middle turn reverses the question. Read the number, then choose the whole nest. */
 .nest-target {
   box-sizing: border-box;
-  min-width: 12vh;
-  padding: 1vh 1.6vh;
+  min-width: 12dvh;
+  padding: 1dvh 1.6dvh;
   border-radius: var(--radius-small);
   background: var(--yellow);
   box-shadow: var(--shadow-small);
-  font-size: 8vh;
+  font-size: 8dvh;
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
@@ -56,14 +56,14 @@ button.nest-egg:hover:not(:disabled) {
 .nest-choices .tile {
   display: grid;
   place-items: center;
-  width: 27vh;
+  width: 27dvh;
   padding: 0;
 }
 
 .nest-small {
-  padding: 0.8vh 1vh 1.4vh;
-  gap: 0.45vh;
-  border-radius: 2vh 2vh 4vh 4vh;
+  padding: 0.8dvh 1dvh 1.4dvh;
+  gap: 0.45dvh;
+  border-radius: 2dvh 2dvh 4dvh 4dvh;
   background: linear-gradient(transparent 38%, #bd935f 38%, #8d6438);
 }
 
@@ -81,8 +81,8 @@ button.nest-egg:hover:not(:disabled) {
 
 /* All counted: the nest shrinks to one side to make room for the number tiles. */
 .nest.tucked {
-  gap: 0.9vh;
-  padding: 1vh 1.6vh 1.6vh;
+  gap: 0.9dvh;
+  padding: 1dvh 1.6dvh 1.6dvh;
 }
 
 .egg-number {
