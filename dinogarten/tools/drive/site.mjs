@@ -26,6 +26,9 @@ try {
   assert.deepEqual(locations.sort(), routes.map(path => publicOrigin + path).sort())
   assert.ok((await readFile(join(root, 'robots.txt'), 'utf8')).includes(publicOrigin + '/sitemap.xml'))
   assert.ok(site.hasFile('/404.html'))
+  // Keep automatic proxy script injection off the parent pages as well as the offline game.
+  const headers = await readFile(join(root, '_headers'), 'utf8')
+  assert.match(headers, /^\/\*\n(?:[ \t].*\n)*?\s+Cache-Control: .*\bno-transform\b/m)
   assert.match(await readFile(join(root, 'app/index.html'), 'utf8'), /name="robots" content="noindex"/)
   const titles = new Set()
   const ids = new Map()
